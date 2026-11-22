@@ -266,7 +266,7 @@
     },
     {
       "parameters": {
-        "content": "**Fallback Model**\n\n- Im Agent unter **Settings → Fallback Model** aktivieren\n- Unterschiedliche Anbieter verwenden!\n- z.B. OpenAI primär → Anthropic als Backup\n- Wenn ein Anbieter down ist, springt der andere ein",
+        "content": "**Fallback Model**\n\n- Im Agent unter **Settings → Fallback Model** aktivieren\n- Im echten Betrieb unterschiedliche Anbieter verwenden!\n- z.B. Azure primär → Anthropic oder Gemini als Backup\n- Wenn ein Anbieter down ist, springt der andere ein\n- Hier im Workshop: beide Azure `gpt-5-mini`, weil nur dieses Modell freigegeben ist",
         "height": 220,
         "width": 340,
         "color": 4
@@ -282,29 +282,45 @@
     },
     {
       "parameters": {
+        "model": "gpt-5-mini",
+        "project": "proj-ailz",
         "options": {}
       },
-      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
-      "typeVersion": 1.1,
+      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
+      "typeVersion": 1,
       "position": [
         4544,
         -144
       ],
       "id": "9a6b29be-67e8-4b4d-a1c5-70c6d90a553b",
-      "name": "OpenAI Chat Model – Primär"
+      "name": "Azure AI Foundry Chat Model – Primär",
+      "credentials": {
+        "azureOpenAiApi": {
+          "id": "5jZUeTOTpuSSG4FY",
+          "name": "Microsoft Foundry (API Key) account 2"
+        }
+      }
     },
     {
       "parameters": {
+        "model": "gpt-5-mini",
+        "project": "proj-ailz",
         "options": {}
       },
-      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
-      "typeVersion": 1.2,
+      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
+      "typeVersion": 1,
       "position": [
         4640,
         -144
       ],
       "id": "a87f3761-7f51-464e-9be1-ae65368a6869",
-      "name": "Anthropic Chat Model – Fallback"
+      "name": "Azure AI Foundry Chat Model – Fallback",
+      "credentials": {
+        "azureOpenAiApi": {
+          "id": "5jZUeTOTpuSSG4FY",
+          "name": "Microsoft Foundry (API Key) account 2"
+        }
+      }
     },
     {
       "parameters": {
@@ -353,16 +369,24 @@
     },
     {
       "parameters": {
+        "model": "gpt-5-mini",
+        "project": "proj-ailz",
         "options": {}
       },
-      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
-      "typeVersion": 1.1,
+      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
+      "typeVersion": 1,
       "position": [
         5632,
         -144
       ],
       "id": "2aee8836-1e6d-4553-a91b-90c226df9e50",
-      "name": "OpenAI Chat Model – Tool Agent"
+      "name": "Azure AI Foundry Chat Model – Tool Agent",
+      "credentials": {
+        "azureOpenAiApi": {
+          "id": "5jZUeTOTpuSSG4FY",
+          "name": "Microsoft Foundry (API Key) account 2"
+        }
+      }
     },
     {
       "parameters": {
@@ -877,45 +901,12 @@
         ]
       ]
     },
-    "OpenAI Chat Model – Primär": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "AI Agent",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Anthropic Chat Model – Fallback": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "AI Agent",
-            "type": "ai_languageModel",
-            "index": 1
-          }
-        ]
-      ]
-    },
     "When chat message received": {
       "main": [
         [
           {
             "node": "AI Agent – Tool Fehlerbehandlung",
             "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "OpenAI Chat Model – Tool Agent": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "AI Agent – Tool Fehlerbehandlung",
-            "type": "ai_languageModel",
             "index": 0
           }
         ]
@@ -1000,6 +991,39 @@
           {
             "node": "Send a message",
             "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Azure AI Foundry Chat Model – Primär": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Azure AI Foundry Chat Model – Fallback": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Azure AI Foundry Chat Model – Tool Agent": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent – Tool Fehlerbehandlung",
+            "type": "ai_languageModel",
             "index": 0
           }
         ]

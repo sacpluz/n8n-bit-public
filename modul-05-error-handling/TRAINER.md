@@ -17,7 +17,7 @@ Das Modul ist keine Pipeline, sondern mehrere unabhängige Demo-Blöcke auf dem 
 | 3 | **Weitere Settings** | Always Output Data, Execute Once (an einem beliebigen Node zeigen) |
 | 4 | **Stop and Error** | `Edit Fields – Kundendaten setzen` → `IF – Ist Kunde?` → `Stop and Error – Not allowed` |
 | 5 | **Error Trigger Workflow** | `Error Trigger` → `Log Error` und `Gmail – Admin benachrichtigen` |
-| 6 | **AI Agent** | `AI Agent` mit `OpenAI Chat Model – Primär` und `Anthropic Chat Model – Fallback`; `AI Agent – Tool Fehlerbehandlung` mit `Gmail – Send Email Tool (Deaktiviert)` |
+| 6 | **AI Agent** | `AI Agent` mit `Azure AI Foundry Chat Model – Primär` und `Azure AI Foundry Chat Model – Fallback`; `AI Agent – Tool Fehlerbehandlung` mit `Gmail – Send Email Tool (Deaktiviert)` |
 | 7 | **Debug Helper und Execution Log** | `DebugHelper – throwError` |
 
 ---
@@ -107,8 +107,8 @@ Scheitert schon der Trigger des Haupt-Workflows, sehen die Daten anders aus (`$j
 
 Ein Agent kann an drei Stellen scheitern: Der Modell-Anbieter fällt aus, ein Tool schlägt fehl, oder der Agent-Node selbst wirft einen Fehler.
 
-**Fallback Model** (`AI Agent`): Unter *Enable Fallback Model* ein zweites Modell anschließen, hier OpenAI als primäres, Anthropic als Ersatz.
-- Immer einen **anderen Anbieter** nehmen. Fällt OpenAI aus, sind alle OpenAI-Modelle weg.
+**Fallback Model** (`AI Agent`): Unter *Enable Fallback Model* ein zweites Modell anschließen. Im Workshop sind beide Azure `gpt-5-mini`, weil nur dieses Modell freigegeben ist.
+- Im echten Betrieb immer einen **anderen Anbieter** nehmen, z. B. Azure primär und Anthropic oder Gemini als Ersatz. Fällt Azure aus, sind alle Azure-Modelle weg.
 - Prompts können sich auf dem Ersatzmodell anders verhalten. Mit beiden testen.
 
 **Tool-Fehler** (`AI Agent – Tool Fehlerbehandlung`): Das Gmail-Tool ist deaktiviert. Die System Message legt fest: Wenn keine E-Mail gesendet wird, antworte mit „email not sent tool error“. Danach kann ein IF auf diesen Text prüfen.
