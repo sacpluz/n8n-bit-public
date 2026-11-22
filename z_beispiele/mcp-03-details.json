@@ -538,8 +538,8 @@
       "name": "Azure AI Foundry Chat Model1",
       "credentials": {
         "azureOpenAiApi": {
-          "id": "5mpzoZZzP0Yl5SZG",
-          "name": "Microsoft Foundry (API Key) account"
+          "id": "5jZUeTOTpuSSG4FY",
+          "name": "Microsoft Foundry (API Key) account 2"
         }
       }
     },
@@ -574,8 +574,8 @@
       "name": "Azure AI Foundry Chat Model2",
       "credentials": {
         "azureOpenAiApi": {
-          "id": "5mpzoZZzP0Yl5SZG",
-          "name": "Microsoft Foundry (API Key) account"
+          "id": "5jZUeTOTpuSSG4FY",
+          "name": "Microsoft Foundry (API Key) account 2"
         }
       }
     },
@@ -682,8 +682,8 @@
       "name": "Azure AI Foundry Chat Model3",
       "credentials": {
         "azureOpenAiApi": {
-          "id": "5mpzoZZzP0Yl5SZG",
-          "name": "Microsoft Foundry (API Key) account"
+          "id": "5jZUeTOTpuSSG4FY",
+          "name": "Microsoft Foundry (API Key) account 2"
         }
       }
     },
@@ -779,8 +779,8 @@
       "name": "Azure AI Foundry Chat Model4",
       "credentials": {
         "azureOpenAiApi": {
-          "id": "5mpzoZZzP0Yl5SZG",
-          "name": "Microsoft Foundry (API Key) account"
+          "id": "5jZUeTOTpuSSG4FY",
+          "name": "Microsoft Foundry (API Key) account 2"
         }
       }
     },
@@ -829,8 +829,8 @@
       "name": "Azure AI Foundry Chat Model5",
       "credentials": {
         "azureOpenAiApi": {
-          "id": "5mpzoZZzP0Yl5SZG",
-          "name": "Microsoft Foundry (API Key) account"
+          "id": "5jZUeTOTpuSSG4FY",
+          "name": "Microsoft Foundry (API Key) account 2"
         }
       }
     },

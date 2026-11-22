@@ -86,8 +86,8 @@
       "name": "Azure AI Foundry Chat Model1",
       "credentials": {
         "azureOpenAiApi": {
-          "id": "5mpzoZZzP0Yl5SZG",
-          "name": "Microsoft Foundry (API Key) account"
+          "id": "5jZUeTOTpuSSG4FY",
+          "name": "Microsoft Foundry (API Key) account 2"
         }
       }
     },
