@@ -6,7 +6,7 @@ Was der Trainer am Beamer erklärt. Die Aufgaben stehen in der [README.md](READM
 
 ## Die eine Kernaussage
 
-„KI-Nodes brauchen Text oder JSON. Die Welt liefert aber PDFs, Bilder und Audio. Dieses Modul zeigt, wie ihr die Lücke schließt.“
+„KI-Nodes brauchen Text oder JSON. Die Welt liefert aber PDFs und Bilder. Dieses Modul zeigt, wie ihr die Lücke schließt.“
 
 Die Preistabellen unten sind Nachschlagematerial, nicht zum Vorlesen. Am Beamer reichen die Entscheidungsmatrix und die Playground-Nodes.
 
@@ -94,10 +94,9 @@ Die Preistabellen unten sind Nachschlagematerial, nicht zum Vorlesen. Am Beamer 
 | PDF (digital) | Text, Tabellen | **Extract from File** | ~$0.00 | Text direkt drin, kein API-Call |
 | PDF (Scan/Foto) | Bild von Dokument | **Bild analysieren** | ~$0.004 | Braucht Vision (GPT-4o) |
 | JPG/PNG | Beleg, Dokument, Szene | **Bild analysieren** | ~$0.004 | Nur Vision kann Bilder lesen |
-| Audio | Gespräch, Meeting | **Transcribe Recording** | ~$0.006/min | Whisper: $0.006 pro Minute |
 | Text (egal woher) | Unstrukturiert | **Information Extractor** | ~$0.001 | Extra LLM-Call auf Text |
 
-> Preise basierend auf GPT-4o ($2.50/1M Input-Tokens) und Whisper ($0.006/min). Stand 2025.
+> Preise basierend auf GPT-4o ($2.50/1M Input-Tokens). Stand 2025.
 
 ---
 
@@ -107,7 +106,6 @@ Die Preistabellen unten sind Nachschlagematerial, nicht zum Vorlesen. Am Beamer 
 PDF digital   →  Extract from File    →  Information Extractor  →  JSON
 PDF Scan      →  Bild analysieren        →  Information Extractor  →  JSON
 JPG           →  Bild analysieren        →  Information Extractor  →  JSON
-Audio         →  Transcribe Recording →  Information Extractor  →  JSON
 ```
 
 ---
@@ -139,16 +137,15 @@ JPG          →  Bild analysieren      →  Information Extractor           →
 
 - Text im PDF markierbar? → **Extract from File** (~$0.00)
 - Foto oder Scan? → **Bild analysieren** (~$0.004/Bild)
-- Audio? → **Transcribe Recording** (~$0.006/min)
+- Audio? → braucht ein Transkriptionsmodell, im Workshop nicht dabei
 - Danach strukturiertes JSON ohne Prompt-Aufwand? → **Information Extractor** dranhängen (+~$0.001)
 
 ---
 
 ## Files – Dateien in Text/JSON umwandeln
-- **HTTP Request:** Dateien (PDF, Bild, Audio) von einer URL als Binary laden — *Response Format: File*
+- **HTTP Request:** Dateien (PDF, Bild) von einer URL als Binary laden — *Response Format: File*
 - **Extract from File:** Text aus PDF, Daten aus Excel/CSV, Metadaten aus Bild extrahieren
 - **Basic LLM Chain mit Bild:** Bild als Chat Message vom Typ *Image (Binary)* an ein Vision-Modell schicken, hier Azure `gpt-5-mini`
-- **Transcribe Recording:** Audio per OpenAI Whisper transkribieren *(benötigt OpenAI-Credentials)*
 - **Markdown:** HTML → sauberes Markdown (Token-Reduktion) oder Markdown → HTML
 - **Convert to File:** JSON/Text als downloadbare Datei (.txt, .csv, .json) ausgeben
 - **Code:** Token-Budget-Trimmer — Text kürzen, Tokens schätzen, Whitespace bereinigen
@@ -182,13 +179,6 @@ Basic LLM Chain, die das Bild als Nachricht vom Typ *Image (Binary)* an ein Visi
 
 - „Antworte NUR mit JSON“ halten Modelle nicht immer ein (Backticks, Einleitungssatz). Deshalb der Code-Node zum Bereinigen (`AUFGABE 08d – Code: JSON parsen`).
 - Zu klein, zu dunkel, zu unscharf: schlechte Erkennung.
-
-### Transcribe a recording – Audio zu Text
-
-OpenAI Whisper, ca. $0.006 pro Minute. Zeigen: Audiodatei laden, Transkript im Output.
-
-- Whisper nimmt höchstens 25 MB pro Datei. Lange Aufnahmen vorher teilen.
-- Wer was gesagt hat, steht nicht im Transkript. Dafür braucht es einen eigenen Schritt mit Prompt.
 
 ### Information Extractor – Text zu JSON
 
