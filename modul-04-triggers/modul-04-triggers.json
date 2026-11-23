@@ -233,8 +233,7 @@
     },
     {
       "parameters": {
-        "httpMethod": "POST",
-        "path": "challenge-webhook-001",
+        "path": "",
         "options": {}
       },
       "type": "n8n-nodes-base.webhook",
@@ -242,11 +241,10 @@
         496,
         912
       ],
-      "webhookId": "challenge-webhook-001",
+      "webhookId": "1adf4f38-3a0e-4a44-a952-bf5dbe2ffa09",
       "typeVersion": 2,
       "id": "daefd555-7f4b-4baa-bc25-dd33100fd9de",
-      "name": "AUFGABE 2 – Webhook: POST /briefing",
-      "notes": "🎯 AUFGABE 2: HTTP Method → POST, Path → briefing\n\nProduction URL kopieren und per Mail mit Betreff 'n8n-webhook' an den Facilitator schicken."
+      "name": "AUFGABE 2 – Webhook"
     },
     {
       "parameters": {
@@ -716,17 +714,6 @@
     }
   ],
   "connections": {
-    "AUFGABE 2 – Webhook: POST /briefing": {
-      "main": [
-        [
-          {
-            "node": "Edit Fields Webhook",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "AUFGABE 4 - Chat Trigger": {
       "main": [
         [
@@ -820,6 +807,17 @@
         [
           {
             "node": "Edit Fields Formular",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AUFGABE 2 – Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields Webhook",
             "type": "main",
             "index": 0
           }

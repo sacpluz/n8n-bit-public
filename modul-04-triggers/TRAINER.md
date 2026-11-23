@@ -61,6 +61,7 @@ Trigger verändern keine Daten. Sie **starten** einen Workflow, haben keinen Ein
 
 **Fallen:**
 - **Test-URL und Production-URL:** Die Test-URL lauscht nur, während im Editor gewartet wird. Die Production-URL nur, wenn der Workflow aktiv ist. Falsche URL beim Absender eingetragen = es kommt nie etwas an.
+- Ein Pfad gilt für die ganze Instanz. Nutzen mehrere Personen denselben Pfad, blockieren sie sich gegenseitig. In der Challenge hat deshalb jede Person ihren eigenen (`briefing-vorname-nachname`).
 - Standardmäßig antwortet n8n sofort mit einer leeren Bestätigung. Für eine echte Antwort braucht es *Respond to Webhook*.
 - Ein offener Webhook ist für alle erreichbar, die die URL kennen. Produktiv immer absichern (Header Auth oder Basic Auth).
 

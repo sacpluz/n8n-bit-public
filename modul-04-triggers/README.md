@@ -19,9 +19,14 @@ Daraus liest jeder Trigger euren Namen fürs Scoreboard. In den Edit-Fields-Node
 Konfiguriert alle 5 Trigger-Nodes und bringt jeden einmal zum Feuern.
 Jeder Trigger trägt sich selbst ins Scoreboard ein.
 
+### So löst ihr einen Trigger aus
+Mit der Maus über den Trigger-Node fahren und links am Node auf ▶ **Execute workflow** klicken. Dann läuft der Workflow ab diesem Trigger, inklusive Scoreboard.
+*Execute step* im geöffneten Node reicht **nicht**: Das führt nur den Trigger selbst aus, das Scoreboard bekommt nichts.
+Den Workflow aktivieren müsst ihr nicht.
+
 ### Die 5 Trigger:
 1. 📝 **Formular** → 3 Felder (Name, Abteilung, Nachricht)
-2. 🌐 **Webhook** → POST auf `challenge-webhook`
+2. 🌐 **Webhook** → GET auf euren eigenen Pfad, im Browser aufrufen
 3. ⏱️ **Schedule** → alle 10 Sekunden
 4. 💬 **Chat** → beliebige Nachricht
 5. 📧 **Gmail** → bei neuer E-Mail an die Trainings-Adresse
@@ -47,19 +52,21 @@ Pflichtfelder:
 | Form Title | `Test` (beliebig) |
 | Required Field | bei allen drei Feldern an |
 
-Auslösen: Node öffnen → **Execute step** → das Formular öffnet sich mit der Test-URL, ausfüllen und abschicken.
+Auslösen: ▶ **Execute workflow** am Node, das Formular öffnet sich in einem neuen Tab. Ausfüllen und abschicken.
 
 ---
 
 ### 🎯 AUFGABE 2 – Webhook
-Konfiguriere einen Webhook der auf POST-Anfragen reagiert.
+Konfiguriere einen Webhook, den ihr selbst im Browser aufruft.
 
 | Einstellung | Wert |
 |---|---|
-| HTTP Method | `POST` |
-| Path | `challenge-webhook` |
+| HTTP Method | `GET` |
+| Path | `briefing-vorname-nachname` mit eurem Namen, klein, ohne Umlaute, z. B. `briefing-anna-mueller` |
 
-Der Facilitator-Workflow schickt alle 10 sekunden etwas gegen diesen Webook. Der Faciliator-Workflow wird vom Workshop-Moderator gesteuert. Kein To Do für dich.
+Warum ein eigener Pfad? Auf einer n8n-Instanz darf jeder Pfad nur einmal vergeben sein. Mit demselben Pfad würdet ihr euch gegenseitig blockieren.
+
+Auslösen: ▶ **Execute workflow** am Node, n8n wartet jetzt auf einen Aufruf. Im Node oben unter **Webhook URLs** die **Test URL** kopieren und im Browser öffnen.
 
 ---
 
@@ -71,16 +78,14 @@ Der Facilitator-Workflow schickt alle 10 sekunden etwas gegen diesen Webook. Der
 | Trigger Interval | `Seconds` |
 | Seconds Between Triggers | `10` |
 
-Auslösen: **Execute step** am Node feuert ihn sofort einmal. Von selbst alle 10 Sekunden läuft er nur, wenn der Workflow aktiv ist (*Publish* bzw. Schalter oben rechts).
-
-⚠️ Danach den Workflow wieder deaktivieren, sonst schreibt er alle 10 Sekunden ins Scoreboard.
+Auslösen: ▶ **Execute workflow** am Node feuert ihn sofort einmal. Von selbst alle 10 Sekunden liefe er nur in einem aktiven Workflow, das brauchen wir hier nicht.
 
 ---
 
 ### AUFGABE 4 – Chat
 💬 Am Chat Trigger ist nichts einzustellen.
 
-Auslösen: unten im Editor auf **Open chat** klicken und eine beliebige Nachricht schicken.
+Auslösen: unten im Editor auf **Open chat** klicken und eine beliebige Nachricht schicken. Das startet den Workflow ab dem Chat Trigger.
 
 ---
 
@@ -93,5 +98,4 @@ Auslösen: unten im Editor auf **Open chat** klicken und eine beliebige Nachrich
 | Filters → Search | `Trigger_Aufgabe_5` (schon gesetzt) |
 | Filters → Sender | deine bridgingIT-Adresse, z. B. `vorname.nachname@bridging-it.de` |
 
-Schicke danach eine Mail an n8n.training.bridgingit@gmail.com mit **`Trigger_Aufgabe_5` im Betreff**. Dann am Node **Execute step**: Er holt die neueste passende Mail sofort, ohne auf die nächste Minute zu warten.
-
+Schicke danach eine Mail an n8n.training.bridgingit@gmail.com mit **`Trigger_Aufgabe_5` im Betreff**. Dann ▶ **Execute workflow** am Node: Er holt die neueste passende Mail sofort, ohne auf die nächste Minute zu warten.
