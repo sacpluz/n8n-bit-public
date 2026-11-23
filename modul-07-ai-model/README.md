@@ -1,6 +1,6 @@
 # Modul 07 – AI + Model
 
-Dieses Handout ist der Text der Sticky Notes aus dem Workflow, damit ihr ihn im zweiten Browser-Tab lesen und Code kopieren könnt.
+> 💡 Handout im **zweiten Browser-Tab** offen lassen.
 
 **Workflow-Datei:** [`modul-07-ai-model.json`](modul-07-ai-model.json)
 
@@ -36,11 +36,17 @@ Chat-Nachricht
 
 ---
 
+## Vorbereitung: Data Table `invoice 03`
+
+`GetCustomer` liest aus einer Data Table, die es auf eurer Instanz geben muss. Falls sie fehlt: **Overview → Data tables → Create Data table**, Name `invoice 03`, Spalten `nr`, `invoice_nr`, `fullname`, `email`, `date`, `status`, `amount`, `product` (alle *String*), dann die Zeilen aus „Tabellendaten (Invoice)“ unten eintragen. Danach in `GetCustomer` die Tabelle auswählen.
+
+---
+
 ## Aufgaben
 
 ### 1. Sentiment Analysis – Eingabe konfigurieren (`Sentiment Analysis`)
 - [ ] Setze das **Input**-Feld auf: `{{ $json.chatInput }}`
-- [ ] Technisches Feedback wertet die KI als Negativ, weshalb ein **System Prompt Template** gesetzt werden muss: `Analyze the sentiment based on the tone and language of the message, not the topic. A neutral description of a technical problem should be classified as neutral, even if the topic is negative.`
+- [ ] Technisches Feedback wertet die KI als Negativ, weshalb ein **System Prompt Template** gesetzt werden muss: `Analyze the sentiment based on the tone and language of the message, not the topic. A neutral description of a technical problem should be classified as neutral, even if the topic is negative. Only classify a message as negative if the user is rude, insulting or clearly angry.`
 - [ ] Optional: Aktiviere unter **Add Option** die Einstellung **Include Detailed Results**.
 
 > 💡 **Hinweis:** Der Node hat drei Ausgänge: positiv, neutral, negativ. Der negative Ausgang führt direkt zu *Stop and Error* — unhöfliche Nachrichten brechen den Workflow ab.
@@ -48,13 +54,18 @@ Chat-Nachricht
 ---
 
 ### 2. Text Classifier – Kategorien anlegen (`Text Classifier`)
-- [ ] Füge folgende **Categories** hinzu:
-  - `Rechnung`
-  - `technisches Problem`
-  - `Feedback`
-- [ ] Optional: Füge kurze **Descriptions** hinzu, um die Klassifizierung zu präzisieren.
+- [ ] Setze das **Text to Classify**-Feld auf: `{{ $('When chat message received').item.json.chatInput }}`
+- [ ] Füge folgende **Categories** hinzu (Description optional, macht die Klassifizierung genauer):
 
-> 💡 **Hinweis:** Die Ausgänge entsprechen der Reihenfolge der Kategorien — Ausgang 0 = Rechnung, 1 = technisches Problem, 2 = Feedback.
+  | Category | Description |
+  |---|---|
+  | `Rechnung` | `Fragen zu einer Rechnung, zum Bezahlstatus oder zu einem gekauften Produkt.` |
+  | `technisches Problem` | `Ein technisches Problem, das gelöst werden muss.` |
+  | `Feedback` | `Positives, neutrales oder negatives Feedback.` |
+
+- [ ] Verbinde die drei neuen Ausgänge: `Rechnung` → `Information Extractor`, `technisches Problem` → `Evaluate Problem`, `Feedback` → `Answer Feedback`.
+
+> 💡 **Hinweis:** Die Ausgänge entstehen erst, wenn die Kategorien angelegt sind. Sie entsprechen der Reihenfolge der Kategorien — Ausgang 0 = Rechnung, 1 = technisches Problem, 2 = Feedback.
 
 ---
 
@@ -81,11 +92,13 @@ Chat-Nachricht
 
 Filter:
 
-| # | Feld | Wert |
-|---|---|---|
-| 1 | `fullname` | `{{ $json.output.Name }}` |
-| 2 | `id` | `{{ $json.output.Kundennummer }}` |
-| 3 | `invoice_nr` | `{{ $json.output.Rechnungsnummer }}` |
+| # | Feld | Bedingung | Wert |
+|---|---|---|---|
+| 1 | `fullname` | `Is Like (case-insensitive)` | `{{ $json.output.Name \|\| '###' }}` |
+| 2 | `nr` | `Is Like (case-insensitive)` | `{{ $json.output.Kundennummer \|\| '###' }}` |
+| 3 | `invoice_nr` | `Is Like (case-insensitive)` | `{{ $json.output.Rechnungsnummer \|\| '###' }}` |
+
+> 💡 **Warum `|| '###'`?** Fehlt ein Feld (der Kunde nennt nur seinen Namen), bricht der Filter sonst mit „ILIKE filter value cannot be null“ ab. `###` steht in keiner Zeile und findet daher nichts. In der Tabelle sind die Namen klein geschrieben, deshalb *case-insensitive*.
 
 ---
 

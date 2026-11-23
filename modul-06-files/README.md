@@ -1,6 +1,6 @@
 # Modul 06 – Files
 
-Dieses Handout ist der Text der Sticky Notes aus dem Workflow, damit ihr ihn im zweiten Browser-Tab lesen und Code kopieren könnt.
+> 💡 Handout im **zweiten Browser-Tab** offen lassen.
 
 **Workflow-Datei:** [`modul-06-files.json`](modul-06-files.json)
 
@@ -76,7 +76,8 @@ Schedule Trigger
 |---|---|
 | Resource | `File/Folder` |
 | Operation | `Get Many` |
-| Filter | Ordner `Rechnungen n8n` |
+| Filter → Drive | `My Drive` |
+| Filter → Folder | `Rechnungen n8n` (euer Eingangsordner) |
 | Options → Fields | `*` |
 
 ---
@@ -163,8 +164,9 @@ Verbinde **Azure AI Foundry Chat Model** (`gpt-5-mini`) als Subnode.
 |---|---|
 | Error Message | `Das PDF ist kein digitales, sondern ein Print. Das Bild muss zu einem Bild konvertiert werden.` |
 | Settings → On Error | **Continue Regular Output** |
+| Ausgang | zurück zu **Loop Over Items (Input 0)** verbinden |
 
-Warum `Continue Regular Output`? Damit der Loop nicht abbricht sondern mit der nächsten Datei weitermacht.
+Warum `Continue Regular Output` und der Pfeil zurück? Damit der Loop nicht abbricht, sondern mit der nächsten Datei weitermacht. Ohne den Pfeil endet der Loop trotzdem bei der ersten Print-PDF.
 
 ---
 
@@ -244,11 +246,27 @@ Beide Wege liefern unterschiedliche Strukturen:
 
 | Einstellung | Wert |
 |---|---|
-| Operation | `Append` |
+| Operation | `Append Row` |
+| Document → By ID | Sheet-ID vom Trainer |
 | Sheet | `Rechnungen` |
-| Alle Felder | `{{ $json.rechnungsnummer }}` etc. *(kein `.output` dank Edit Fields)* |
-| Dateiname | `={{ $('Google Drive – Download').item.json.name }}` |
-| Verarbeitet am | `={{ new Date().toLocaleString('de-DE', {timeZone: 'Europe/Berlin'}) }}` |
+| Mapping Column Mode | `Map Each Column Manually` |
+
+**Spalten** *(kein `.output` dank Edit Fields)*:
+
+| Spalte | Wert |
+|---|---|
+| Rechnungsnummer | `{{ $json.rechnungsnummer }}` |
+| Datum | `{{ $json.datum }}` |
+| Fälligkeitsdatum | `{{ $json.faelligkeitsdatum }}` |
+| Lieferant | `{{ $json.lieferant }}` |
+| Betrag Netto | `{{ $json.betrag_netto }}` |
+| MwSt % | `{{ $json.mwst_satz }}` |
+| Betrag Brutto | `{{ $json.betrag_brutto }}` |
+| Währung | `{{ $json.waehrung }}` |
+| Kategorie | `{{ $json.kategorie }}` |
+| Quelle | `{{ $json.quelle }}` |
+| Dateiname | `{{ $('AUFGABE 04 – Google Drive Download').item.json.name }}` |
+| Verarbeitet am | `{{ new Date().toLocaleString('de-DE', {timeZone: 'Europe/Berlin'}) }}` |
 
 ---
 
@@ -278,7 +296,9 @@ Kein JSON, nur Text.
 
 | Einstellung | Wert |
 |---|---|
-| Subject | `✅ Rechnung: {{ $('Google Sheets2').item.json.Rechnungsnummer }} - {{ $('Google Sheets2').item.json.Lieferant }}` |
+| To | eure eigene Adresse (`vorname.nachname@bridging-it.de`) |
+| Subject | `✅ Rechnung: {{ $('AUFGABE 10 – Google Sheets').item.json.Rechnungsnummer }} - {{ $('AUFGABE 10 – Google Sheets').item.json.Lieferant }}` |
+| Email Type | `Text` |
 | Message | `{{ $json.text }}` |
 
 ---
@@ -288,8 +308,9 @@ Kein JSON, nur Text.
 | Einstellung | Wert |
 |---|---|
 | Operation | `Move` |
-| File ID | `={{ $('Google Drive – List Files').item.json.id }}` |
-| Folder | `Rechnungen verarbeitet` |
+| File ID | `={{ $('AUFGABE 02 – Google Drive List Files').item.json.id }}` |
+| Drive | `My Drive` |
+| Folder | `Rechnungen verarbeitet` (euer Zielordner) |
 
 ⚠️ Danach zurück zu **Loop Over Items (Input 0)** verbinden!
 
@@ -301,7 +322,7 @@ Kein JSON, nur Text.
 
 **Stop and Error → Continue Regular Output** — In den Node-Settings, nicht in den Parameters. Ohne das bricht der gesamte Workflow bei einer Print-PDF ab statt weiterzumachen.
 
-**Loop-Rückpfeil** — Move to Processed muss mit **Input 0** des Loop verbunden werden. Input 1 ist der interne Weiterloopen-Ausgang, Input 0 ist der Eingang für neue Items von außen.
+**Loop-Rückpfeil** — Move to Processed und Stop and Error müssen mit **Input 0** des Loop verbunden werden. Input 1 ist der interne Weiterloopen-Ausgang, Input 0 ist der Eingang für neue Items von außen.
 
 **`?.` und `??`** — `$json.output?.rechnungsnummer` wirft keinen Fehler wenn `output` nicht existiert. `??` nimmt den rechten Wert wenn links `null` oder `undefined`.
 

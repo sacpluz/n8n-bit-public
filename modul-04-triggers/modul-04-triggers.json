@@ -217,22 +217,6 @@
     },
     {
       "parameters": {
-        "content": "# 🏋️ ZONE 2 – CHALLENGE\n## \"Wer zuerst alle 5 Trigger zum Feuern bringt, gewinnt!\"\n\n### ⚠️ Vor dem Start – einmalig:\nWorkflow umbenennen: oben links auf den Namen klicken und **VORLAGE** durch euren Vor- und Nachnamen ersetzen, z. B. `Anna Müller – Modul 04 – Triggers`.\nDaraus liest jeder Trigger euren Namen fürs Scoreboard. In den Edit-Fields-Nodes nichts eintragen.\n\n### Eure Aufgabe:\nKonfiguriert alle 5 Trigger-Nodes und bringt jeden einmal zum Feuern.\nJeder Trigger trägt sich selbst ins Scoreboard ein.\n\n### Die 5 Trigger:\n1. ⏱️ **Schedule** → alle 10 Sekunden (Workflow aktivieren!)\n2. 🌐 **Webhook** → POST auf `/briefing` (Production URL per Mail an Facilitator)\n3. 📝 **Formular** → 3 Felder (Name, Abteilung, Nachricht)\n4. 💬 **Chat** → beliebige Nachricht\n5. 📧 **Gmail** → bei neuer E-Mail an die Trainings-Adresse\n\n### 🏆 Wertung:\nEs gewinnt, wer zuerst alle 5 Trigger ausgelöst hat. Jeder Trigger zählt pro Person einmal.",
-        "height": 632,
-        "width": 1900,
-        "color": 4
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "position": [
-        -240,
-        -112
-      ],
-      "typeVersion": 1,
-      "id": "adcab68f-37ed-4168-83c5-dfe89e27cc92",
-      "name": "Zone 2 Header"
-    },
-    {
-      "parameters": {
         "content": "### AUFGABE 3 – Schedule Trigger\n⏱️ Stelle den Trigger so ein dass er **alle 10 Sekunden** feuert.\n\nEinstellung:\n→ Trigger Interval: Seconds\n→ Value: 10\n\nHier muss manuell getriggered werden",
         "height": 252,
         "width": 308,
@@ -246,22 +230,6 @@
       "typeVersion": 1,
       "id": "e7e7faa6-9b67-43db-822b-2d7a495785a7",
       "name": "Aufgabe 1 Hinweis"
-    },
-    {
-      "parameters": {
-        "content": "### 🎯 AUFGABE 2 – Webhook\nKonfiguriere einen Webhook der auf POST-Anfragen reagiert.\n\n- **Path**: challenge-webhook\n- **Method**: POST\n\nDer Facilitator-Workflow schickt alle 10 sekunden etwas gegen diesen Webook. Der Faciliator-Workflow wird vom Workshop-Moderator gesteuert. Kein To Do für dich.",
-        "height": 268,
-        "width": 372,
-        "color": 5
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "position": [
-        336,
-        576
-      ],
-      "typeVersion": 1,
-      "id": "12ea9bea-c410-4286-aa08-55a64ec0138c",
-      "name": "Aufgabe 2 Hinweis"
     },
     {
       "parameters": {
@@ -279,22 +247,6 @@
       "id": "daefd555-7f4b-4baa-bc25-dd33100fd9de",
       "name": "AUFGABE 2 – Webhook: POST /briefing",
       "notes": "🎯 AUFGABE 2: HTTP Method → POST, Path → briefing\n\nProduction URL kopieren und per Mail mit Betreff 'n8n-webhook' an den Facilitator schicken."
-    },
-    {
-      "parameters": {
-        "content": "### AUFGABE 1 – Formular\n📝 Erstelle ein Formular mit 3 Feldern.\n\nPflicht:\n- Name (Text) => **Deinen Vor- und Nachname eintragen**  ⚠️  ⚠️  ⚠️ \n- Abteilung (Text)\n- Nachricht (Textarea)\n\nTipp: n8n generiert eine Live-URL – öffne sie im Browser und fülle das Formular aus!",
-        "height": 252,
-        "width": 308,
-        "color": 5
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "position": [
-        -240,
-        592
-      ],
-      "typeVersion": 1,
-      "id": "1bd446fd-c5b5-4d23-b935-f038f2a2b35b",
-      "name": "Aufgabe 3 Hinweis"
     },
     {
       "parameters": {
@@ -326,22 +278,6 @@
       "id": "15329021-bffe-4e07-8447-5079274daf7c",
       "name": "AUFGABE 4 - Chat Trigger",
       "notes": "🎯 AUFGABE 4: Workflow aktivieren → 'Open Chat' klicken → Nachricht schreiben → Trigger feuert!"
-    },
-    {
-      "parameters": {
-        "content": "### AUFGABE 5 – Gmail Trigger\n📧 Konfiguriere den Gmail Trigger.\n\n**Poll**: Jede Minute\n**Filter**: Bereits definiert prüfe was definiert wurde\n**Sender**: Deine BridgingIT Mail-Adresse eintragen. Beispiel vorname.nachname@bridging-it.de\n\nSende nach dem Setup der Node eine Nachricht an n8n.training.bridgingit@gmail.com sodass die Mail vom Trigger erkannt wird.\n\n",
-        "height": 284,
-        "width": 340,
-        "color": 5
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "position": [
-        2000,
-        608
-      ],
-      "typeVersion": 1,
-      "id": "e0a0ce37-01b1-49bc-9b70-390d354976c2",
-      "name": "Aufgabe 5 Hinweis"
     },
     {
       "parameters": {
@@ -762,6 +698,21 @@
       ],
       "id": "f1fd0cf0-3387-4744-9c41-1ff34e049624",
       "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "content": "## Modul 4 – Triggers\nLinks: **Playground** zum Ausprobieren (jeden Node einzeln mit *Execute step*).\nRechts: **Challenge**.\n\n**Handout mit allen Aufgaben (im zweiten Browser-Tab öffnen):**\nhttps://github.com/sacpluz/n8n-bit-public/blob/main/modul-04-triggers/README.md\n\nVor dem Start: Workflow umbenennen (`Vorname Nachname – Modul 04 – Triggers`), daraus kommt euer Name fürs Scoreboard.",
+        "height": 300,
+        "width": 700
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -112
+      ],
+      "id": "2260caff-4454-4349-af68-c26039dab798",
+      "name": "Hinweis – Aufgaben"
     }
   ],
   "connections": {

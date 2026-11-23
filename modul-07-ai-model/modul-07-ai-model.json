@@ -412,22 +412,6 @@
     },
     {
       "parameters": {
-        "content": "\nAutomatisierter Support mit AI\n\n| ⏱ Dauer | ca. 20 Minuten | 10 Nodes | 👥 Teamgröße 2 Personen |\n\n---\n\n## 🎯 Szenario\n\nEuer Unternehmen bekommt täglich Nachrichten von Kunden — Rechnungsfragen, technische Probleme, Feedback. Bisher landet alles im selben Postfach und wird manuell sortiert. Ihr baut einen Workflow, der eingehende Chat-Nachrichten automatisch nach Stimmung filtert, nach Thema klassifiziert und jeweils mit einer passenden KI-Antwort reagiert. Rechnungsanfragen werden zusätzlich mit echten Kundendaten aus der Datenbank beantwortet.\n\nDer Workflow ist bereits vollständig aufgebaut und verdrahtet. Eure Aufgabe: die einzelnen Nodes konfigurieren, sodass der Flow korrekt funktioniert.\n\n---\n\n## Workflow-Übersicht\n\n```\nChat-Nachricht\n  → Sentiment Analysis\n      → [negativ]  Stop and Error\n      → [sonst]    Text Classifier\n                     → Rechnung          → Information Extractor → GetCustomer → Invoice Answer\n                     → Tech. Problem     → Evaluate Problem → Technical Support Answer\n                     → Feedback          → Answer Feedback\n```\n\n---\n\n## Aufgaben\n\n### 1. Sentiment Analysis – Eingabe konfigurieren (`Sentiment Analysis`)\n- [ ] Setze das **Input**-Feld auf: `{{ $json.chatInput }}`\n- [ ] Technisches Feedback wertet die KI als Negativ, weshalb ein **System Prompt Template** gesetzt werden muss: `Analyze the sentiment based on the tone and language of the message, not the topic. A neutral description of a technical problem should be classified as neutral, even if the topic is negative.`\n- [ ] Optional: Aktiviere unter **Add Option** die Einstellung **Include Detailed Results**.\n\n\n> 💡 **Hinweis:** Der Node hat drei Ausgänge: positiv, neutral, negativ. Der negative Ausgang führt direkt zu *Stop and Error* — unhöfliche Nachrichten brechen den Workflow ab.\n\n---\n\n### 2. Text Classifier – Kategorien anlegen (`Text Classifier`)\n- [ ] Füge folgende **Categories** hinzu:\n  - `Rechnung`\n  - `technisches Problem`\n  - `Feedback`\n- [ ] Optional: Füge kurze **Descriptions** hinzu, um die Klassifizierung zu präzisieren.\n\n> 💡 **Hinweis:** Die Ausgänge entsprechen der Reihenfolge der Kategorien — Ausgang 0 = Rechnung, 1 = technisches Problem, 2 = Feedback.\n\n---\n\n### 3. Information Extractor LLM Chain – Felder definieren (`Information Extractor`)\n- [ ] Füge folgende **Attributes** hinzu:\n\n  | Name | Description |\n  |---|---|\n  | `Name` | Name des Kunden im Format Vorname Nachname — kann fehlen |\n  | `Kundennummer` | Kundennummer im Format CUST-001 — kann fehlen |\n  | `Rechnungsnummer` | Rechnungsnummer im Format INV-001 — kann fehlen |\n\n> 💡 **Hinweis:** Alle drei Felder sind optional — Kunden nennen manchmal nur ihren Namen, manchmal nur eine Nummer. Der Output landet unter `$json.output.Name`, `$json.output.Kundennummer` und `$json.output.Rechnungsnummer`.\n\n---\n\n#### 3.1 GetCustomer – Tabellenfilter setzen (`GetCustomer`)\n- [ ] **Resource**: Row\n- [ ] **Operation**: Get\n- [ ] **Must Match**: Any Condition\n- [ ] Setze die **Filter**-Werte:\n  - Filter 1 → fullname = `{{ $json.output.Name }}`\n  - Filter 2 → id = `{{ $json.output.Kundennummer }}`\n  - Filter 3 → invoice_nr = `{{ $json.output.Rechnungsnummer }}`\n\n---\n\n#### 3.2 Invoice Answer Chain\n- [ ] Setze **Source of Prompt (User Message)** auf `Define below`\n- [ ] Setzet die **Prompt (User Message)**\n````\nFolgende Rechnungsdaten sind in der Datenbank bekannt:    \nKundennummer: {{ $json.nr }}\nRechnungsdatum: {{ $json.date }}\nBezahlstatus: {{ $json.status }}\nBetrag: {{ $json.amount }} Euro\nProdukt: {{ $json.product }}    \nBeantworte seine ursprüngliche Frage:    \n{{ $('When chat message received').item.json.chatInput }}\n````\n- [ ] Vergebe einen **Prompt** unter **Chat Messages (if Using a Chat Model)**\n\t- [ ] **System**: `Sie sind ein technischer Experte. Ermitteln Sie auf Basis der Benutzereingabe die wahrscheinlichsten technischen Probleme sowie entsprechende Lösungsansätze. Liefern Sie eine tiefgreifende technische Analyse für Ihren Kollegen im First-Level-Support. Antworten Sie nicht direkt an den Benutzer, sondern konzentrieren Sie sich ausschließlich auf das technische Problem.`\n\n---\n\n### 4. Evaluate Problem LLM Chain\n- [ ] Vergebe einen **Prompt** unter **Chat Messages (if Using a Chat Model)**\n\t- [ ] **System**: `Du bist ein freundlicher Support-Mitarbeiter. Du beantwortest Rechnungsfragen ausschließlich auf Basis der Kundendaten die dir übergeben werden. Erfinde keine Daten. Wenn kein passender Datensatz gefunden wurde, bitte den Kunden höflich um mehr Informationen.`\n\n#### 4.1 Technical Support Answer LLM Chain\n- [ ] Referenziere auf die vorherige Antwort der  Evaluate Problem Node \n\t- [ ] Source for Prompt (User Message): **Define below**\n\t- [ ] Prompt (User Message): `{{ $('When chat message received').item.json.chatInput }}`\n- [ ] Vergebe einen **Prompt** unter **Chat Messages (if Using a Chat Model)**\n\t- [ ] **System**: `Sie sind Mitarbeiter im First-Level-Support. Sie sind dafür verantwortlich, dem Benutzer zu antworten. Ihr Mitarbeiter aus dem Third-Level-Deep-Tech-Support hat das Problem bereits eingehend analysiert. Hier sind seine Vorschläge zur Anfrage des Benutzers: {{ $json.text }}`\n\n### 5 Answer Feedback LLM Chain\n- [ ] Vergebe einen **Prompt** unter **Chat Messages (if Using a Chat Model)**\n\t- [ ] **System**: `Du bist Support-Mitarbeiter bei bIT. Du weißt, dass Feedback wichtig ist, und würdigst es mit einer kurzen Rückmeldung. Bei bIT sind wir alle eine Familie. Antworte zügig – einfach, um den Leuten zu zeigen, dass du dankbar bist.`\n\n\n---\n\n### 6. Workflow testen\n- [ ] Schickt mindestens **vier Testnachrichten** im Chat aus den Chat Beispielen und überprüfe was die Agenten jeweils Antworten.\n\n---\n\n## 💡 Tipps\n\n- **Sentiment Analysis testen**: Schickt zuerst eine neutrale Nachricht — so seht ihr den Output-Aufbau bevor ihr weiter konfiguriert. Manchmal sind technische Probleme negativ :D\n- **Execute Step**: Jeden Node einzeln ausführen bevor ihr weiterbaut. So seht ihr sofort ob die Konfiguration stimmt.\n- **Information Extractor Output**: Schaut euch den Output genau an — `$json.output.Name`, `$json.output.Kundennummer` und `$json.output.Rechnungsnummer` müssen exakt so referenziert werden.\n- **Kein passender Datensatz?**: Wenn GetCustomer keine Daten liefert, prüft ob Name und Kundennummer exakt mit der Tabelle übereinstimmen.\n\n---\n\n## Tabellendaten (Invoice)\n\n| nr | invoice_nr | fullname | email | date | status | amount | product |\n|---|---|---|---|---|---|---|---|\n| CUST-001 | INV-001 | sabine müller | sabine.mueller@example.com | 2025-01-14 | bezahlt | 1.249,00 € | Consulting Paket M |\n| CUST-002 | INV-002 | tom berger | tom.berger@example.com | 2025-02-03 | offen | 380,00 € | Support Flatrate |\n| CUST-003 | INV-003 | lisa schmitt | lisa.schmitt@example.com | 2025-01-28 | bezahlt | 2.490,00 € | Consulting Paket L |\n| CUST-004 | INV-004 | jan richter | jan.richter@example.com | 2025-03-11 | überfällig | 380,00 € | Support Flatrate |\n| CUST-005 | INV-005 | petra klein | petra.klein@example.com | 2025-02-19 | bezahlt | 1.249,00 € | Consulting Paket M |\n| CUST-006 | INV-006 | markus weber | markus.weber@example.com | 2025-03-05 | offen | 2.490,00 € | Consulting Paket L |\n| CUST-007 | INV-007 | anna fischer | anna.fischer@example.com | 2025-01-07 | bezahlt | 380,00 € | Support Flatrate |\n| CUST-008 | INV-008 | david schröder | david.schroeder@example.com | 2025-02-25 | überfällig | 1.249,00 € | Consulting Paket M |\n| CUST-009 | INV-009 | julia braun | julia.braun@example.com | 2025-03-18 | offen | 2.490,00 € | Consulting Paket L |\n| CUST-010 | INV-010 | michael wolf | michael.wolf@example.com | 2025-03-01 | bezahlt | 1.249,00 € | Consulting Paket M |",
-        "height": 3008,
-        "width": 736,
-        "color": 5
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "position": [
-        2528,
-        528
-      ],
-      "typeVersion": 1,
-      "id": "524b23b6-effb-4669-a24c-9111c3c17174",
-      "name": "Sticky Note3"
-    },
-    {
-      "parameters": {
         "promptType": "define",
         "text": "=Folgende Rechnungsdaten sind in der Datenbank bekannt:\n\nKundennummer: {{ $json.nr }}\nRechnungsdatum: {{ $json.date }}\nBezahlstatus: {{ $json.status }}\nBetrag: {{ $json.amount }} Euro\nProdukt: {{ $json.product }}\n\nBeantworte seine ursprüngliche Frage:\n\n{{ $('When chat message received').item.json.chatInput }}",
         "messages": {
@@ -540,21 +524,6 @@
           "name": "Microsoft Foundry (API Key) account 2"
         }
       }
-    },
-    {
-      "parameters": {
-        "content": "# Chat-Beispiele – Automatisierter Support mit AI\n\n---\n\n## Rechnung\n\n1. *„Hallo, ich bin Sabine Müller. Ich wollte fragen ob meine Rechnung schon bezahlt wurde?\"*\n2. *„Guten Tag, ich bin Kunde CUST-004. Was ist der aktuelle Status meiner Rechnung?\"*\n3. *„Hi, ich habe die Rechnungsnummer INV-009 — können Sie mir sagen welches Produkt ich damals gekauft habe?\"*\n4. *„Hallo, ich bin Markus Weber, Kundennummer CUST-006, Rechnungsnummer INV-006. Ist meine Rechnung schon bezahlt?\"*\n\n---\n\n## Technisches Problem\n\n1. *„Seit dem letzten Update lässt sich das Dashboard nicht mehr öffnen. Ich bekomme nur einen weißen Bildschirm.\"*\n2. *„Meine Exportfunktion hängt sich immer auf wenn ich mehr als 100 Datensätze auswähle. Das passiert seit gestern.\"*\n3. *„Ich kann mich nicht mehr einloggen — das Passwort ist korrekt aber nach dem Klick auf 'Anmelden' passiert nichts.\"*\n\n---\n\n## Feedback\n\n### Positiv\n\n1. *„Ich wollte mich kurz melden — euer Support-Team hat mein Problem gestern super schnell gelöst. Danke!\"*\n2. *„Die neue Oberfläche ist wirklich gelungen, viel übersichtlicher als vorher. Weiter so!\"*\n3. *„Ich bin sehr zufrieden mit dem Consulting Paket. Die Einrichtung hat reibungslos geklappt.\"*\n\n### Neutral\n\n1. *„Ich nutze den Service jetzt seit drei Monaten. Läuft soweit, nichts zu beanstanden.\"*\n2. *„Die Antwortzeiten sind okay. Manchmal dauert es etwas länger, aber es klappt.\"*\n3. *„Das Onboarding war in Ordnung. Ein bisschen mehr Dokumentation wäre hilfreich gewesen.\"*\n\n### Negativ\n\n1. *„Das ist doch totaler Mist hier, nichts funktioniert wie es soll!!!\"*\n2. *„Ich bin stinksauer — zum dritten Mal dasselbe Problem und keine Lösung in Sicht. Was soll das?!\"*\n3. *„Euer Support ist eine absolute Katastrophe. Ich warte seit einer Woche auf eine Antwort!!!\"*",
-        "height": 672,
-        "width": 928
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        3456,
-        1680
-      ],
-      "id": "24c35825-8e2f-4cc0-b6b4-ba8688d7c3e4",
-      "name": "Sticky Note5"
     },
     {
       "parameters": {
@@ -916,6 +885,21 @@
       ],
       "id": "0633adfe-0348-4d46-8eb5-1d9c4863a2ec",
       "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Modul 7 – AI + Model\nLinks: **Playground** zum Ausprobieren (jeden Node einzeln mit *Execute step*).\nRechts: **Challenge**.\n\n**Handout mit allen Aufgaben (im zweiten Browser-Tab öffnen):**\nhttps://github.com/sacpluz/n8n-bit-public/blob/main/modul-07-ai-model/README.md\n\nDie Chat-Beispiele zum Testen stehen ebenfalls im Handout.",
+        "height": 300,
+        "width": 700
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2528,
+        528
+      ],
+      "id": "61f11fe2-6e90-42b1-8187-5d1ea25185ac",
+      "name": "Hinweis – Aufgaben"
     }
   ],
   "connections": {

@@ -1,6 +1,6 @@
 # Modul 04 – Triggers
 
-Dieses Handout ist der Text der Sticky Notes aus dem Workflow, damit ihr ihn im zweiten Browser-Tab lesen und Code kopieren könnt.
+> 💡 Handout im **zweiten Browser-Tab** offen lassen.
 
 **Workflow-Datei:** [`modul-04-triggers.json`](modul-04-triggers.json)
 
@@ -20,9 +20,9 @@ Konfiguriert alle 5 Trigger-Nodes und bringt jeden einmal zum Feuern.
 Jeder Trigger trägt sich selbst ins Scoreboard ein.
 
 ### Die 5 Trigger:
-1. ⏱️ **Schedule** → alle 10 Sekunden (Workflow aktivieren!)
-2. 🌐 **Webhook** → POST auf `/briefing` (Production URL per Mail an Facilitator)
-3. 📝 **Formular** → 3 Felder (Name, Abteilung, Nachricht)
+1. 📝 **Formular** → 3 Felder (Name, Abteilung, Nachricht)
+2. 🌐 **Webhook** → POST auf `challenge-webhook`
+3. ⏱️ **Schedule** → alle 10 Sekunden
 4. 💬 **Chat** → beliebige Nachricht
 5. 📧 **Gmail** → bei neuer E-Mail an die Trainings-Adresse
 
@@ -42,7 +42,12 @@ Pflichtfelder:
 | Abteilung | Text | |
 | Nachricht | Textarea | |
 
-Tipp: n8n generiert eine Live-URL – öffne sie im Browser und fülle das Formular aus!
+| Einstellung | Wert |
+|---|---|
+| Form Title | `Test` (beliebig) |
+| Required Field | bei allen drei Feldern an |
+
+Auslösen: Node öffnen → **Execute step** → das Formular öffnet sich mit der Test-URL, ausfüllen und abschicken.
 
 ---
 
@@ -58,14 +63,35 @@ Der Facilitator-Workflow schickt alle 10 sekunden etwas gegen diesen Webook. Der
 
 ---
 
+### AUFGABE 3 – Schedule
+⏱️ Konfiguriere den Schedule Trigger.
+
+| Einstellung | Wert |
+|---|---|
+| Trigger Interval | `Seconds` |
+| Seconds Between Triggers | `10` |
+
+Auslösen: **Execute step** am Node feuert ihn sofort einmal. Von selbst alle 10 Sekunden läuft er nur, wenn der Workflow aktiv ist (*Publish* bzw. Schalter oben rechts).
+
+⚠️ Danach den Workflow wieder deaktivieren, sonst schreibt er alle 10 Sekunden ins Scoreboard.
+
+---
+
+### AUFGABE 4 – Chat
+💬 Am Chat Trigger ist nichts einzustellen.
+
+Auslösen: unten im Editor auf **Open chat** klicken und eine beliebige Nachricht schicken.
+
+---
+
 ### AUFGABE 5 – Gmail Trigger
 📧 Konfiguriere den Gmail Trigger.
 
 | Einstellung | Wert |
 |---|---|
 | Poll Times | Every Minute |
-| Filter | schon gesetzt, prüfe was drinsteht |
-| Sender | deine bridgingIT-Adresse, z. B. `vorname.nachname@bridging-it.de` |
+| Filters → Search | `Trigger_Aufgabe_5` (schon gesetzt) |
+| Filters → Sender | deine bridgingIT-Adresse, z. B. `vorname.nachname@bridging-it.de` |
 
-Sende nach dem Setup der Node eine Nachricht an n8n.training.bridgingit@gmail.com sodass die Mail vom Trigger erkannt wird.
+Schicke danach eine Mail an n8n.training.bridgingit@gmail.com mit **`Trigger_Aufgabe_5` im Betreff**. Dann am Node **Execute step**: Er holt die neueste passende Mail sofort, ohne auf die nächste Minute zu warten.
 

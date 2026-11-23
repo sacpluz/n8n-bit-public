@@ -2,7 +2,7 @@
 
 > **Nicht Teil des Workshops.** Dieses Modul ist im Workshop out of scope. Ihr könnt es danach im eigenen Tempo durcharbeiten.
 
-Dieses Handout ist der Text der Sticky Notes aus dem Workflow, damit ihr ihn im zweiten Browser-Tab lesen und Code kopieren könnt.
+> 💡 Handout im **zweiten Browser-Tab** offen lassen.
 
 **Workflow-Datei:** [`modul-03-1-looping-bonus.json`](modul-03-1-looping-bonus.json)
 
@@ -77,7 +77,6 @@ To begin, **paste the following JSON** into the **Manual Trigger** node:
 
 ## Notes
 
-- Sticky notes are included in the workflow **for easy reference**.
 - The **Wait node** is **optional**â€”remove it for faster execution.
 - This template is structured for **beginners** but serves as a **building block** for more advanced automations.
 

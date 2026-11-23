@@ -634,21 +634,6 @@
     },
     {
       "parameters": {
-        "content": "# 🛠️ Setup Guide  \n**Author:** [Nate Herk](https://www.youtube.com/@nateherk)\n\n---\n### 1️⃣ Link This as Your Error Workflow  \n- Go to **Settings** → **Error Workflow** → Select this workflow as your global error handler.\n- The parent workflow must be active.\n---\n\n#### 2️⃣ Error Logger (Google Sheets)  \n🔗 **[Make a copy of the template](https://docs.google.com/spreadsheets/d/1Aiz1cpv1k6Qlmp1Cjmj0ZtNuG6fC_cG24O_XaiP8NOs/edit?usp=sharing)**  \n- Set up your Google Sheets credentials  \n- Connect your Google credential  \n- Customize the sheet as needed (optional)\n---\n\n#### 3️⃣ Slack Notifications (Optional)  \n- Connect your Slack credential in the Slack node  \n- Choose a channel or user to send error alerts to\n",
-        "height": 436,
-        "width": 600
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        6640,
-        560
-      ],
-      "id": "77b7e7a5-6042-4287-a92b-9996531c1b9a",
-      "name": "Sticky Note1"
-    },
-    {
-      "parameters": {
         "options": {}
       },
       "type": "n8n-nodes-base.set",
@@ -866,6 +851,21 @@
       ],
       "id": "b75aa789-531e-4fda-9fd1-56c901b7c1f0",
       "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "content": "## Modul 5 – Error Handling\nJeden Node einzeln mit *Execute step* ausprobieren.\n\n**Handout (im zweiten Browser-Tab öffnen):**\nhttps://github.com/sacpluz/n8n-bit-public/blob/main/modul-05-error-handling/README.md",
+        "height": 300,
+        "width": 700
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        6640,
+        560
+      ],
+      "id": "100a43be-7594-4fe2-8c91-66fea7d425f2",
+      "name": "Hinweis – Aufgaben"
     }
   ],
   "connections": {

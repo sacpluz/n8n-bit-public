@@ -1,6 +1,6 @@
 # Modul 05 – Error Handling
 
-Dieses Handout ist der Text der Sticky Notes aus dem Workflow, damit ihr ihn im zweiten Browser-Tab lesen und Code kopieren könnt.
+> 💡 Handout im **zweiten Browser-Tab** offen lassen.
 
 **Workflow-Datei:** [`modul-05-error-handling.json`](modul-05-error-handling.json)
 
