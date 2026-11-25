@@ -4,6 +4,14 @@ Handouts und Workflow-Vorlagen für den hands-on n8n-Workshop.
 
 > 💡 Lasst das Handout des aktuellen Moduls in einem **zweiten Browser-Tab** offen. Code-Blöcke haben oben rechts einen Kopieren-Knopf.
 
+## Diese Links braucht ihr
+
+| Was | Link |
+|---|---|
+| **n8n-Instanz** | siehe Teams-Nachricht oder Einladung |
+| **Scoreboard** | [Scoreboard-Sheet](https://docs.google.com/spreadsheets/d/1DS4TBndsu4CaxJHX0MR9kY7Giit6CLYWVWOaPDk_WFs/edit?gid=2055228191#gid=2055228191) |
+| **Handouts (dieses Repo)** | [github.com/sacpluz/n8n-bit-public](https://github.com/sacpluz/n8n-bit-public) |
+
 ## Ablauf: 09:00 bis 15:00 Uhr
 
 **So läuft jedes Modul:**
