@@ -1,5 +1,4 @@
 {
-  "name": "VORLAGE – Modul 07 – AI + Model",
   "nodes": [
     {
       "parameters": {
@@ -8,29 +7,12 @@
       "type": "@n8n/n8n-nodes-langchain.chatTrigger",
       "typeVersion": 1.4,
       "position": [
-        3760,
-        800
+        1408,
+        288
       ],
-      "id": "6747e2bf-dfcd-4b9f-852c-3a79d77ffba6",
+      "id": "aa922a0d-f177-427a-ac2c-8c3abbacb21c",
       "name": "When chat message received",
       "webhookId": "b877555c-badc-4ce0-95d5-29a2338bc3ff"
-    },
-    {
-      "parameters": {
-        "inputText": "={{ $json.chatInput }}",
-        "options": {
-          "systemPromptTemplate": "Analyze the sentiment based on the tone and language of the message, not the topic. A neutral description of a technical problem should be classified as neutral, even if the topic is negative.",
-          "includeDetailedResults": true
-        }
-      },
-      "type": "@n8n/n8n-nodes-langchain.sentimentAnalysis",
-      "typeVersion": 1.1,
-      "position": [
-        3856,
-        3264
-      ],
-      "id": "472955d1-098d-4bd4-920a-217eb9363d15",
-      "name": "Sentiment Analysis"
     },
     {
       "parameters": {
@@ -42,10 +24,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1040,
-        464
+        -1312,
+        -48
       ],
-      "id": "136d712a-03df-457f-ad57-20994e3c78ed",
+      "id": "8c9d7efe-2dd5-4126-8d92-0cebf8b0da9e",
       "name": "Sticky Note - Node Uebersicht"
     },
     {
@@ -57,10 +39,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
       "typeVersion": 1,
       "position": [
-        1168,
-        1520
+        -1184,
+        1008
       ],
-      "id": "2cb887ca-20f7-4ff8-b157-0d4188c02764",
+      "id": "a1f865b2-aefe-4c9a-bceb-370851830e17",
       "name": "Azure AI Foundry Chat Model1",
       "credentials": {
         "azureOpenAiApi": {
@@ -90,10 +72,10 @@
       "type": "@n8n/n8n-nodes-langchain.informationExtractor",
       "typeVersion": 1.2,
       "position": [
-        1120,
-        1120
+        -1232,
+        608
       ],
-      "id": "f0d72914-1043-4b85-ae78-8c53a138a60d",
+      "id": "d338187a-c582-442a-89a4-b9e8a9c704c6",
       "name": "Information Extractor1"
     },
     {
@@ -103,10 +85,10 @@
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
       "position": [
-        1088,
-        864
+        -1264,
+        352
       ],
-      "id": "f71a559a-de29-45e8-8783-9f0e9ad00846",
+      "id": "71684172-b600-4ecf-89f2-8378de805b2f",
       "name": "AI Agent"
     },
     {
@@ -116,10 +98,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        1472,
-        1504
+        -880,
+        992
       ],
-      "id": "95b1858c-d465-4aae-98f1-c9b2a40e4312",
+      "id": "2b9bb1d5-892d-449a-8dab-d1d06c94d620",
       "name": "Basic LLM Chain1"
     },
     {
@@ -129,10 +111,10 @@
       "type": "@n8n/n8n-nodes-langchain.sentimentAnalysis",
       "typeVersion": 1.1,
       "position": [
-        1360,
-        1264
+        -992,
+        752
       ],
-      "id": "52f91e9a-9112-44e7-b161-22574666970e",
+      "id": "065dde0b-8926-4ce6-9f99-a7a313c8d1c2",
       "name": "Sentiment Analysis1"
     },
     {
@@ -142,417 +124,11 @@
       "type": "@n8n/n8n-nodes-langchain.textClassifier",
       "typeVersion": 1.1,
       "position": [
-        1488,
-        976
+        -864,
+        464
       ],
-      "id": "e429fa57-f3f5-4efb-8084-9ab5330017de",
+      "id": "5e8651c4-5980-46dd-a8b4-9eec47d075ac",
       "name": "Text Classifier1"
-    },
-    {
-      "parameters": {
-        "messages": {
-          "messageValues": [
-            {
-              "message": "You are a Support employee at bIT. You know that feedback is important and appreciate it with a short notice. At bIT everything is a family. Response quickly just to let people know you thankful."
-            }
-          ]
-        },
-        "batching": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.chainLlm",
-      "typeVersion": 1.9,
-      "position": [
-        4816,
-        3648
-      ],
-      "id": "ae21e0e1-4922-43e8-8dc1-d1089b3f9c5a",
-      "name": "Answer Feedback"
-    },
-    {
-      "parameters": {
-        "promptType": "define",
-        "text": "={{ $('When chat message received').item.json.chatInput }}",
-        "messages": {
-          "messageValues": [
-            {
-              "message": "=You are an First Level Support Employee. You are responsible to answer to the user. \n\nYour third level deep tech Support Employee already did a deep dive on the problem.\n\nHere is his suggestions for the user question:\n\n{{ $json.text }}"
-            }
-          ]
-        },
-        "batching": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.chainLlm",
-      "typeVersion": 1.9,
-      "position": [
-        5168,
-        3264
-      ],
-      "id": "386f81f5-6eca-431e-95a5-f8a59e17abd3",
-      "name": "Technical Support Answer"
-    },
-    {
-      "parameters": {
-        "messages": {
-          "messageValues": [
-            {
-              "message": "You are a an Technical Expert. Based on the User Input find the most Possible technical RIssues and solutions. Provide the deep techh answer for your first level support colleague . Dont answer directly, focus on the technical issue."
-            }
-          ]
-        },
-        "batching": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.chainLlm",
-      "typeVersion": 1.9,
-      "position": [
-        4816,
-        3264
-      ],
-      "id": "cad96898-96f3-4db3-b94e-7ada0bd2820d",
-      "name": "Evaluate Problem",
-      "alwaysOutputData": true
-    },
-    {
-      "parameters": {
-        "text": "={{ $json.chatInput }}",
-        "attributes": {
-          "attributes": [
-            {
-              "name": "Name",
-              "description": "Name des Kunden im folgenden Format <Vorname><space><Nachname>",
-              "required": true
-            },
-            {
-              "name": "Rechnungsnummer",
-              "description": "Anliegen werden immer auf eine Rechnungsnummer bezogen bearbeitet."
-            },
-            {
-              "name": "Kundennummer",
-              "description": "Kundennummer im Format CUST-001 — kann fehlen"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
-      "typeVersion": 1.2,
-      "position": [
-        4816,
-        2848
-      ],
-      "id": "420cae3b-a23f-4afe-ad56-8810ca361b41",
-      "name": "Information Extractor"
-    },
-    {
-      "parameters": {
-        "model": "gpt-5-mini",
-        "project": "proj-ailz",
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
-      "typeVersion": 1,
-      "position": [
-        3856,
-        3488
-      ],
-      "id": "1b48a09d-6b97-4140-9c6e-c401cdd43ca9",
-      "name": "Azure AI Foundry Chat Model",
-      "credentials": {
-        "azureOpenAiApi": {
-          "id": "5jZUeTOTpuSSG4FY",
-          "name": "Microsoft Foundry (API Key) account 2"
-        }
-      }
-    },
-    {
-      "parameters": {},
-      "type": "n8n-nodes-base.wait",
-      "typeVersion": 1.1,
-      "position": [
-        4208,
-        3264
-      ],
-      "id": "8cb735fc-dca8-4e23-bde3-b47c08dec8f8",
-      "name": "Wait",
-      "webhookId": "379ec311-e083-400a-9cfc-d2710fcab40a"
-    },
-    {
-      "parameters": {
-        "inputText": "={{ $('When chat message received').item.json.chatInput }}",
-        "categories": {
-          "categories": [
-            {
-              "category": "Rechnung",
-              "description": "The user provides with information in order to get more information about his invoice status or purchased product."
-            },
-            {
-              "category": "technisches Problem",
-              "description": "The user provides your with a technical problem that needs to be fixed."
-            },
-            {
-              "category": "Feedback",
-              "description": "The user provides you with either positive, neutral or negative feedback. "
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.textClassifier",
-      "typeVersion": 1.1,
-      "position": [
-        4432,
-        3248
-      ],
-      "id": "a069a145-81e4-48d6-97d1-8dfd6e695f85",
-      "name": "Text Classifier"
-    },
-    {
-      "parameters": {
-        "model": "gpt-5-mini",
-        "project": "proj-ailz",
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
-      "typeVersion": 1,
-      "position": [
-        4432,
-        3440
-      ],
-      "id": "6b783761-5ebb-41c2-b0cb-60ca3ec3657c",
-      "name": "Azure AI Foundry Chat Model4",
-      "credentials": {
-        "azureOpenAiApi": {
-          "id": "5jZUeTOTpuSSG4FY",
-          "name": "Microsoft Foundry (API Key) account 2"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "model": "gpt-5-mini",
-        "project": "proj-ailz",
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
-      "typeVersion": 1,
-      "position": [
-        4816,
-        3824
-      ],
-      "id": "fbef0411-520d-45e7-b8a9-134c8c9e1cfd",
-      "name": "Azure AI Foundry Chat Model5",
-      "credentials": {
-        "azureOpenAiApi": {
-          "id": "5jZUeTOTpuSSG4FY",
-          "name": "Microsoft Foundry (API Key) account 2"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "model": "gpt-5-mini",
-        "project": "proj-ailz",
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
-      "typeVersion": 1,
-      "position": [
-        4816,
-        3440
-      ],
-      "id": "71e4df89-ba73-4c35-88c5-3b69877fb877",
-      "name": "Azure AI Foundry Chat Model6",
-      "credentials": {
-        "azureOpenAiApi": {
-          "id": "5jZUeTOTpuSSG4FY",
-          "name": "Microsoft Foundry (API Key) account 2"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "model": "gpt-5-mini",
-        "project": "proj-ailz",
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
-      "typeVersion": 1,
-      "position": [
-        4816,
-        3040
-      ],
-      "id": "b296d31f-773d-4657-b9b6-e8c4bd31193d",
-      "name": "Azure AI Foundry Chat Model7",
-      "credentials": {
-        "azureOpenAiApi": {
-          "id": "5jZUeTOTpuSSG4FY",
-          "name": "Microsoft Foundry (API Key) account 2"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "model": "gpt-5-mini",
-        "project": "proj-ailz",
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
-      "typeVersion": 1,
-      "position": [
-        5168,
-        3440
-      ],
-      "id": "e376a992-7db8-4c22-b641-ca0bbcfdbdc0",
-      "name": "Azure AI Foundry Chat Model8",
-      "credentials": {
-        "azureOpenAiApi": {
-          "id": "5jZUeTOTpuSSG4FY",
-          "name": "Microsoft Foundry (API Key) account 2"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "promptType": "define",
-        "text": "=Folgende Rechnungsdaten sind in der Datenbank bekannt:\n\nKundennummer: {{ $json.nr }}\nRechnungsdatum: {{ $json.date }}\nBezahlstatus: {{ $json.status }}\nBetrag: {{ $json.amount }} Euro\nProdukt: {{ $json.product }}\n\nBeantworte seine ursprüngliche Frage:\n\n{{ $('When chat message received').item.json.chatInput }}",
-        "messages": {
-          "messageValues": [
-            {
-              "message": "Du bist ein freundlicher Support-Mitarbeiter. Du beantwortest Rechnungsfragen ausschließlich auf Basis der Kundendaten die dir übergeben werden. Erfinde keine Daten. Wenn kein passender Datensatz gefunden wurde, bitte den Kunden höflich um mehr Informationen."
-            },
-            {
-              "type": "HumanMessagePromptTemplate",
-              "message": "Hallo, ich bin Sabine Müller. Ich wollte fragen ob meine Rechnung schon bezahlt wurde?"
-            },
-            {
-              "type": "AIMessagePromptTemplate",
-              "message": "Hallo Frau Müller, vielen Dank für Ihre Anfrage. Ihre Rechnung INV-001 vom 14.01.2025 über 1.249,00 € für das Consulting Paket M hat aktuell den Status bezahlt. Die Zahlung ist vollständig bei uns eingegangen. Haben Sie noch weitere Fragen?\n"
-            },
-            {
-              "type": "HumanMessagePromptTemplate",
-              "message": "Guten Tag, ich bin Kunde CUST-004. Was ist der aktuelle Status meiner Rechnung?"
-            },
-            {
-              "type": "AIMessagePromptTemplate",
-              "message": "Guten Tag, vielen Dank für Ihre Anfrage. Ihre Rechnung INV-004 vom 11.03.2025 über 380,00 € für die Support Flatrate hat aktuell den Status überfällig. Wir würden Sie bitten, die ausstehende Zahlung baldmöglichst zu begleichen. Bei Fragen stehen wir Ihnen gerne zur Verfügung."
-            },
-            {
-              "type": "HumanMessagePromptTemplate",
-              "message": "Hi, ich habe die Rechnungsnummer INV-009 — können Sie mir sagen welches Produkt ich damals gekauft habe?"
-            },
-            {
-              "type": "AIMessagePromptTemplate",
-              "message": "Hallo, gerne helfe ich Ihnen weiter. Bei der Rechnung INV-009 vom 18.03.2025 handelt es sich um das Produkt Consulting Paket L im Wert von 2.490,00 €. Kann ich Ihnen noch bei etwas anderem helfen?"
-            },
-            {
-              "type": "HumanMessagePromptTemplate",
-              "message": "Hallo, ich bin Markus Weber, Kundennummer CUST-006, Rechnungsnummer INV-006. Ist meine Rechnung schon bezahlt?"
-            },
-            {
-              "type": "AIMessagePromptTemplate",
-              "message": "Hallo Herr Weber, vielen Dank für Ihre Anfrage. Ihre Rechnung INV-006 vom 05.03.2025 über 2.490,00 € für das Consulting Paket L hat aktuell den Status offen. Die Zahlung ist bei uns noch nicht eingegangen. Bei Fragen zur Zahlung stehen wir Ihnen gerne zur Verfügung."
-            }
-          ]
-        },
-        "batching": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.chainLlm",
-      "typeVersion": 1.9,
-      "position": [
-        5536,
-        2848
-      ],
-      "id": "008579b5-8396-4408-9bf9-ad15c923a236",
-      "name": "Invoice Answer Chain1"
-    },
-    {
-      "parameters": {
-        "operation": "get",
-        "dataTableId": {
-          "__rl": true,
-          "value": "vjWScecKrBiOVGVA",
-          "mode": "list",
-          "cachedResultName": "invoice 03",
-          "cachedResultUrl": "/projects/JuwwybpTZZhVu84j/datatables/vjWScecKrBiOVGVA"
-        },
-        "filters": {
-          "conditions": [
-            {
-              "keyName": "fullname",
-              "condition": "ilike",
-              "keyValue": "={{ $json.output.Name }}"
-            },
-            {
-              "condition": "ilike",
-              "keyValue": "={{ $json.output.Kundenummer }}"
-            },
-            {
-              "keyName": "invoice_nr",
-              "condition": "ilike",
-              "keyValue": "={{ $json.output.Rechnungsnummer }}"
-            }
-          ]
-        },
-        "returnAll": true
-      },
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
-      "position": [
-        5216,
-        2848
-      ],
-      "id": "2cc4485f-6b89-4ed6-9570-c572a450cf0a",
-      "name": "GetCustomer3",
-      "alwaysOutputData": true
-    },
-    {
-      "parameters": {
-        "model": "gpt-5-mini",
-        "project": "proj-ailz",
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
-      "typeVersion": 1,
-      "position": [
-        5536,
-        3040
-      ],
-      "id": "cfb8dc55-d16a-4501-8451-5c36d0be5555",
-      "name": "Azure AI Foundry Chat Model9",
-      "credentials": {
-        "azureOpenAiApi": {
-          "id": "5jZUeTOTpuSSG4FY",
-          "name": "Microsoft Foundry (API Key) account 2"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "errorMessage": "User is to impolite, we ignore those people...."
-      },
-      "type": "n8n-nodes-base.stopAndError",
-      "typeVersion": 1,
-      "position": [
-        4112,
-        3520
-      ],
-      "id": "c769f011-4b77-43b8-9840-a362c63f6dab",
-      "name": "Stop and Error"
-    },
-    {
-      "parameters": {
-        "content": "# Lösung",
-        "height": 1200,
-        "width": 2672,
-        "color": 4
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        3408,
-        2832
-      ],
-      "id": "45e0837b-6f32-448b-817f-26ead6daade8",
-      "name": "Sticky Note"
     },
     {
       "parameters": {
@@ -564,10 +140,10 @@
       "type": "@n8n/n8n-nodes-langchain.sentimentAnalysis",
       "typeVersion": 1.1,
       "position": [
-        4032,
-        784
+        1680,
+        272
       ],
-      "id": "0d949b09-0abd-4d22-879e-4fae98813b42",
+      "id": "7460288f-4ebb-4005-b72d-f9b07f964693",
       "name": "Sentiment Analysis2"
     },
     {
@@ -580,10 +156,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        4992,
-        1168
+        2640,
+        656
       ],
-      "id": "f88bf1c0-a2d7-4dde-8efa-5dbfd156f831",
+      "id": "77085581-8d90-4017-9d0b-b6116b602395",
       "name": "Answer Feedback1"
     },
     {
@@ -598,10 +174,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        5344,
-        784
+        2992,
+        272
       ],
-      "id": "bd1b6613-cd72-44fa-a4ac-3063701e8aa4",
+      "id": "98086d86-f559-44d6-8b80-c8f1f8947499",
       "name": "Technical Support Answer1"
     },
     {
@@ -614,10 +190,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        4992,
-        784
+        2640,
+        272
       ],
-      "id": "b97bf505-710b-4158-a607-81cf581d9fe3",
+      "id": "0303bc67-7705-449e-99cd-1ab095ed0b11",
       "name": "Evaluate Problem1",
       "alwaysOutputData": true
     },
@@ -632,10 +208,10 @@
       "type": "@n8n/n8n-nodes-langchain.informationExtractor",
       "typeVersion": 1.2,
       "position": [
-        4992,
-        368
+        2640,
+        -144
       ],
-      "id": "2171b09a-e72c-4080-96df-19dceda4b333",
+      "id": "aa7dc270-d253-445b-ac0b-fe8aa8e96f1d",
       "name": "Information Extractor2"
     },
     {
@@ -647,10 +223,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
       "typeVersion": 1,
       "position": [
-        4032,
-        1008
+        1680,
+        496
       ],
-      "id": "1255f673-9489-4a48-b9b5-52f1b3d1ebc8",
+      "id": "71dd6ae3-cddc-41aa-9c9f-b6fef02f81db",
       "name": "Azure AI Foundry Chat Model2",
       "credentials": {
         "azureOpenAiApi": {
@@ -664,10 +240,10 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        4384,
-        784
+        2032,
+        272
       ],
-      "id": "8e0e5016-60af-4956-b6ab-ef80de62601d",
+      "id": "e2e85367-9e0d-470b-8017-7570e60dce73",
       "name": "Wait1",
       "webhookId": "379ec311-e083-400a-9cfc-d2710fcab40a"
     },
@@ -682,10 +258,10 @@
       "type": "@n8n/n8n-nodes-langchain.textClassifier",
       "typeVersion": 1.1,
       "position": [
-        4608,
-        784
+        2256,
+        272
       ],
-      "id": "92c3e522-1211-4b0b-851a-7c3f1bb302a2",
+      "id": "336d358a-649a-4e87-bf76-2a03a284097b",
       "name": "Text Classifier2"
     },
     {
@@ -697,10 +273,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
       "typeVersion": 1,
       "position": [
-        4608,
-        960
+        2256,
+        448
       ],
-      "id": "b48ed718-6a41-4204-bccf-94a318a6740c",
+      "id": "0a58ea32-6694-4ffa-84f5-5fc0544159e7",
       "name": "Azure AI Foundry Chat Model10",
       "credentials": {
         "azureOpenAiApi": {
@@ -718,10 +294,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
       "typeVersion": 1,
       "position": [
-        4992,
-        1344
+        2640,
+        832
       ],
-      "id": "b50ac7d5-62ac-485e-852b-b90149b4d416",
+      "id": "eaa8f4ac-863a-4626-b48e-4bbe3c9b66ec",
       "name": "Azure AI Foundry Chat Model11",
       "credentials": {
         "azureOpenAiApi": {
@@ -739,10 +315,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
       "typeVersion": 1,
       "position": [
-        4992,
-        960
+        2640,
+        448
       ],
-      "id": "0caf9ca5-2a22-4239-bde4-1d35514f440e",
+      "id": "2bbdb300-3416-4e13-82c2-fec9c055c8c2",
       "name": "Azure AI Foundry Chat Model12",
       "credentials": {
         "azureOpenAiApi": {
@@ -760,10 +336,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
       "typeVersion": 1,
       "position": [
-        4992,
-        560
+        2640,
+        48
       ],
-      "id": "6b4acd3c-23c8-4d49-97fe-a01158a33401",
+      "id": "c86989bf-0eed-4ef9-9697-46f2a8e28b17",
       "name": "Azure AI Foundry Chat Model13",
       "credentials": {
         "azureOpenAiApi": {
@@ -781,10 +357,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
       "typeVersion": 1,
       "position": [
-        5344,
-        960
+        2992,
+        448
       ],
-      "id": "b4cc5ae7-ef6a-4155-9fb5-02486ba08937",
+      "id": "5822f943-3298-4179-9786-273585ae3d8b",
       "name": "Azure AI Foundry Chat Model14",
       "credentials": {
         "azureOpenAiApi": {
@@ -805,10 +381,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.9,
       "position": [
-        5712,
-        368
+        3360,
+        -144
       ],
-      "id": "bedb5668-ed9c-4282-9265-385e6772c07a",
+      "id": "6c38db51-c485-426c-ab18-3e5b84a9879a",
       "name": "Invoice Answer Chain"
     },
     {
@@ -830,10 +406,10 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        5392,
-        368
+        3040,
+        -144
       ],
-      "id": "65a130e5-e362-4bba-8a76-21ed2cde6182",
+      "id": "e55a4315-e278-468f-aebd-77e394d783a7",
       "name": "GetCustomer",
       "alwaysOutputData": true
     },
@@ -846,10 +422,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
       "typeVersion": 1,
       "position": [
-        5712,
-        560
+        3360,
+        48
       ],
-      "id": "7c96dde2-7994-4059-9788-c533842bdeb6",
+      "id": "349cf2a5-03ef-401a-b2ea-6d1390ce5c70",
       "name": "Azure AI Foundry Chat Model15",
       "credentials": {
         "azureOpenAiApi": {
@@ -865,10 +441,10 @@
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
       "position": [
-        4304,
-        1040
+        1952,
+        528
       ],
-      "id": "3365dfe9-3b2e-4b94-a4cf-93ffd6775fa9",
+      "id": "0a887639-6bc1-4b83-be49-cb42a3fdd749",
       "name": "Stop and Error1"
     },
     {
@@ -880,10 +456,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        784,
-        1936
+        -1568,
+        1424
       ],
-      "id": "0633adfe-0348-4d46-8eb5-1d9c4863a2ec",
+      "id": "dd00fff7-9917-46f9-9c2f-e4377c1f4303",
       "name": "Sticky Note1"
     },
     {
@@ -895,10 +471,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2528,
-        528
+        176,
+        16
       ],
-      "id": "61f11fe2-6e90-42b1-8187-5d1ea25185ac",
+      "id": "eb98121a-6d12-475a-8b91-6be270499eb5",
       "name": "Hinweis – Aufgaben"
     }
   ],
@@ -909,177 +485,6 @@
           {
             "node": "Sentiment Analysis2",
             "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Sentiment Analysis": {
-      "main": [
-        [
-          {
-            "node": "Wait",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Wait",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Stop and Error",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Information Extractor": {
-      "main": [
-        [
-          {
-            "node": "GetCustomer3",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Wait": {
-      "main": [
-        [
-          {
-            "node": "Text Classifier",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Azure AI Foundry Chat Model": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "Sentiment Analysis",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Azure AI Foundry Chat Model4": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "Text Classifier",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Azure AI Foundry Chat Model5": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "Answer Feedback",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Azure AI Foundry Chat Model6": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "Evaluate Problem",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Azure AI Foundry Chat Model7": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "Information Extractor",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Azure AI Foundry Chat Model8": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "Technical Support Answer",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Text Classifier": {
-      "main": [
-        [
-          {
-            "node": "Information Extractor",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Evaluate Problem",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Answer Feedback",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Evaluate Problem": {
-      "main": [
-        [
-          {
-            "node": "Technical Support Answer",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "GetCustomer3": {
-      "main": [
-        [
-          {
-            "node": "Invoice Answer Chain1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Azure AI Foundry Chat Model9": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "Invoice Answer Chain1",
-            "type": "ai_languageModel",
             "index": 0
           }
         ]
@@ -1152,13 +557,6 @@
             "index": 0
           }
         ]
-      ]
-    },
-    "Text Classifier2": {
-      "main": [
-        [],
-        [],
-        []
       ]
     },
     "Azure AI Foundry Chat Model10": {
@@ -1239,8 +637,8 @@
       ]
     }
   },
-  "settings": {
-    "executionOrder": "v1"
-  },
-  "pinData": {}
+  "pinData": {},
+  "meta": {
+    "instanceId": "62e67f112e41a53243506af924f555d3c99962e89a31918749276d3b841f2877"
+  }
 }
