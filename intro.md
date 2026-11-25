@@ -1,0 +1,80 @@
+# Willkommen zum n8n-Workshop
+
+**Heute: 09:00 bis 15:00 Uhr · Timo und Sascha**
+
+---
+
+## Was ihr heute mitnehmt
+
+- Ihr könnt n8n bedienen: Nodes verbinden, JSON lesen, Daten mappen.
+- Ihr baut Workflows, die Daten filtern, zusammenführen und weiterreichen.
+- Ihr startet Workflows per Formular, Webhook, Zeitplan, Chat und E-Mail.
+- Ihr lasst KI Rechnungen lesen, Texte schreiben und Anfragen sortieren.
+- Ihr wisst, was es braucht, damit Workflows im Unternehmen produktiv laufen.
+
+---
+
+## Der Tag
+
+| Zeit | Was |
+|---|---|
+| 09:00 | Intro |
+| 09:10 | Modul 0 – UI, JSON & Data Mapping |
+| 09:35 | Modul 1 – Data 1 |
+| 10:20 | ☕ Pause |
+| 10:35 | Modul 2 – Data 2 |
+| 11:00 | Modul 3 – Workflows steuern |
+| 11:30 | Modul 4 – Triggers |
+| 12:00 | 🍽 Mittagspause |
+| 12:45 | Modul 5 – Error Handling (Demo) |
+| 13:00 | Modul 6 – Files |
+| 13:40 | ☕ Pause |
+| 13:55 | Modul 7 – AI + Model |
+| 14:35 | Modul 8 – AI + Structured Data (Demo) |
+| 14:45 | Feedback |
+| 14:50 | Offene Zeit: Beispiele anschauen oder selbst bauen |
+| 15:00 | Ende (früher fertig ist auch gut) |
+
+---
+
+## So läuft jedes Modul
+
+1. **Erklärung** am Beamer: Wir zeigen die wichtigsten Nodes im Playground.
+2. **Aufgabe** im Team zu zweit. Alles, was ihr eintragen müsst, steht im Handout.
+3. **Besprechung**, 5 Minuten: Lösung zeigen, kurz klären, wo es gehakt hat.
+
+### Ihr hängt fest?
+
+✋ **In Teams die Hand heben.** Wir schieben euer Team in einen eigenen Breakout-Raum, Timo oder Sascha kommen dazu. Danach geht's zurück in den Hauptraum.
+
+---
+
+## Eure Arbeitsumgebung
+
+- **n8n-Instanz:** Ihr seid angemeldet? In eurem **Ordner mit eurem Namen** liegen die Workflows. Bitte nur dort arbeiten.
+- **Credentials** (Azure, Gmail) sind schon angelegt und geteilt. Ihr müsst nichts einrichten.
+- **Handouts:** [github.com/sacpluz/n8n-bit-public](https://github.com/sacpluz/n8n-bit-public). Im **zweiten Browser-Tab** offen lassen, Code-Blöcke haben einen Kopieren-Knopf.
+- Jeder Workflow hat links den **Playground** (zum Ausprobieren) und rechts die **Challenge** (Nodes `AUFGABE …`).
+
+---
+
+## Scoreboard
+
+- Euer **Name** steht im ersten Node `AUFGABE 0 – Namen eintragen` (Modul 4: im Workflow-Namen).
+- Am Ende jeder Challenge prüft der Node **Ergebnis prüfen**, ob alles stimmt. Im Feld `hinweise` steht, was noch fehlt.
+- Die Abgabe landet automatisch im [Scoreboard-Sheet](https://docs.google.com/spreadsheets/d/1DS4TBndsu4CaxJHX0MR9kY7Giit6CLYWVWOaPDk_WFs/edit?gid=2055228191#gid=2055228191). Das ist für alle offen.
+
+**Erst richtig, dann schnell:** Nur korrekte Abgaben zählen. Mehrfach abgeben schadet nicht.
+
+---
+
+## Instanz-Check (jetzt)
+
+1. n8n öffnen und den eigenen Ordner finden.
+2. Workflow **Modul 0** öffnen.
+3. Im Node `AUFGABE 0 – Namen eintragen` steht euer Name.
+4. Handout von Modul 0 im zweiten Tab öffnen.
+
+Klappt etwas nicht: ✋ Hand heben.
+
+**Los geht's mit [Modul 0](modul-00-grundlagen/README.md).**

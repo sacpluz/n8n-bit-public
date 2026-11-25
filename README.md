@@ -14,7 +14,7 @@ Handouts und Workflow-Vorlagen für den hands-on n8n-Workshop.
 
 | Zeit | Block | Erklärung | Aufgabe | Besprechung |
 |---|---|---|---|---|
-| 09:00–09:10 | **Intro**: Ziele, Ablauf, Scoreboard, Instanz-Check | 10 | | |
+| 09:00–09:10 | **[Intro](intro.md)**: Ziele, Ablauf, Scoreboard, Instanz-Check | 10 | | |
 | 09:10–09:35 | **[Modul 0](modul-00-grundlagen/README.md)** – UI, JSON & Data Mapping | 5 | 15 | 5 |
 | 09:35–10:20 | **[Modul 1](modul-01-data-1/README.md)** – Data 1 | 10 | 30 | 5 |
 | 10:20–10:35 | ☕ Pause | | | |
