@@ -1,30 +1,42 @@
-# Schaltet das Repo nach dem Workshop am 26.11.2026 auf privat.
-# 16:00 Uhr deutscher Zeit = 15:00 UTC. GitHub startet geplante Läufe
-# oft einige Minuten später.
+# Schaltet das Repo am 26.11.2026 ab 16:00 Uhr deutscher Zeit auf privat.
+# 16:00 MEZ = 15:00 UTC. GitHub startet geplante Läufe oft verspätet oder
+# lässt einzelne aus, deshalb bis 18:45 Uhr alle 15 Minuten ein weiterer
+# Versuch. Ist das Repo schon privat, passiert nichts.
 # Braucht das Secret REPO_ADMIN_TOKEN: Fine-grained Token nur für dieses
 # Repo mit "Administration: Read and write".
+# Von Hand starten: "nur_testen" prüft nur den Token, schaltet nichts um.
 name: Repo privat schalten
 
 on:
   schedule:
-    - cron: '0 15 26 11 *'
+    - cron: '0,15,30,45 15-17 26 11 *'
   workflow_dispatch:
+    inputs:
+      nur_testen:
+        description: 'Nur Token prüfen, nichts umschalten'
+        type: boolean
+        default: true
 
 jobs:
   privat:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.REPO_ADMIN_TOKEN }}
     steps:
-      - name: Datum prüfen
+      - name: Token prüfen
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/permissions" > /dev/null
+          echo "Token hat Administrationsrechte."
+      - name: Zeit prüfen
         if: github.event_name == 'schedule'
         run: |
-          heute=$(TZ=Europe/Berlin date +%F)
-          if [ "$heute" != "2026-11-26" ]; then
-            echo "Heute ist $heute, nicht der Workshop-Tag. Nichts zu tun."
-            exit 1
+          jetzt=$(TZ=Europe/Berlin date '+%F %H:%M')
+          echo "Jetzt: $jetzt (Europe/Berlin)"
+          if [[ "$jetzt" < "2026-11-26 16:00" ]]; then
+            echo "Zu früh."; exit 1
           fi
       - name: Sichtbarkeit auf privat
-        env:
-          GH_TOKEN: ${{ secrets.REPO_ADMIN_TOKEN }}
+        if: github.event_name == 'schedule' || inputs.nur_testen == false
         run: |
           gh repo edit "$GITHUB_REPOSITORY" --visibility private --accept-visibility-change-consequences
           gh repo view "$GITHUB_REPOSITORY" --json visibility
