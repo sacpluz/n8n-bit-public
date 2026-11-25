@@ -53,9 +53,12 @@ Chat-Nachricht
 
 ---
 
-### 2. Text Classifier – Kategorien anlegen (`Text Classifier`)
+### 2. Text Classifier – Text und Beschreibungen (`Text Classifier`)
+
+Die drei Kategorien sind schon angelegt und ihre Ausgänge verbunden: `Rechnung` → `Information Extractor`, `technisches Problem` → `Evaluate Problem`, `Feedback` → `Answer Feedback`.
+
 - [ ] Setze das **Text to Classify**-Feld auf: `{{ $('When chat message received').item.json.chatInput }}`
-- [ ] Füge folgende **Categories** hinzu (Description optional, macht die Klassifizierung genauer):
+- [ ] Ergänze bei jeder Kategorie die **Description**:
 
   | Category | Description |
   |---|---|
@@ -63,9 +66,7 @@ Chat-Nachricht
   | `technisches Problem` | `Ein technisches Problem, das gelöst werden muss.` |
   | `Feedback` | `Positives, neutrales oder negatives Feedback.` |
 
-- [ ] Verbinde die drei neuen Ausgänge: `Rechnung` → `Information Extractor`, `technisches Problem` → `Evaluate Problem`, `Feedback` → `Answer Feedback`.
-
-> 💡 **Hinweis:** Die Ausgänge entstehen erst, wenn die Kategorien angelegt sind. Sie entsprechen der Reihenfolge der Kategorien — Ausgang 0 = Rechnung, 1 = technisches Problem, 2 = Feedback.
+> 💡 **Hinweis:** Ohne Beschreibung entscheidet das Modell nur nach dem Namen der Kategorie. Die Beschreibung macht die Zuordnung genauer, gerade bei Grenzfällen wie „Mein gekauftes Produkt startet nicht“. Die Ausgänge folgen der Reihenfolge der Kategorien: Ausgang 0 = Rechnung, 1 = technisches Problem, 2 = Feedback. Kategorien also nicht umsortieren.
 
 ---
 

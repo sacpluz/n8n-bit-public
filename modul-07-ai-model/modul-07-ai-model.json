@@ -1,4 +1,5 @@
 {
+  "name": "VORLAGE – Modul 07 – AI + Model",
   "nodes": [
     {
       "parameters": {
@@ -144,7 +145,7 @@
         272
       ],
       "id": "7460288f-4ebb-4005-b72d-f9b07f964693",
-      "name": "Sentiment Analysis2"
+      "name": "Sentiment Analysis"
     },
     {
       "parameters": {
@@ -160,7 +161,7 @@
         656
       ],
       "id": "77085581-8d90-4017-9d0b-b6116b602395",
-      "name": "Answer Feedback1"
+      "name": "Answer Feedback"
     },
     {
       "parameters": {
@@ -178,7 +179,7 @@
         272
       ],
       "id": "98086d86-f559-44d6-8b80-c8f1f8947499",
-      "name": "Technical Support Answer1"
+      "name": "Technical Support Answer"
     },
     {
       "parameters": {
@@ -194,7 +195,7 @@
         272
       ],
       "id": "0303bc67-7705-449e-99cd-1ab095ed0b11",
-      "name": "Evaluate Problem1",
+      "name": "Evaluate Problem",
       "alwaysOutputData": true
     },
     {
@@ -212,7 +213,7 @@
         -144
       ],
       "id": "aa7dc270-d253-445b-ac0b-fe8aa8e96f1d",
-      "name": "Information Extractor2"
+      "name": "Information Extractor"
     },
     {
       "parameters": {
@@ -244,14 +245,24 @@
         272
       ],
       "id": "e2e85367-9e0d-470b-8017-7570e60dce73",
-      "name": "Wait1",
+      "name": "Wait",
       "webhookId": "379ec311-e083-400a-9cfc-d2710fcab40a"
     },
     {
       "parameters": {
         "inputText": "=",
         "categories": {
-          "categories": []
+          "categories": [
+            {
+              "category": "Rechnung"
+            },
+            {
+              "category": "technisches Problem"
+            },
+            {
+              "category": "Feedback"
+            }
+          ]
         },
         "options": {}
       },
@@ -262,7 +273,7 @@
         272
       ],
       "id": "336d358a-649a-4e87-bf76-2a03a284097b",
-      "name": "Text Classifier2"
+      "name": "Text Classifier"
     },
     {
       "parameters": {
@@ -445,7 +456,7 @@
         528
       ],
       "id": "0a887639-6bc1-4b83-be49-cb42a3fdd749",
-      "name": "Stop and Error1"
+      "name": "Stop and Error"
     },
     {
       "parameters": {
@@ -483,50 +494,50 @@
       "main": [
         [
           {
-            "node": "Sentiment Analysis2",
+            "node": "Sentiment Analysis",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Sentiment Analysis2": {
+    "Sentiment Analysis": {
       "main": [
         [
           {
-            "node": "Wait1",
+            "node": "Wait",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Wait1",
+            "node": "Wait",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Stop and Error1",
+            "node": "Stop and Error",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Evaluate Problem1": {
+    "Evaluate Problem": {
       "main": [
         [
           {
-            "node": "Technical Support Answer1",
+            "node": "Technical Support Answer",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Information Extractor2": {
+    "Information Extractor": {
       "main": [
         [
           {
@@ -541,18 +552,18 @@
       "ai_languageModel": [
         [
           {
-            "node": "Sentiment Analysis2",
+            "node": "Sentiment Analysis",
             "type": "ai_languageModel",
             "index": 0
           }
         ]
       ]
     },
-    "Wait1": {
+    "Wait": {
       "main": [
         [
           {
-            "node": "Text Classifier2",
+            "node": "Text Classifier",
             "type": "main",
             "index": 0
           }
@@ -563,7 +574,7 @@
       "ai_languageModel": [
         [
           {
-            "node": "Text Classifier2",
+            "node": "Text Classifier",
             "type": "ai_languageModel",
             "index": 0
           }
@@ -574,7 +585,7 @@
       "ai_languageModel": [
         [
           {
-            "node": "Answer Feedback1",
+            "node": "Answer Feedback",
             "type": "ai_languageModel",
             "index": 0
           }
@@ -585,7 +596,7 @@
       "ai_languageModel": [
         [
           {
-            "node": "Evaluate Problem1",
+            "node": "Evaluate Problem",
             "type": "ai_languageModel",
             "index": 0
           }
@@ -596,7 +607,7 @@
       "ai_languageModel": [
         [
           {
-            "node": "Information Extractor2",
+            "node": "Information Extractor",
             "type": "ai_languageModel",
             "index": 0
           }
@@ -607,7 +618,7 @@
       "ai_languageModel": [
         [
           {
-            "node": "Technical Support Answer1",
+            "node": "Technical Support Answer",
             "type": "ai_languageModel",
             "index": 0
           }
@@ -631,6 +642,31 @@
           {
             "node": "Invoice Answer Chain",
             "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Evaluate Problem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Answer Feedback",
+            "type": "main",
             "index": 0
           }
         ]
