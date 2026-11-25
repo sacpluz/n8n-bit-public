@@ -177,7 +177,7 @@ Basic LLM Chain, die das Bild als Nachricht vom Typ *Image (Binary)* an ein Visi
 | `Bild analysieren – für Information Extractor` | freie Beschreibung, danach Information Extractor | 2 |
 | `Bild analysieren – JSON im Prompt` | direkt JSON | 1, also günstiger |
 
-- „Antworte NUR mit JSON“ halten Modelle nicht immer ein (Backticks, Einleitungssatz). Deshalb der Code-Node zum Bereinigen (`AUFGABE 08d – Code: JSON parsen`).
+- „Antworte NUR mit JSON“ halten Modelle nicht immer ein (Backticks, Einleitungssatz). Deshalb der Code-Node zum Bereinigen (`AUFGABE 06d – Code: JSON parsen`).
 - Zu klein, zu dunkel, zu unscharf: schlechte Erkennung.
 
 ### Information Extractor – Text zu JSON

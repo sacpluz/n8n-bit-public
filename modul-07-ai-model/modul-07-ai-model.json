@@ -17,7 +17,7 @@
     },
     {
       "parameters": {
-        "content": "## Module 07 -  AI + Model - Node Übersicht\n\n### KI-Modelle und Verarbeitung\n- **LLM Chain**: Verknüpft mehrere Sprachmodelle für komplexe Aufgaben.\n- **Sentiment Analysis**: Analysiert die Stimmung in Texten.\n- **TextClassifier**: Kategorisiert Texte nach vordefinierten Klassen.\n- **InformationExtractor**: Extrahiert gezielt Informationen aus Texten.\n\n### Sprachmodell\n- **Azure AI Foundry Chat Model** (gpt-5-mini): Eingesetztes Sprachmodell zur Analyse und Verarbeitung von Texteingaben.\n\n### Interaktion per Chat\n- **When Chat Message Received**: Ermöglicht die Eingabe und Verarbeitung von Nachrichten im Chatfenster.\n\n### Datenbankanbindung\n- **Tables*: Für das Beispiel gibt es eine rudimentäre Datenhaltung in Form von n8n Tables.",
+        "content": "## Module 07 -  AI + Model - Node Übersicht\n\n### KI-Modelle und Verarbeitung\n- **LLM Chain**: Verknüpft mehrere Sprachmodelle für komplexe Aufgaben.\n- **Sentiment Analysis**: Analysiert die Stimmung in Texten.\n- **Text Classifier**: Kategorisiert Texte nach vordefinierten Klassen.\n- **Information Extractor**: Extrahiert gezielt Informationen aus Texten.\n\n### Sprachmodell\n- **Azure AI Foundry Chat Model** (gpt-5-mini): Eingesetztes Sprachmodell zur Analyse und Verarbeitung von Texteingaben.\n\n### Interaktion per Chat\n- **When Chat Message Received**: Ermöglicht die Eingabe und Verarbeitung von Nachrichten im Chatfenster.\n\n### Datenbankanbindung\n- **Tables*: Für das Beispiel gibt es eine rudimentäre Datenhaltung in Form von n8n Tables.",
         "height": 1304,
         "width": 760,
         "color": 4

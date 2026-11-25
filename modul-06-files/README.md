@@ -144,7 +144,7 @@ Kontrolle: `$json.text` enthält den Rechnungstext. Beim Scan bleibt `text` leer
 
 ### 06a · INFORMATION EXTRACTOR – Felder aus dem Text *(digitale PDFs)*
 
-Chat Model ist schon verbunden (`Azure AI Foundry Chat Model`, `gpt-5-mini`).
+Chat Model ist schon verbunden (`AUFGABE 06a – Azure AI Foundry Chat Model`, `gpt-5-mini`).
 
 | Einstellung | Wert |
 |---|---|
@@ -181,7 +181,7 @@ Warum? Ohne diese Einstellung bricht der ganze Workflow beim Scan ab. So läuft 
 
 ### 06c · BASIC LLM CHAIN – Bild analysieren *(Bild-Zweig)*
 
-Chat Model ist schon verbunden (`Azure AI Foundry Chat Model`, `gpt-5-mini`).
+Chat Model ist schon verbunden (`AUFGABE 06c – Azure AI Foundry Chat Model`, `gpt-5-mini`).
 
 | Einstellung | Wert |
 |---|---|

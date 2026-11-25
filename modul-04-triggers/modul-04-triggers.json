@@ -217,7 +217,7 @@
     },
     {
       "parameters": {
-        "content": "### AUFGABE 3 – Schedule Trigger\n⏱️ Stelle den Trigger so ein dass er **alle 10 Sekunden** feuert.\n\nEinstellung:\n→ Trigger Interval: Seconds\n→ Value: 10\n\nHier muss manuell getriggered werden",
+        "content": "### AUFGABE 3 – Schedule Trigger\n⏱️ Stelle den Trigger auf **alle 10 Sekunden**.\n\n→ Trigger Interval: Seconds\n→ Seconds Between Triggers: 10\n\nAuslösen: ▶ **Execute workflow** am Node. Aktivieren ist nicht nötig.",
         "height": 252,
         "width": 308,
         "color": 5
@@ -229,7 +229,7 @@
       ],
       "typeVersion": 1,
       "id": "e7e7faa6-9b67-43db-822b-2d7a495785a7",
-      "name": "Aufgabe 1 Hinweis"
+      "name": "Aufgabe 3 Hinweis"
     },
     {
       "parameters": {
@@ -248,7 +248,7 @@
     },
     {
       "parameters": {
-        "content": "### AUFGABE 4 – Chat Trigger\n💬 Konfiguriere den Chat Trigger.\n\nKeine komplizierte Einstellung nötig – einfach aktivieren!\n\nTipp: n8n öffnet ein Chat-Widget. Schreibe irgendeine Nachricht und der Trigger feuert!",
+        "content": "### AUFGABE 4 – Chat Trigger\n💬 Am Chat Trigger ist nichts einzustellen.\n\nAuslösen: unten im Editor **Open chat** klicken und eine beliebige Nachricht schicken.",
         "height": 252,
         "width": 340,
         "color": 5
@@ -274,8 +274,8 @@
       "webhookId": "play-chat-001",
       "typeVersion": 1.1,
       "id": "15329021-bffe-4e07-8447-5079274daf7c",
-      "name": "AUFGABE 4 - Chat Trigger",
-      "notes": "🎯 AUFGABE 4: Workflow aktivieren → 'Open Chat' klicken → Nachricht schreiben → Trigger feuert!"
+      "name": "AUFGABE 4 – Chat Trigger",
+      "notes": "🎯 AUFGABE 4: Unten auf Open chat klicken → Nachricht schreiben → Trigger feuert. Aktivieren ist nicht nötig."
     },
     {
       "parameters": {
@@ -300,7 +300,7 @@
           "name": "Gmail account 2"
         }
       },
-      "notes": "🎯 AUFGABE 5: Poll Times → Every Minute, Credential verbinden.\n\nEine beliebige E-Mail senden → innerhalb 60s feuert der Trigger."
+      "notes": "🎯 AUFGABE 5: Poll Times → Every Minute, Filters → Sender = eure bridgingIT-Adresse.\n\nMail mit Trigger_Aufgabe_5 im Betreff an die Trainings-Adresse schicken, dann ▶ Execute workflow am Node."
     },
     {
       "parameters": {
@@ -496,7 +496,7 @@
       "typeVersion": 1.2,
       "id": "85f257d6-fd4f-4fe2-8adf-9f8b7eb1ddd4",
       "name": "AUFGABE 3 – Schedule: alle 10 Sekunden",
-      "notes": "🎯 AUFGABE 1: Stelle diesen Schedule Trigger auf alle 10 Sekunden.\n\n- Trigger Interval → Seconds\n- Every → 10\n\nWorkflow aktivieren und beobachten wie der Node alle 10s grün aufleuchtet!"
+      "notes": "🎯 AUFGABE 3: Trigger auf alle 10 Sekunden stellen.\n\n- Trigger Interval → Seconds\n- Seconds Between Triggers → 10\n\nAuslösen: ▶ Execute workflow am Node."
     },
     {
       "parameters": {
@@ -515,7 +515,7 @@
       "typeVersion": 2.2,
       "id": "d2690919-65a5-4467-98d1-2502de2ecd0e",
       "name": "AUFGABE 1 – Formular: 3 Felder konfigurieren",
-      "notes": "🎯 AUFGABE 3: Formular mit 3 Feldern:\n1. Name (Text, Pflicht)\n2. Abteilung (Text, Pflicht)\n3. Nachricht (Textarea)\n\nFormular-URL öffnen, ausfüllen und absenden!"
+      "notes": "🎯 AUFGABE 1: Formular mit 3 Pflichtfeldern:\n1. Name (Text)\n2. Abteilung (Text)\n3. Nachricht (Textarea)\n\nAuslösen: ▶ Execute workflow am Node, Formular ausfüllen und absenden."
     },
     {
       "parameters": {
@@ -714,7 +714,7 @@
     }
   ],
   "connections": {
-    "AUFGABE 4 - Chat Trigger": {
+    "AUFGABE 4 – Chat Trigger": {
       "main": [
         [
           {
