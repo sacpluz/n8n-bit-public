@@ -1,0 +1,53 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 1014 >>
+stream
+BT /F1 11 Tf
+1 0 0 1 56 780 Tm (Musterfirma GmbH) Tj
+1 0 0 1 56 764 Tm (Rechnung) Tj
+1 0 0 1 56 748 Tm () Tj
+1 0 0 1 56 732 Tm (Rechnungsnummer: RE-2026-0142) Tj
+1 0 0 1 56 716 Tm (Rechnungsdatum: 03.11.2026) Tj
+1 0 0 1 56 700 Tm (Faelligkeitsdatum: 17.11.2026) Tj
+1 0 0 1 56 684 Tm (Lieferant: Musterfirma GmbH) Tj
+1 0 0 1 56 668 Tm () Tj
+1 0 0 1 56 652 Tm (Pos  Beschreibung                    Menge   Einzelpreis   Gesamt) Tj
+1 0 0 1 56 636 Tm (1    Beratungsleistung November      10 Std       95,00 EUR   950,00 EUR) Tj
+1 0 0 1 56 620 Tm (2    Lizenzgebuehr Software           1            150,00 EUR  150,00 EUR) Tj
+1 0 0 1 56 604 Tm () Tj
+1 0 0 1 56 588 Tm (Nettobetrag: 1100,00 EUR) Tj
+1 0 0 1 56 572 Tm (MwSt 19%: 209,00 EUR) Tj
+1 0 0 1 56 556 Tm (Bruttobetrag: 1309,00 EUR) Tj
+1 0 0 1 56 540 Tm (Waehrung: EUR) Tj
+1 0 0 1 56 524 Tm (Kategorie: Software) Tj
+1 0 0 1 56 508 Tm () Tj
+1 0 0 1 56 492 Tm (Zahlbar innerhalb von 14 Tagen ohne Abzug.) Tj
+1 0 0 1 56 476 Tm (Vielen Dank fuer Ihren Auftrag.) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001307 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1404
+%%EOF

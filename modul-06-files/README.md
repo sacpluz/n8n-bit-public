@@ -34,8 +34,10 @@ Im Container `n8n-workshop-ingest` liegen zwei Dateien mit derselben Rechnung, e
 
 | Datei | Art | Erwartet |
 |---|---|---|
-| `beispielrechnung-digital-01.pdf` | Digitales PDF | Information Extractor |
-| `beispielrechnung-digital-02.png` | Bild | Bild analysieren |
+| [`beispielrechnung-digital-01.pdf`](rechnungen/beispielrechnung-digital-01.pdf) | Digitales PDF | Information Extractor |
+| [`beispielrechnung-digital-02.png`](rechnungen/beispielrechnung-digital-02.png) | Bild | Bild analysieren |
+
+Klickt beide einmal an: So seht ihr, welche Felder auf der Rechnung stehen, die ihr in Aufgabe 06a und 06c herausholt.
 
 Ein Scan-PDF liegt gerade nicht im Container. Der Scan-Zweig (Aufgabe 05 false und 06b) gehört trotzdem dazu: Kommt später ein Scan dazu, darf der Workflow nicht abbrechen.
 
