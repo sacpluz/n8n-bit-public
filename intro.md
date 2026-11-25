@@ -6,7 +6,7 @@
 
 ## Das Setting
 
-| | |
+| Was | Wie |
 |---|---|
 | **Format** | Online in Microsoft Teams, ein Tag, alles hands-on |
 | **Gruppe** | höchstens 12 Teilnehmende, **jede Person arbeitet für sich** an ihrem eigenen Workflow |
