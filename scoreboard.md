@@ -43,6 +43,6 @@ Teilnehmer-Workflow
 | 2 | genau die fünf erwarteten Abonnenten in der richtigen Reihenfolge ankommen |
 | 3 | ein bekannter Lieferant und ein Preis größer 0 ankommen. Der Kurs ändert sich täglich, deshalb wird der Betrag nicht fest geprüft |
 | 4 | jeder der fünf Trigger einmal ausgelöst hat |
-| 6 | die drei lesbaren Rechnungen mit richtiger Rechnungsnummer und richtigem Bruttobetrag im Export-Container liegen und der Scan gestoppt wurde |
+| 6 | PDF und Bild aus dem Ingest-Container mit richtiger Rechnungsnummer und richtigem Bruttobetrag im Export-Container liegen |
 
 Ob eine Abgabe korrekt ist, entscheidet der Node `Ergebnis prüfen` im Workflow. Er steht als „BEREITS FERTIG – nicht verändern" im Workflow.

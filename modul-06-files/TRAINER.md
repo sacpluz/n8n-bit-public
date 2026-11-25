@@ -203,7 +203,7 @@ raw.replace(/[ \t]+/g, ' ')    // mehrfache Leerzeichen
 
 ### Übergang zur Challenge
 
-„Ihr habt die Eingangsstrecke gesehen: Datei → Text → JSON. In der Challenge holt ihr vier Testrechnungen aus einem Azure Blob Storage und schreibt das Ergebnis als JSON in euren eigenen Ordner im Export-Container. Am Ende prüft der Workflow selbst, ob alles stimmt, und trägt euch ins Scoreboard ein. Erst den Namen in AUFGABE 0 eintragen. Ich starte die Zeit, wenn alle bereit sind.“
+„Ihr habt die Eingangsstrecke gesehen: Datei → Text → JSON. In der Challenge holt ihr die Testrechnungen aus einem Azure Blob Storage und schreibt das Ergebnis als JSON in euren eigenen Ordner im Export-Container. Am Ende prüft der Workflow selbst, ob alles stimmt, und trägt euch ins Scoreboard ein. Erst den Namen in AUFGABE 0 eintragen. Ich starte die Zeit, wenn alle bereit sind.“
 
 Während der Challenge: Den Container `n8n-workshop-export` im Azure-Portal in der Bildschirmfreigabe zeigen, dort erscheinen die Ordner der Teilnehmer.
 
@@ -243,7 +243,7 @@ Für einen einzelnen LLM-Call braucht man keinen Agenten. Basic LLM Chain ist ei
 Kein Sheet, keine Credential, keine Tabelle anlegen: Jede Person schreibt in ihren eigenen Ordner, niemand kommt sich in die Quere. Im echten Betrieb liest das nächste System (Buchhaltung, Datenbank) diese Dateien weiter.
 
 ### Wie wird gewertet?
-`Ergebnis prüfen` hängt am *done*-Ausgang des Loops und bekommt alle Ergebnisse auf einmal. Korrekt, wenn die drei lesbaren Rechnungen mit richtiger Rechnungsnummer und richtigem Bruttobetrag hochgeladen und der Scan gestoppt wurde. Damit die Werte am Ende noch da sind, hängt hinter dem Upload der fertige Node `Ergebnis merken` (der Upload selbst liefert einen leeren Body).
+`Ergebnis prüfen` hängt am *done*-Ausgang des Loops und bekommt alle Ergebnisse auf einmal. Korrekt, wenn beide Dateien im Ingest-Container (`beispielrechnung-digital-01.pdf` und `…-02.png`, dieselbe Rechnung `RE-2026-0142` über 1.309 €) mit richtiger Rechnungsnummer und richtigem Bruttobetrag hochgeladen wurden. Dateien mit „scan“ im Namen dürfen nicht hochgeladen werden; derzeit liegt keine im Container. Damit die Werte am Ende noch da sind, hängt hinter dem Upload der fertige Node `Ergebnis merken` (der Upload selbst liefert einen leeren Body).
 
 ### Und die Datei verschieben?
-In echt verschiebt der letzte Schritt die Datei in einen Ordner „verarbeitet“, damit sie beim nächsten Lauf nicht wieder auftaucht. Hier fällt das weg: Alle lesen denselben Eingangs-Container, jeder Lauf verarbeitet alle vier.
+In echt verschiebt der letzte Schritt die Datei in einen Ordner „verarbeitet“, damit sie beim nächsten Lauf nicht wieder auftaucht. Hier fällt das weg: Alle lesen denselben Eingangs-Container, jeder Lauf verarbeitet alle Dateien.

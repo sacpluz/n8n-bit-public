@@ -23,21 +23,21 @@ Täglich landen Rechnungen in einem Azure Blob Storage, als digitales PDF, als S
 
 | Container | Inhalt |
 |---|---|
-| `n8n-workshop-ingest` | die vier Testrechnungen (Eingang) |
+| `n8n-workshop-ingest` | die Testrechnungen (Eingang) |
 | `n8n-workshop-export` | eure Ergebnisse, pro Person ein Ordner `<vorname-nachname>/` |
 
 Die Anmeldung am Storage läuft über die Managed Identity der n8n-Instanz. Ihr braucht keine Credential.
 
 ## Test-Dateien
 
+Im Container `n8n-workshop-ingest` liegen zwei Dateien mit derselben Rechnung, einmal als PDF und einmal als Bild:
+
 | Datei | Art | Erwartet |
 |---|---|---|
-| [`beleg-04-bild.png`](rechnungen/beleg-04-bild.png) | Bild | Bild analysieren |
-| [`rechnung-01-digital.pdf`](rechnungen/rechnung-01-digital.pdf) | Digitales PDF | Information Extractor |
-| [`rechnung-02-digital.pdf`](rechnungen/rechnung-02-digital.pdf) | Digitales PDF | Information Extractor |
-| [`rechnung-03-scan.pdf`](rechnungen/rechnung-03-scan.pdf) | Scan-PDF (nur Bild, kein Text) | Stop and Error |
+| `beispielrechnung-digital-01.pdf` | Digitales PDF | Information Extractor |
+| `beispielrechnung-digital-02.png` | Bild | Bild analysieren |
 
-Der Storage listet die Dateien alphabetisch, das Bild kommt also zuerst.
+Ein Scan-PDF liegt gerade nicht im Container. Der Scan-Zweig (Aufgabe 05 false und 06b) gehört trotzdem dazu: Kommt später ein Scan dazu, darf der Workflow nicht abbrechen.
 
 ---
 
@@ -75,7 +75,7 @@ Alle Nodes sind schon verbunden. Ihr füllt nur die Einstellungen aus.
 
 Daraus entsteht euer Ordner im Export (`vorname-nachname/`) und der Eintrag im Scoreboard.
 
-Die drei Nodes danach (**MI-Token (Storage) holen**, **Blobs auflisten (Ingest)**, **Blob-Namen parsen**) sind fertig. Kontrolle nach *Execute step* an `Blob-Namen parsen`: 4 Items mit dem Feld `Name`.
+Die drei Nodes danach (**MI-Token (Storage) holen**, **Blobs auflisten (Ingest)**, **Blob-Namen parsen**) sind fertig. Kontrolle nach *Execute step* an `Blob-Namen parsen`: 2 Items mit dem Feld `Name`.
 
 ---
 
@@ -173,7 +173,7 @@ Chat Model ist schon verbunden (`Azure AI Foundry Chat Model`, `gpt-5-mini`).
 | Error Message | `Das PDF ist kein digitales, sondern ein Print. Das Bild muss zu einem Bild konvertiert werden.` |
 | Settings → On Error | `Continue (using regular output)` |
 
-Warum? Ohne diese Einstellung bricht der ganze Workflow beim Scan ab. So läuft der Fehler als normales Item zurück in den Loop (schon verbunden), und `Ergebnis prüfen` zählt ihn als gestoppt.
+Warum? Ohne diese Einstellung bricht der ganze Workflow beim Scan ab. So läuft der Fehler als normales Item zurück in den Loop (schon verbunden), und der Loop macht mit der nächsten Datei weiter.
 
 ---
 
@@ -269,7 +269,7 @@ Beide Wege liefern unterschiedliche Strukturen:
 
 ### 08 · HTTP REQUEST – Ergebnis hochladen
 
-URL und Header (`x-ms-version`, `x-ms-blob-type`, `Content-Type`, `Authorization`) sind schon eingetragen. Die URL baut aus eurem Namen und dem Dateinamen den Pfad `n8n-workshop-export/vorname-nachname/rechnung-01-digital.json`.
+URL und Header (`x-ms-version`, `x-ms-blob-type`, `Content-Type`, `Authorization`) sind schon eingetragen. Die URL baut aus eurem Namen und dem Dateinamen den Pfad `n8n-workshop-export/vorname-nachname/beispielrechnung-digital-01.json`.
 
 | Einstellung | Wert |
 |---|---|
@@ -289,16 +289,14 @@ Nach **Execute workflow**:
 
 | Datei | Weg | `rechnungsnummer` | `betrag_brutto` |
 |---|---|---|---|
-| `beleg-04-bild.png` | Bild analysieren | `4471` | `53.6` |
-| `rechnung-01-digital.pdf` | Information Extractor | `WW-2026-1187` | `761.6` |
-| `rechnung-02-digital.pdf` | Information Extractor | `BRS-55231` | `188.9` |
-| `rechnung-03-scan.pdf` | Stop and Error | – | – |
+| `beispielrechnung-digital-01.pdf` | Information Extractor | `RE-2026-0142` | `1309` |
+| `beispielrechnung-digital-02.png` | Bild analysieren | `RE-2026-0142` | `1309` |
 
-`Ergebnis prüfen` zeigt `korrekt: ✅ Ja`, `hochgeladen: 3`, `gestoppt: 1`.
+`Ergebnis prüfen` zeigt `korrekt: ✅ Ja` und `hochgeladen: 2`. Im Export liegen danach `vorname-nachname/beispielrechnung-digital-01.json` und `…-02.json`.
 
 ## 🏆 Wertung
 
-Die schnellste **korrekte** Abgabe gewinnt. Korrekt heißt: die drei lesbaren Rechnungen mit richtiger Rechnungsnummer und richtigem Bruttobetrag hochgeladen, der Scan gestoppt. Mehrfach ausführen schadet nicht. Details: [Scoreboard](../scoreboard.md).
+Die schnellste **korrekte** Abgabe gewinnt. Korrekt heißt: PDF und Bild hochgeladen, beide mit richtiger Rechnungsnummer und richtigem Bruttobetrag. Ein Scan darf nicht hochgeladen werden. Mehrfach ausführen schadet nicht. Details: [Scoreboard](../scoreboard.md).
 
 ## 🔧 Wenn es nicht klappt
 
@@ -330,5 +328,5 @@ Die schnellste **korrekte** Abgabe gewinnt. Korrekt heißt: die drei lesbaren Re
 
 1. **Fälligkeit:** Ergänzt in Aufgabe 07 ein Feld `faellig_in_tagen`. Tipp: `DateTime.fromFormat(…, 'dd.MM.yyyy')` und `.diff($now, 'days')`.
 2. **Ohne zweiten Zweig:** Schickt auch die digitalen PDFs durch eine Basic LLM Chain mit JSON im Prompt statt durch den Information Extractor. Was ist günstiger, was zuverlässiger?
-3. **Scan trotzdem lesen:** Was bräuchte es, damit der Scan nicht gestoppt, sondern als Bild analysiert wird? (Für die Wertung zählt der gestoppte Scan.)
+3. **Scan trotzdem lesen:** Was bräuchte es, damit ein Scan-PDF nicht gestoppt, sondern als Bild analysiert wird?
 4. Helft jemandem beim Debuggen.

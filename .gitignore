@@ -2,3 +2,8 @@
 
 # Use Cases nur lokal, nicht auf GitHub
 use-cases/
+
+# Geheimnisse nie einchecken
+.env
+.env.*
+!.env.example
