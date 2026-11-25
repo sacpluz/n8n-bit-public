@@ -4,6 +4,20 @@
 
 ---
 
+## Das Setting
+
+| | |
+|---|---|
+| **Format** | Online in Microsoft Teams, ein Tag, alles hands-on |
+| **Gruppe** | höchstens 12 Teilnehmende, ihr arbeitet in **Teams zu zweit** |
+| **Trainer** | Timo und Sascha, einer erklärt, einer hilft in den Breakout-Räumen |
+| **Werkzeug** | eine gemeinsame n8n-Cloud-Instanz, jede Person hat einen eigenen Ordner |
+| **Material** | Handouts und Vorlagen im öffentlichen GitHub-Repo, zum Mitnehmen nach dem Workshop |
+| **Wettbewerb** | Scoreboard pro Modul, aber ohne Siegerehrung: Es geht ums Lernen |
+| **Tipp** | Eine Maus macht das Verbinden von Nodes viel leichter |
+
+---
+
 ## Was ihr heute mitnehmt
 
 - Ihr könnt n8n bedienen: Nodes verbinden, JSON lesen, Daten mappen.
