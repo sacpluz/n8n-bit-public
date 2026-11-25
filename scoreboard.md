@@ -2,6 +2,8 @@
 
 Jeder Challenge-Workflow schickt sein Ergebnis am Ende an ein gemeinsames **Google Sheet**. Ein kleines Apps Script im Sheet nimmt die Abgabe an, die Rangliste rechnet das Sheet selbst aus. Niemand braucht dafür eine Credential.
 
+**Das Sheet für alle:** [Scoreboard-Sheet](https://docs.google.com/spreadsheets/d/1DS4TBndsu4CaxJHX0MR9kY7Giit6CLYWVWOaPDk_WFs/edit?gid=2055228191#gid=2055228191). Es gibt keine Siegerehrung, das Sheet ist für alle offen und zeigt, wie weit die Teams sind.
+
 ## Die Regel
 
 **Die Logik entscheidet, nicht das Tempo allein.**

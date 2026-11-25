@@ -27,7 +27,7 @@ Handouts und Workflow-Vorlagen für den hands-on n8n-Workshop.
 | 13:40–13:55 | ☕ Pause | | | |
 | 13:55–14:35 | **[Modul 7](modul-07-ai-model/README.md)** – AI + Model | 10 | 25 | 5 |
 | 14:35–14:45 | **[Modul 8](modul-08-ai-structured-data/README.md)** – AI + Structured Data (Demo) | 5 | | 5 |
-| 14:45–14:50 | **Abschluss**: Siegerehrung, Feedback | 5 | | |
+| 14:45–14:50 | **Abschluss**: Feedback | 5 | | |
 | 14:50–15:00 | **Offene Zeit**: die größeren [Beispiele](z_beispiele/README.md) anschauen oder selbst etwas bauen. Wer fertig ist, kann gehen | | | |
 
 Alle Angaben in Minuten. Sind wir früher fertig, ist das auch in Ordnung.
@@ -39,7 +39,7 @@ Den [Enterprise-Ausblick](enterprise-ausblick.md) gibt es zum Nachlesen.
 1. **Vor dem Workshop:** [Credentials anlegen](modul-00-credentials/README.md) (10 min).
 2. Pro Modul gibt es ein **Handout** mit den Aufgaben (`README.md`), die **Erklärungen** des Trainers zum Nachlesen (`TRAINER.md`) und eine **Workflow-Vorlage** (`.json`). Die Vorlage liegt meist schon in eurem Ordner in n8n. Sonst: in n8n neuer Workflow → Menü `⋯` → **Import from File**.
 3. Der Node **Ergebnis prüfen** sagt euch im Feld `hinweise`, was noch nicht stimmt.
-4. Euer Name fürs Scoreboard steht in **AUFGABE 0**, dem ersten Node jedes Workflows (Modul 4: im Workflow-Namen). Wie gewertet wird: [Scoreboard](scoreboard.md).
+4. Euer Name fürs Scoreboard steht in **AUFGABE 0**, dem ersten Node jedes Workflows (Modul 4: im Workflow-Namen). Wie gewertet wird: [Scoreboard](scoreboard.md). Die Abgaben aller Teams seht ihr live im [Scoreboard-Sheet](https://docs.google.com/spreadsheets/d/1DS4TBndsu4CaxJHX0MR9kY7Giit6CLYWVWOaPDk_WFs/edit?gid=2055228191#gid=2055228191).
 
 ## Module
 
