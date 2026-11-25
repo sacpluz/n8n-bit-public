@@ -1,1 +1,4 @@
 .DS_Store
+
+# Use Cases nur lokal, nicht auf GitHub
+use-cases/

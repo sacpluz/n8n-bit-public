@@ -231,75 +231,49 @@
         4448,
         1216
       ],
-      "notes": "Läuft alle 5 Minuten – alle seit dem letzten Lauf hochgeladenen Dateien werden erfasst"
+      "notes": "Zeitgesteuerter Start. Im Workshop nicht aktivieren, per Execute workflow auslösen."
     },
     {
       "parameters": {
-        "resource": "fileFolder",
-        "filter": {
-          "driveId": {
-            "__rl": true,
-            "value": "My Drive",
-            "mode": "list",
-            "cachedResultName": "My Drive",
-            "cachedResultUrl": "https://drive.google.com/drive/my-drive"
-          },
-          "folderId": {
-            "__rl": true,
-            "value": "1GfnPwWB10TaOzDwER1gEQV_eS8sNc2Gw",
-            "mode": "list",
-            "cachedResultName": "Rechnungen n8n bIT",
-            "cachedResultUrl": "https://drive.google.com/drive/folders/1GfnPwWB10TaOzDwER1gEQV_eS8sNc2Gw"
-          }
-        },
+        "url": "https://raw.githubusercontent.com/sacpluz/n8n-bit-public/main/modul-06-files/rechnungen/dateien.json",
         "options": {
-          "fields": [
-            "*"
-          ]
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
         }
       },
       "id": "9ef4928b-0360-4dfb-bc21-f7ae212d4054",
-      "name": "Google Drive – List Files",
-      "type": "n8n-nodes-base.googleDrive",
-      "typeVersion": 3,
+      "name": "HTTP Request – Dateiliste",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
         4672,
         1216
       ],
-      "credentials": {
-        "googleDriveOAuth2Api": {
-          "id": "QNhPpNiioQjwnksT",
-          "name": "Google Drive account 2"
-        }
-      },
-      "notes": "WICHTIG: Ordner-ID des Eingangsordners eintragen.\nListet alle PDFs im Eingangsordner."
+      "notes": "Lädt die Liste der Testrechnungen (name, fileExtension, url) aus dem öffentlichen Repo. Jeder Eintrag wird ein Item."
     },
     {
       "parameters": {
-        "operation": "download",
-        "fileId": {
-          "__rl": true,
-          "value": "={{ $json.id }}",
-          "mode": "id"
-        },
+        "url": "={{ $json.url }}",
         "options": {
-          "fileName": "={{ $json.name }}"
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
         }
       },
       "id": "b2fdc9c0-0575-4229-9815-6e675189387e",
-      "name": "Google Drive – Download",
-      "type": "n8n-nodes-base.googleDrive",
-      "typeVersion": 3,
+      "name": "HTTP Request – Datei laden",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
         5504,
         1200
       ],
-      "credentials": {
-        "googleDriveOAuth2Api": {
-          "id": "QNhPpNiioQjwnksT",
-          "name": "Google Drive account 2"
-        }
-      }
+      "notes": "Lädt die Datei des aktuellen Items als Binary (Response Format: File)."
     },
     {
       "parameters": {
@@ -435,193 +409,36 @@
     },
     {
       "parameters": {
-        "operation": "append",
-        "documentId": {
+        "operation": "insert",
+        "dataTableId": {
           "__rl": true,
-          "value": "1tHsWBwGtH1aLu3JT1VqY_84GwYvCl09b2WBX4bzUk5A",
-          "mode": "id"
-        },
-        "sheetName": {
-          "__rl": true,
-          "value": 1590907602,
-          "mode": "list",
-          "cachedResultName": "Part 6",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1b7y0xQaEOvsoaTZ7aXk_nx6ssLpIbAsBUBPG2V3IAg8/edit#gid=1590907602"
+          "value": "",
+          "mode": "list"
         },
         "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "Rechnungsnummer": "={{ $json.rechnungsnummer }}",
-            "Datum": "={{ $json.datum }}",
-            "Fälligkeitsdatum": "={{ $json.faelligkeitsdatum }}",
-            "Lieferant": "={{ $json.lieferant }}",
-            "Betrag Netto": "={{ $json.betrag_netto }}",
-            "MwSt %": "={{ $json.mwst_satz }}",
-            "Betrag Brutto": "={{ $json.betrag_brutto }}",
-            "Währung": "={{ $json.waehrung }}",
-            "Kategorie": "={{ $json.kategorie }}",
-            "Quelle": "={{ $json.quelle }}",
-            "Dateiname": "={{ $('Google Drive – Download').item.json.name }}",
-            "Verarbeitet am": "={{ new Date().toLocaleString('de-DE', {timeZone: 'Europe/Berlin'}) }}",
-            "Name": "={{ $json.output.name }}",
-            "Filetype": "={{ $json.Filetype }}"
-          },
+          "mappingMode": "autoMapInputData",
+          "value": {},
           "matchingColumns": [],
-          "schema": [
-            {
-              "id": "Rechnungsnummer",
-              "displayName": "Rechnungsnummer",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Datum",
-              "displayName": "Datum",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Fälligkeitsdatum",
-              "displayName": "Fälligkeitsdatum",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Lieferant",
-              "displayName": "Lieferant",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Betrag Netto",
-              "displayName": "Betrag Netto",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "MwSt %",
-              "displayName": "MwSt %",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Betrag Brutto",
-              "displayName": "Betrag Brutto",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Währung",
-              "displayName": "Währung",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Kategorie",
-              "displayName": "Kategorie",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Quelle",
-              "displayName": "Quelle",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Dateiname",
-              "displayName": "Dateiname",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Verarbeitet am",
-              "displayName": "Verarbeitet am",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Filetype",
-              "displayName": "Filetype",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true,
-              "removed": false
-            },
-            {
-              "id": "Name",
-              "displayName": "Name",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true,
-              "removed": false
-            }
-          ],
+          "schema": [],
           "attemptToConvertTypes": false,
-          "convertFieldsToString": true
+          "convertFieldsToString": false
         },
         "options": {}
       },
       "id": "01b08894-ccf2-4014-a4f8-d755ff4d492b",
-      "name": "Google Sheets2",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4,
+      "name": "Data Table – Zeile einfügen",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
       "position": [
         7136,
         1168
       ],
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "Gx2RUPyFzBzfcHae",
-          "name": "Google Sheets OAuth2 API"
-        }
-      },
-      "notes": "WICHTIG: Sheet ID eintragen"
+      "notes": "WICHTIG: eigene Data Table auswählen (Spalten siehe Handout)."
     },
     {
       "parameters": {
         "sendTo": "vorname.nachname@bridging-it.de",
-        "subject": "=✅ Rechnung: {{ $('Google Sheets2').item.json.Rechnungsnummer }} - {{ $('Google Sheets2').item.json.Lieferant }}",
+        "subject": "=✅ Rechnung: {{ $('Data Table – Zeile einfügen').item.json.rechnungsnummer }} - {{ $('Data Table – Zeile einfügen').item.json.lieferant }}",
         "emailType": "text",
         "message": "=Hallo,\n\neine neue Rechnung wurde automatisch verarbeitet.\n\n{{ $json.text }}\n\nDiese E-Mail wurde automatisch generiert.",
         "options": {}
@@ -642,43 +459,6 @@
         }
       },
       "notes": "WICHTIG: Empfänger-E-Mail eintragen"
-    },
-    {
-      "parameters": {
-        "operation": "move",
-        "fileId": {
-          "__rl": true,
-          "value": "={{ $('Google Drive – List Files').item.json.id }}",
-          "mode": "id"
-        },
-        "driveId": {
-          "__rl": true,
-          "mode": "list",
-          "value": "My Drive"
-        },
-        "folderId": {
-          "__rl": true,
-          "value": "1VjG7kO9Y1nEGip2iHsu0e_3Jh3BCEKQr",
-          "mode": "list",
-          "cachedResultName": "Part 6 - Files",
-          "cachedResultUrl": "https://drive.google.com/drive/folders/1VjG7kO9Y1nEGip2iHsu0e_3Jh3BCEKQr"
-        }
-      },
-      "id": "52a2ad3a-6a34-4ef1-ae9c-d49f4203f983",
-      "name": "Move to Processed1",
-      "type": "n8n-nodes-base.googleDrive",
-      "typeVersion": 3,
-      "position": [
-        8000,
-        1552
-      ],
-      "credentials": {
-        "googleDriveOAuth2Api": {
-          "id": "QNhPpNiioQjwnksT",
-          "name": "Google Drive account 2"
-        }
-      },
-      "notes": "WICHTIG: Ordner-ID 'Rechnungen Verarbeitet' eintragen.\nNach Move greift der Filter beim nächsten Lauf nicht mehr auf diese Datei an."
     },
     {
       "parameters": {
@@ -705,7 +485,7 @@
           "conditions": [
             {
               "id": "a689b546-f8d5-43ba-97cf-f79ae5c2078f",
-              "leftValue": "={{ $json.fileExtension }}",
+              "leftValue": "={{ $('Loop Over Items2').item.json.fileExtension }}",
               "rightValue": "pdf",
               "operator": {
                 "type": "string",
@@ -750,7 +530,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Du bist ein Buchhaltungs-Assistent. Erstelle eine kurze professionelle E-Mail-Zusammenfassung auf Deutsch.\n\nRechnungsdaten:\n- Lieferant: {{ $json.Lieferant }}\n- Rechnungsnummer: {{ $json.Rechnungsnummer }}\n- Datum: {{ $json.Datum }}\n- Fällig am: {{ $json.Fälligkeitsdatum }}\n- Betrag brutto: {{ $json['Betrag Brutto'] }} {{ $json.Währung }}\n- Kategorie: {{ $json.Kategorie }}\n- Erfasst via: {{ $json.Quelle }}\n- Dateiname: {{ $json.Dateiname }}\n- Verarbeitet am: {{ $json['Verarbeitet am'] }}\n\nErstelle: 2-3 Satz Zusammenfassung + Hinweis falls Fälligkeit < 7 Tage + Zahlungsempfehlung.\nKein JSON, nur Text.",
+        "text": "=Du bist ein Buchhaltungs-Assistent. Erstelle eine kurze professionelle\nE-Mail-Zusammenfassung auf Deutsch.\n\n- Lieferant: {{ $json.lieferant }}\n- Rechnungsnummer: {{ $json.rechnungsnummer }}\n- Datum: {{ $json.datum }}\n- Fällig am: {{ $json.faelligkeitsdatum }}\n- Betrag brutto: {{ $json.betrag_brutto }} {{ $json.waehrung }}\n- Kategorie: {{ $json.kategorie }}\n\n2-3 Satz Zusammenfassung + Hinweis falls Fälligkeit < 7 Tage + Zahlungsempfehlung.\nKein JSON, nur Text.",
         "messages": {
           "messageValues": [
             {
@@ -772,7 +552,7 @@
     {
       "parameters": {
         "mode": "raw",
-        "jsonOutput": "={\n  \"rechnungsnummer\":   \"{{ $json.output?.rechnungsnummer ?? $json.rechnungsnummer }}\",\n  \"datum\":             \"{{ $json.output?.datum ?? $json.datum }}\",\n  \"faelligkeitsdatum\": \"{{ $json.output?.faelligkeitsdatum ?? $json.faelligkeitsdatum }}\",\n  \"lieferant\":         \"{{ $json.output?.lieferant ?? $json.lieferant }}\",\n  \"betrag_netto\":      \"{{ $json.output?.betrag_netto ?? $json.betrag_netto }}\",\n  \"mwst_satz\":         \"{{ $json.output?.mwst_satz ?? $json.mwst_satz }}\",\n  \"betrag_brutto\":     \"{{ $json.output?.betrag_brutto ?? $json.betrag_brutto }}\",\n  \"waehrung\":          \"{{ $json.output?.waehrung ?? $json.waehrung }}\",\n  \"kategorie\":         \"{{ $json.output?.kategorie ?? $json.kategorie }}\",\n  \"quelle\":            \"{{ $json.output?.quelle ?? $json.quelle }}\",\n  \"name\":              \"{{ $json.output?.name ?? $json.name }}\",\n  \"filetype\":          \"{{ $json.output?.Filetype ?? $json.Filetype }}\"\n}",
+        "jsonOutput": "={\n  \"rechnungsnummer\":   \"{{ $json.output?.rechnungsnummer ?? $json.rechnungsnummer }}\",\n  \"datum\":             \"{{ $json.output?.datum ?? $json.datum }}\",\n  \"faelligkeitsdatum\": \"{{ $json.output?.faelligkeitsdatum ?? $json.faelligkeitsdatum }}\",\n  \"lieferant\":         \"{{ $json.output?.lieferant ?? $json.lieferant }}\",\n  \"betrag_netto\":      \"{{ $json.output?.betrag_netto ?? $json.betrag_netto }}\",\n  \"mwst_satz\":         \"{{ $json.output?.mwst_satz ?? $json.mwst_satz }}\",\n  \"betrag_brutto\":     \"{{ $json.output?.betrag_brutto ?? $json.betrag_brutto }}\",\n  \"waehrung\":          \"{{ $json.output?.waehrung ?? $json.waehrung }}\",\n  \"kategorie\":         \"{{ $json.output?.kategorie ?? $json.kategorie }}\",\n  \"quelle\":            \"{{ $json.output?.quelle ?? $json.quelle }}\",\n  \"dateiname\":         \"{{ $('Loop Over Items2').item.json.name }}\",\n  \"verarbeitet_am\":    \"{{ $now.format('dd.MM.yyyy HH:mm') }}\"\n}",
         "options": {}
       },
       "type": "n8n-nodes-base.set",
@@ -814,29 +594,22 @@
         4752,
         128
       ],
-      "notes": "Aufgabe: Starte den Workflow alle 5 Minuten.\n→ Field: Minutes · Every: 5"
+      "notes": "Aufgabe: Zeitgesteuerter Start.\n→ Field: Minutes · Every: 5\nNicht aktivieren, zum Testen Execute workflow."
     },
     {
       "parameters": {
-        "resource": "fileFolder",
-        "filter": {},
+        "url": "",
         "options": {}
       },
       "id": "f722d3e6-b0b1-4823-b82e-9c57b1dff484",
-      "name": "AUFGABE 02 – Google Drive List Files",
-      "type": "n8n-nodes-base.googleDrive",
-      "typeVersion": 3,
+      "name": "AUFGABE 02 – HTTP Request: Dateiliste",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
         4976,
         128
       ],
-      "credentials": {
-        "googleDriveOAuth2Api": {
-          "id": "QNhPpNiioQjwnksT",
-          "name": "Google Drive account 2"
-        }
-      },
-      "notes": "Aufgabe: Liste alle Dateien im Eingangsordner auf.\n→ Resource: File/Folder · Operation: Get Many\n→ Filter: Ordner 'Rechnungen n8n'\n→ Options → Fields: *"
+      "notes": "Aufgabe: Liste der Testrechnungen laden.\n→ URL: siehe Handout (dateien.json)\n→ Options → Response → Response Format: JSON"
     },
     {
       "parameters": {
@@ -850,33 +623,22 @@
         5200,
         112
       ],
-      "notes": "Aufgabe: Verarbeite jede Datei einzeln.\n→ Batch Size: 1\n⚠️ Move to Processed am Ende zurück zu INPUT 0 verbinden!"
+      "notes": "Aufgabe: Verarbeite jede Datei einzeln.\n→ Batch Size: 1\n⚠️ Gmail am Ende zurück zu INPUT 0 verbinden!"
     },
     {
       "parameters": {
-        "operation": "download",
-        "fileId": {
-          "__rl": true,
-          "value": "",
-          "mode": "id"
-        },
+        "url": "",
         "options": {}
       },
       "id": "2d4a0632-c9ba-41f2-b666-85e18b97e0d8",
-      "name": "AUFGABE 04 – Google Drive Download",
-      "type": "n8n-nodes-base.googleDrive",
-      "typeVersion": 3,
+      "name": "AUFGABE 04 – HTTP Request: Datei laden",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
         5440,
         112
       ],
-      "credentials": {
-        "googleDriveOAuth2Api": {
-          "id": "QNhPpNiioQjwnksT",
-          "name": "Google Drive account 2"
-        }
-      },
-      "notes": "Aufgabe: Lade die Datei aus dem Loop herunter.\n→ Operation: Download\n→ File ID: {{ $json.id }}\n→ Options → File Name: {{ $json.name }}"
+      "notes": "Aufgabe: Lade die Datei aus dem Loop herunter.\n→ URL: {{ $json.url }}\n→ Options → Response → Response Format: File"
     },
     {
       "parameters": {
@@ -900,7 +662,7 @@
         5680,
         112
       ],
-      "notes": "Aufgabe: Ist die Datei ein PDF?\n→ Bedingung: {{ $json.fileExtension }} equals pdf\ntrue  → Extract from File\nfalse → Analyze Image"
+      "notes": "Aufgabe: Ist die Datei ein PDF?\n→ Bedingung: {{ $('AUFGABE 03 – Loop Over Items').item.json.fileExtension }} equals pdf\ntrue  → Extract from File\nfalse → Bild analysieren"
     },
     {
       "parameters": {
@@ -915,7 +677,7 @@
         5904,
         0
       ],
-      "notes": "Aufgabe: Extrahiere Text aus der PDF.\n→ Operation: PDF\n→ Options → Keep Source: Both ⚠️\n\nWarum 'Keep Source: Both'?\nDamit das Binary erhalten bleibt falls Analyze Image es braucht.\nOhne diese Option: 'The item has no binary field data'"
+      "notes": "Aufgabe: Extrahiere Text aus der PDF.\n→ Operation: PDF\n→ Options → Keep Source: Both ⚠️"
     },
     {
       "parameters": {
@@ -956,7 +718,7 @@
         6576,
         -160
       ],
-      "notes": "Aufgabe: Extrahiere strukturierte Felder aus dem PDF-Text.\n→ Text: {{ $json.text }}\n→ Felder (siehe Handout):\n  rechnungsnummer, datum, faelligkeitsdatum, lieferant,\n  betrag_netto (Number), mwst_satz (Number),\n  betrag_brutto (Number), waehrung, kategorie, quelle\n→ Subnode: OpenAI Chat Model GPT-4o-mini verbinden!"
+      "notes": "Aufgabe: Extrahiere strukturierte Felder aus dem PDF-Text.\n→ Text: {{ $json.text }}\n→ Felder: siehe Handout\n→ Subnode: Azure AI Foundry Chat Model (gpt-5-mini) verbinden!"
     },
     {
       "parameters": {},
@@ -981,7 +743,7 @@
         6640,
         272
       ],
-      "notes": "Aufgabe: Bereinige den Output von Analyze Image.\nTipp (aus Handout):\nconst raw = $json.text || $json.content || '';\nconst cleaned = raw.replace(/```json\\n?/g, '')\n  .replace(/```/g, '').trim();\ntry { return [{ json: JSON.parse(cleaned) }]; }\ncatch(e) { return [{ json: { parse_error: true } }]; }"
+      "notes": "Aufgabe: Bereinige den Output von Bild analysieren.\nCode: siehe Handout"
     },
     {
       "parameters": {
@@ -997,162 +759,35 @@
         6912,
         64
       ],
-      "notes": "Aufgabe: Normalisiere beide Wege auf einheitliche Keys.\n→ Mode: Raw JSON\n\nInfo Extractor → $json.output.rechnungsnummer\nAnalyze Image  → $json.rechnungsnummer\n\nFür jedes Feld:\n\"rechnungsnummer\": \"{{ $json.output?.rechnungsnummer ?? $json.rechnungsnummer }}\"\n\n?.  = greife zu falls vorhanden (kein Fehler wenn nicht)\n??  = nimm rechten Wert wenn links null/undefined"
+      "notes": "Aufgabe: Normalisiere beide Wege auf einheitliche Keys.\n→ Mode: Raw JSON (siehe Handout)\n\nInfo Extractor → $json.output.rechnungsnummer\nBild analysieren → $json.rechnungsnummer\n\n?.  = greife zu falls vorhanden\n??  = nimm rechten Wert wenn links null/undefined"
     },
     {
       "parameters": {
-        "operation": "append",
-        "documentId": {
+        "operation": "insert",
+        "dataTableId": {
           "__rl": true,
-          "value": "HIER_SHEET_ID_EINTRAGEN",
-          "mode": "id"
-        },
-        "sheetName": {
-          "__rl": true,
-          "value": "Rechnungen",
-          "mode": "name"
+          "value": "",
+          "mode": "list"
         },
         "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "Rechnungsnummer": "",
-            "Datum": "",
-            "Fälligkeitsdatum": "",
-            "Lieferant": "",
-            "Betrag Netto": "",
-            "MwSt %": "",
-            "Betrag Brutto": "",
-            "Währung": "",
-            "Kategorie": "",
-            "Quelle": "",
-            "Dateiname": "",
-            "Verarbeitet am": ""
-          },
+          "mappingMode": "autoMapInputData",
+          "value": {},
           "matchingColumns": [],
-          "schema": [
-            {
-              "id": "Rechnungsnummer",
-              "displayName": "Rechnungsnummer",
-              "type": "string",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Datum",
-              "displayName": "Datum",
-              "type": "string",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Fälligkeitsdatum",
-              "displayName": "Fälligkeitsdatum",
-              "type": "string",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Lieferant",
-              "displayName": "Lieferant",
-              "type": "string",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Betrag Netto",
-              "displayName": "Betrag Netto",
-              "type": "string",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "MwSt %",
-              "displayName": "MwSt %",
-              "type": "string",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Betrag Brutto",
-              "displayName": "Betrag Brutto",
-              "type": "string",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Währung",
-              "displayName": "Währung",
-              "type": "string",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Kategorie",
-              "displayName": "Kategorie",
-              "type": "string",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Quelle",
-              "displayName": "Quelle",
-              "type": "string",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Dateiname",
-              "displayName": "Dateiname",
-              "type": "string",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Verarbeitet am",
-              "displayName": "Verarbeitet am",
-              "type": "string",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true
-            }
-          ],
+          "schema": [],
           "attemptToConvertTypes": false,
-          "convertFieldsToString": true
+          "convertFieldsToString": false
         },
         "options": {}
       },
       "id": "1099ffcd-aa2b-4aad-94ae-a6a839888c5e",
-      "name": "AUFGABE 10 – Google Sheets",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4,
+      "name": "AUFGABE 10 – Data Table: Zeile einfügen",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
       "position": [
         7072,
         80
       ],
-      "notes": "Aufgabe: Trage Rechnungsdaten in Google Sheets ein.\nWICHTIG: Sheet-ID vom Trainer eintragen!\n→ Alle Felder: $json.rechnungsnummer (kein .output dank Edit Fields)\n→ Dateiname: $('AUFGABE 04 – Google Drive Download').item.json.name\n→ Verarbeitet am: new Date().toLocaleString('de-DE', ...)"
+      "notes": "Aufgabe: Rechnungsdaten in eure Data Table schreiben.\n→ Operation: Insert\n→ Data Table: eure Tabelle 'Rechnungen <Vorname>'\n→ Mapping: Map Automatically (Spaltennamen = Felder aus Edit Fields)"
     },
     {
       "parameters": {
@@ -1167,7 +802,7 @@
         7248,
         80
       ],
-      "notes": "Aufgabe: Generiere E-Mail-Zusammenfassung.\n→ Prompt Type: Define\n→ Felder aus Sheets: $json.Lieferant, $json.Rechnungsnummer,\n  $json['Betrag Brutto'], $json.Währung, $json.Fälligkeitsdatum\n→ Subnode: Azure AI Foundry Chat Model verbinden!"
+      "notes": "Aufgabe: Generiere E-Mail-Zusammenfassung.\n→ Prompt Type: Define (siehe Handout)\n→ Felder: $json.lieferant, $json.rechnungsnummer, $json.betrag_brutto …\n→ Subnode: Azure AI Foundry Chat Model verbinden!"
     },
     {
       "parameters": {
@@ -1183,7 +818,7 @@
         7248,
         256
       ],
-      "notes": "Aufgabe: Als Subnode mit Basic LLM Chain verbinden.\n→ Model: gemini-2.0-flash",
+      "notes": "Aufgabe: Als Subnode mit Basic LLM Chain verbinden.\n→ Model: gpt-5-mini",
       "credentials": {
         "azureOpenAiApi": {
           "id": "5jZUeTOTpuSSG4FY",
@@ -1211,42 +846,7 @@
           "name": "Gmail account BIT"
         }
       },
-      "notes": "Aufgabe: Sende Benachrichtigungs-E-Mail.\n→ To: deine E-Mail\n→ Subject: ✅ Rechnung: {{ $('AUFGABE 10 – Google Sheets').item.json.Rechnungsnummer }} - {{ $('AUFGABE 10 – Google Sheets').item.json.Lieferant }}\n→ Message: {{ $json.text }}"
-    },
-    {
-      "parameters": {
-        "operation": "move",
-        "fileId": {
-          "__rl": true,
-          "value": "",
-          "mode": "id"
-        },
-        "driveId": {
-          "__rl": true,
-          "mode": "list",
-          "value": "My Drive"
-        },
-        "folderId": {
-          "__rl": true,
-          "value": "HIER_ZIELORDNER_ID",
-          "mode": "id"
-        }
-      },
-      "id": "5351697a-955e-4f53-8a68-7b0188d175f4",
-      "name": "AUFGABE 13 – Google Drive Move",
-      "type": "n8n-nodes-base.googleDrive",
-      "typeVersion": 3,
-      "position": [
-        7936,
-        464
-      ],
-      "credentials": {
-        "googleDriveOAuth2Api": {
-          "id": "QNhPpNiioQjwnksT",
-          "name": "Google Drive account 2"
-        }
-      },
-      "notes": "Aufgabe: Verschiebe in 'Rechnungen verarbeitet'.\n→ Operation: Move\n→ File ID: $('AUFGABE 02 – Google Drive List Files').item.json.id\n→ Folder: Ordner-ID vom Trainer\n\n⚠️ DANACH: Zurück zu Loop Over Items INPUT 0 verbinden!"
+      "notes": "Aufgabe: Sende Benachrichtigungs-E-Mail.\n→ To: eure E-Mail\n→ Subject/Message: siehe Handout\n⚠️ Danach zurück zu Loop Over Items INPUT 0!"
     },
     {
       "parameters": {
@@ -1661,7 +1261,7 @@
     },
     {
       "parameters": {
-        "content": "## Modul 6 – Files\nLinks: **Playground** zum Ausprobieren (jeden Node einzeln mit *Execute step*).\nRechts: **Challenge**.\n\n**Handout mit allen Aufgaben (im zweiten Browser-Tab öffnen):**\nhttps://github.com/sacpluz/n8n-bit-public/blob/main/modul-06-files/README.md",
+        "content": "## Modul 6 – Files\nLinks: **Playground** zum Ausprobieren (jeden Node einzeln mit *Execute step*).\nRechts: **Challenge**. Vorher eine **Data Table** `Rechnungen <Vorname>` anlegen (Spalten im Handout).\n\n**Handout mit allen Aufgaben (im zweiten Browser-Tab öffnen):**\nhttps://github.com/sacpluz/n8n-bit-public/blob/main/modul-06-files/README.md",
         "height": 300,
         "width": 700
       },
@@ -1777,14 +1377,14 @@
       "main": [
         [
           {
-            "node": "Google Drive – List Files",
+            "node": "HTTP Request – Dateiliste",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Google Drive – List Files": {
+    "HTTP Request – Dateiliste": {
       "main": [
         [
           {
@@ -1795,7 +1395,7 @@
         ]
       ]
     },
-    "Google Drive – Download": {
+    "HTTP Request – Datei laden": {
       "main": [
         [
           {
@@ -1857,7 +1457,7 @@
         ]
       ]
     },
-    "Google Sheets2": {
+    "Data Table – Zeile einfügen": {
       "main": [
         [
           {
@@ -1869,17 +1469,6 @@
       ]
     },
     "Send a message2": {
-      "main": [
-        [
-          {
-            "node": "Move to Processed1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Move to Processed1": {
       "main": [
         [
           {
@@ -1895,7 +1484,7 @@
         [],
         [
           {
-            "node": "Google Drive – Download",
+            "node": "HTTP Request – Datei laden",
             "type": "main",
             "index": 0
           }
@@ -1946,7 +1535,7 @@
       "main": [
         [
           {
-            "node": "Google Sheets2",
+            "node": "Data Table – Zeile einfügen",
             "type": "main",
             "index": 0
           }
@@ -1957,14 +1546,14 @@
       "main": [
         [
           {
-            "node": "AUFGABE 02 – Google Drive List Files",
+            "node": "AUFGABE 02 – HTTP Request: Dateiliste",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "AUFGABE 02 – Google Drive List Files": {
+    "AUFGABE 02 – HTTP Request: Dateiliste": {
       "main": [
         [
           {
@@ -1980,14 +1569,14 @@
         [],
         [
           {
-            "node": "AUFGABE 04 – Google Drive Download",
+            "node": "AUFGABE 04 – HTTP Request: Datei laden",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "AUFGABE 04 – Google Drive Download": {
+    "AUFGABE 04 – HTTP Request: Datei laden": {
       "main": [
         [
           {
@@ -2071,14 +1660,14 @@
       "main": [
         [
           {
-            "node": "AUFGABE 10 – Google Sheets",
+            "node": "AUFGABE 10 – Data Table: Zeile einfügen",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "AUFGABE 10 – Google Sheets": {
+    "AUFGABE 10 – Data Table: Zeile einfügen": {
       "main": [
         [
           {
@@ -2112,17 +1701,6 @@
       ]
     },
     "AUFGABE 12 – Gmail: Send": {
-      "main": [
-        [
-          {
-            "node": "AUFGABE 13 – Google Drive Move",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "AUFGABE 13 – Google Drive Move": {
       "main": [
         [
           {

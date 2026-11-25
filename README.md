@@ -4,6 +4,35 @@ Handouts und Workflow-Vorlagen für den hands-on n8n-Workshop.
 
 > 💡 Lasst das Handout des aktuellen Moduls in einem **zweiten Browser-Tab** offen. Code-Blöcke haben oben rechts einen Kopieren-Knopf.
 
+## Ablauf: 09:00 bis 15:00 Uhr
+
+**So läuft jedes Modul:**
+
+1. **Erklärung** am Beamer: was das Modul zeigt, die wichtigsten Nodes im Playground.
+2. **Aufgabe** im Team. Kommt ihr nicht weiter: in Teams die **Hand heben**. Ihr werdet in einen eigenen Breakout-Raum verschoben, Timo oder Sascha kommen dazu.
+3. **Besprechung** (5 min): Lösung zeigen und kurz durchgehen, wo es gehakt hat.
+
+| Zeit | Block | Erklärung | Aufgabe | Besprechung |
+|---|---|---|---|---|
+| 09:00–09:10 | **Intro**: Ziele, Ablauf, Scoreboard, Instanz-Check | 10 | | |
+| 09:10–09:35 | **[Modul 0](modul-00-grundlagen/README.md)** – UI, JSON & Data Mapping | 5 | 15 | 5 |
+| 09:35–10:20 | **[Modul 1](modul-01-data-1/README.md)** – Data 1 | 10 | 30 | 5 |
+| 10:20–10:35 | ☕ Pause | | | |
+| 10:35–11:00 | **[Modul 2](modul-02-data-2/README.md)** – Data 2 | 5 | 15 | 5 |
+| 11:00–11:30 | **[Modul 3](modul-03-workflows-steuern/README.md)** – Workflows steuern | 5 | 20 | 5 |
+| 11:30–12:00 | **[Modul 4](modul-04-triggers/README.md)** – Triggers | 5 | 20 | 5 |
+| 12:00–12:45 | 🍽 Mittagspause | | | |
+| 12:45–13:00 | **[Modul 5](modul-05-error-handling/README.md)** – Error Handling (Demo) | 10 | | 5 |
+| 13:00–13:40 | **[Modul 6](modul-06-files/README.md)** – Files | 10 | 25 | 5 |
+| 13:40–13:55 | ☕ Pause | | | |
+| 13:55–14:35 | **[Modul 7](modul-07-ai-model/README.md)** – AI + Model | 10 | 25 | 5 |
+| 14:35–14:45 | **[Modul 8](modul-08-ai-structured-data/README.md)** – AI + Structured Data (Demo) | 5 | | 5 |
+| 14:45–15:00 | **[Enterprise-Ausblick](enterprise-ausblick.md)** und Abschluss: Siegerehrung, Feedback | 15 | | |
+
+Alle Angaben in Minuten.
+
+Modul 3.1 (Looping) und Modul 9 (Tools und DBs) sind nicht im Workshop, das Material bleibt zum Selbststudium.
+
 ## So arbeitet ihr
 
 1. **Vor dem Workshop:** [Credentials anlegen](modul-00-credentials/README.md) (10 min).
@@ -32,18 +61,6 @@ Handouts und Workflow-Vorlagen für den hands-on n8n-Workshop.
 
 - [Enterprise-Ausblick](enterprise-ausblick.md): Was es braucht, damit Workflows im Unternehmen produktiv laufen.
 - [Scoreboard](scoreboard.md): Regeln des Wettbewerbs.
-
-## Use Cases
-
-Zum Weitermachen nach dem Workshop: fünf Use Cases mit Dummy-Daten zum Ausprobieren.
-
-| # | Use Case | Beschreibung |
-|---|---|---|
-| 01 | [Fuhrpark](use-cases/01-fuhrpark/README.md) | Leasing-Angebote aus PDFs auslesen und in einer Übersicht pflegen |
-| 02 | [Bauhaus](use-cases/02-bauhaus/README.md) | App-Bewertungen auswerten, beantworten und Feature-Wünsche als Jira-Ticket anlegen |
-| 03 | [Abrechnung](use-cases/03-abrechnung/README.md) | Stunden prüfen, mit dem Forecast vergleichen und Rechnungen als PDF erzeugen |
-| 04 | [Bewerber](use-cases/04-bewerber/README.md) | Bewerbungsunterlagen auslesen und mit der Stellenbeschreibung abgleichen |
-| 05 | [Claude + MCP + n8n](use-cases/05-claude+mcp+n8n/README.md) | n8n-Workflows per Chat beschreiben und von Claude Code bauen lassen |
 
 ## Beispiele
 

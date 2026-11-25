@@ -203,17 +203,17 @@ raw.replace(/[ \t]+/g, ' ')    // mehrfache Leerzeichen
 
 ### Übergang zur Challenge
 
-„Ihr habt die Eingangsstrecke gesehen: Datei → Text → JSON. In der Challenge verarbeitet ihr echte Rechnungen aus einem Drive-Ordner bis ins Sheet. Ich starte die Zeit, wenn alle bereit sind.“
+„Ihr habt die Eingangsstrecke gesehen: Datei → Text → JSON. In der Challenge holt ihr vier Testrechnungen per HTTP Request aus dem Repo und schreibt die Daten in eure eigene Data Table. Vorher legt jedes Team die Data Table an (Handout, Vorbereitung). Ich starte die Zeit, wenn alle bereit sind.“
 
 ---
 
 ## 🧠 Learnings — Warum ist der Workflow so gebaut?
 
-### Warum Schedule Trigger statt Google Drive Trigger?
-Der Google Drive Trigger liefert pro Execution immer nur eine Datei — selbst wenn mehrere gleichzeitig hochgeladen wurden. Schedule Trigger + List Files pollt aktiv den gesamten Ordner und liefert alle Dateien auf einmal.
+### Warum HTTP Request statt Google Drive?
+Die Google-Verbindung lief auf der Workshop-Instanz nicht. Am Prinzip ändert das nichts: Erst eine **Liste** der Dateien holen, dann jede Datei einzeln als **Binary** laden. Ob die Liste aus Drive, SharePoint, S3 oder wie hier aus einer `dateien.json` kommt, ist austauschbar. Wichtig beim Download: *Response Format: File*.
 
 ### Warum Loop Over Items mit Batch Size 1?
-Ohne Loop laufen alle Dateien parallel. Das führt zu Race Conditions in Google Sheets — mehrere Nodes hängen gleichzeitig eine Zeile an, Einträge überschreiben sich. Batch Size 1 = eine Datei komplett durch, dann die nächste.
+Eine Datei komplett durch, dann die nächste. So bleibt die Zuordnung Datei → Zeile → E-Mail eindeutig, und ein Fehler bei einer Datei betrifft nur diese.
 
 ### Warum zwei IF-Nodes?
 Zwei verschiedene Fragen:
@@ -226,7 +226,7 @@ Standardmäßig ersetzt Extract from File das Binary durch `$json.text`. Mit `ke
 ### Warum Stop and Error für Print-PDFs statt Bild analysieren?
 Print-PDFs als Bild an Bild analysieren zu schicken funktioniert technisch, ist aber teuer und unzuverlässig — PDFs sind mehrseitig, Bild analysieren sieht nur Seite 1. Die sauberere Lösung: explizite Fehlermeldung + `Continue Regular Output` damit der Loop nicht abbricht sondern mit der nächsten Datei weitermacht.
 
-### Warum Edit Fields (Set-Node) vor Google Sheets?
+### Warum Edit Fields (Set-Node) vor der Data Table?
 Information Extractor gibt `$json.output.rechnungsnummer` aus. Bild analysieren + Parse JSON gibt `$json.rechnungsnummer` aus. Der Set-Node mit `?.` und `??` normalisiert beide auf denselben Pfad — danach überall nur noch `$json.rechnungsnummer`.
 
 ### Warum GPT-4o-mini statt GPT-4o?
@@ -235,5 +235,8 @@ Rechnungen haben klare Struktur. GPT-4o-mini reicht aus und ist ~17x günstiger.
 ### Warum Basic LLM Chain statt AI Agent?
 Für einen einzelnen LLM-Call braucht man keinen Agenten. Basic LLM Chain ist einfacher, schneller, günstiger.
 
-### Warum Move to Processed am Ende?
-Verhindert Doppelverarbeitung ohne Tracking-Logik — beim nächsten Lauf listet List Files nur Dateien die noch im Eingangsordner liegen.
+### Warum Data Table statt Google Sheets?
+Data Tables sind in n8n eingebaut: keine Credential, kein OAuth, keine Sheet-ID. Für Zwischenstände, Protokolle und kleine Nachschlagetabellen reicht das. Für große Datenmengen oder geteilte Auswertungen nimmt man im echten Betrieb eine Datenbank oder SharePoint/Excel.
+
+### Und die Datei verschieben?
+In echt verschiebt der letzte Schritt die Datei in einen Ordner „verarbeitet“, damit sie beim nächsten Lauf nicht wieder auftaucht. Hier fällt das weg: Die Testdateien liegen fest im Repo, jeder Lauf verarbeitet alle vier.

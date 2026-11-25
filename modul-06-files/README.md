@@ -9,28 +9,53 @@
 ---
 
 # Files – Rechnungs-Automatisierung Challenge
-## Automatischer Rechnungs-Parser mit Google Drive
+## Automatischer Rechnungs-Parser
 
-**Dauer:** 20–25 Min | **Team:** 2 Personen | **Nodes:** 14 Nodes
+**Dauer:** 25 Min | **Team:** 2 Personen | **Nodes:** 13 Nodes
 
 ---
 
 ## 🎯 Szenario
 
-Täglich landen Rechnungen im Google Drive — als digitales PDF, als Scan-PDF oder als Bild (JPG/PNG). Baut einen vollautomatischen Workflow der alle Rechnungen verarbeitet, per KI die Daten extrahiert, in Google Sheets speichert, eine E-Mail verschickt und die Datei danach verschiebt.
+Täglich kommen Rechnungen an — als digitales PDF, als Scan-PDF oder als Bild (JPG/PNG). Baut einen Workflow, der alle Rechnungen verarbeitet, per KI die Daten extrahiert, in einer n8n **Data Table** speichert und eine E-Mail verschickt.
+
+Die Testrechnungen liegen im öffentlichen Repo. Eine kleine Liste `dateien.json` sagt, welche Dateien es gibt. In echt käme die Liste aus einem Dateiablage-Node (SharePoint, Drive, S3, FTP), der Rest des Workflows bleibt gleich.
 
 **Besonderheit:** Der Workflow erkennt automatisch ob es ein digitales PDF, ein Scan oder ein Bild ist — und wählt den passenden Weg. Print-PDFs (gescannte PDFs ohne extrahierbaren Text) werden mit einer klaren Fehlermeldung gestoppt.
 
 ---
 
-## Ordner & Test-Dateien
+## Vorbereitung: Data Table anlegen
 
-| Was | Wo |
-|---|---|
-| Eingangsordner | Google Drive → `Rechnungen n8n` |
-| Zielordner | Google Drive → `Rechnungen verarbeitet` |
-| Test: Digitales PDF | `wordpress-pdf-invoice-plugin-sample.pdf` |
-| Test: Print-PDF | `beispielrechnung-print-01.pdf` |
+**Overview → Data tables → Create Data table**, Name `Rechnungen <Vorname>` (pro Team eine). Spalten, alle Typ *String*:
+
+| Spalte |
+|---|
+| `rechnungsnummer` |
+| `datum` |
+| `faelligkeitsdatum` |
+| `lieferant` |
+| `betrag_netto` |
+| `mwst_satz` |
+| `betrag_brutto` |
+| `waehrung` |
+| `kategorie` |
+| `quelle` |
+| `dateiname` |
+| `verarbeitet_am` |
+
+Die Namen müssen genau so heißen wie die Felder aus Aufgabe 09, dann ordnet n8n sie automatisch zu.
+
+## Test-Dateien
+
+| Datei | Art | Erwartet |
+|---|---|---|
+| [`rechnung-01-digital.pdf`](rechnungen/rechnung-01-digital.pdf) | Digitales PDF | Information Extractor |
+| [`rechnung-02-digital.pdf`](rechnungen/rechnung-02-digital.pdf) | Digitales PDF | Information Extractor |
+| [`rechnung-03-scan.pdf`](rechnungen/rechnung-03-scan.pdf) | Scan-PDF (nur Bild, kein Text) | Stop and Error |
+| [`beleg-04-bild.png`](rechnungen/beleg-04-bild.png) | Bild | Bild analysieren |
+
+Liste aller Dateien: [`dateien.json`](rechnungen/dateien.json)
 
 ---
 
@@ -38,9 +63,9 @@ Täglich landen Rechnungen im Google Drive — als digitales PDF, als Scan-PDF o
 
 ```
 Schedule Trigger
-→ Google Drive List Files
+→ HTTP Request: Dateiliste (dateien.json)
 → Loop Over Items (Batch 1)
-  → Google Drive Download
+  → HTTP Request: Datei laden (Response Format: File)
   → IF: PDF oder Bild? (fileExtension = pdf)
       true (PDF)  → Extract from File  ← keepSource: both!
                     → IF: Digital oder Scan? (text.length >= 50)
@@ -50,10 +75,9 @@ Schedule Trigger
       false (Bild) → Basic LLM Chain: Bild analysieren (Azure)
                     → Parse Image JSON
                     → Edit Fields
-  → Google Sheets
+  → Data Table: Zeile einfügen
   → Basic LLM Chain (Azure, gpt-5-mini)
   → Gmail
-  → Move to Processed
   → [zurück zu Loop]
 ```
 
@@ -68,17 +92,19 @@ Schedule Trigger
 | Field | `Minutes` |
 | Every | `5` |
 
+Nicht aktivieren. Zum Testen unten **Execute workflow** klicken.
+
 ---
 
-### 02 · GOOGLE DRIVE LIST FILES — Ordnerinhalt abrufen
+### 02 · HTTP REQUEST — Dateiliste laden
 
 | Einstellung | Wert |
 |---|---|
-| Resource | `File/Folder` |
-| Operation | `Get Many` |
-| Filter → Drive | `My Drive` |
-| Filter → Folder | `Rechnungen n8n` (euer Eingangsordner) |
-| Options → Fields | `*` |
+| Method | `GET` |
+| URL | `https://raw.githubusercontent.com/sacpluz/n8n-bit-public/main/modul-06-files/rechnungen/dateien.json` |
+| Options → Response → Response Format | `JSON` |
+
+Kontrolle: 4 Items mit `name`, `fileExtension` und `url`.
 
 ---
 
@@ -88,25 +114,30 @@ Schedule Trigger
 |---|---|
 | Batch Size | `1` |
 
-⚠️ Move to Processed am Ende zurück zu **Input 0** des Loop verbinden!
+⚠️ Gmail am Ende zurück zu **Input 0** des Loop verbinden!
 
 ---
 
-### 04 · GOOGLE DRIVE DOWNLOAD — Datei laden
+### 04 · HTTP REQUEST — Datei laden
 
 | Einstellung | Wert |
 |---|---|
-| Operation | `Download` |
-| File ID | `={{ $json.id }}` |
-| Options → File Name | `={{ $json.name }}` |
+| Method | `GET` |
+| URL | `{{ $json.url }}` |
+| Options → Response → Response Format | `File` |
+| Options → Response → Put Output in Field | `data` |
+
+Kontrolle: Im Output gibt es den Reiter **Binary** mit dem Feld `data`.
 
 ---
 
 ### 05 · IF: PDF ODER BILD? — Dateityp prüfen
 
+Nach dem Download ist `$json` leer, die Datei steckt im Binary. Den Dateityp holt ihr deshalb aus dem Item der Liste.
+
 | Einstellung | Wert |
 |---|---|
-| Bedingung | `{{ $json.fileExtension }}` equals `pdf` |
+| Bedingung | `{{ $('AUFGABE 03 – Loop Over Items').item.json.fileExtension }}` equals `pdf` |
 | Ausgang *true* | Extract from File |
 | Ausgang *false* | Bild analysieren |
 
@@ -236,37 +267,24 @@ Beide Wege liefern unterschiedliche Strukturen:
   "betrag_brutto":     "{{ $json.output?.betrag_brutto ?? $json.betrag_brutto }}",
   "waehrung":          "{{ $json.output?.waehrung ?? $json.waehrung }}",
   "kategorie":         "{{ $json.output?.kategorie ?? $json.kategorie }}",
-  "quelle":            "{{ $json.output?.quelle ?? $json.quelle }}"
+  "quelle":            "{{ $json.output?.quelle ?? $json.quelle }}",
+  "dateiname":         "{{ $('AUFGABE 03 – Loop Over Items').item.json.name }}",
+  "verarbeitet_am":    "{{ $now.format('dd.MM.yyyy HH:mm') }}"
 }
 ```
 
 ---
 
-### 10 · GOOGLE SHEETS — Daten eintragen
+### 10 · DATA TABLE — Zeile einfügen
 
 | Einstellung | Wert |
 |---|---|
-| Operation | `Append Row` |
-| Document → By ID | Sheet-ID vom Trainer |
-| Sheet | `Rechnungen` |
-| Mapping Column Mode | `Map Each Column Manually` |
+| Resource | `Row` |
+| Operation | `Insert` |
+| Data table | `Rechnungen <Vorname>` (eure Tabelle aus der Vorbereitung) |
+| Mapping Column Mode | `Map Automatically` |
 
-**Spalten** *(kein `.output` dank Edit Fields)*:
-
-| Spalte | Wert |
-|---|---|
-| Rechnungsnummer | `{{ $json.rechnungsnummer }}` |
-| Datum | `{{ $json.datum }}` |
-| Fälligkeitsdatum | `{{ $json.faelligkeitsdatum }}` |
-| Lieferant | `{{ $json.lieferant }}` |
-| Betrag Netto | `{{ $json.betrag_netto }}` |
-| MwSt % | `{{ $json.mwst_satz }}` |
-| Betrag Brutto | `{{ $json.betrag_brutto }}` |
-| Währung | `{{ $json.waehrung }}` |
-| Kategorie | `{{ $json.kategorie }}` |
-| Quelle | `{{ $json.quelle }}` |
-| Dateiname | `{{ $('AUFGABE 04 – Google Drive Download').item.json.name }}` |
-| Verarbeitet am | `{{ new Date().toLocaleString('de-DE', {timeZone: 'Europe/Berlin'}) }}` |
+Kontrolle: Nach dem Lauf stehen die Zeilen unter **Overview → Data tables → Rechnungen <Vorname>**. Der Output enthält die eingefügte Zeile mit `id`.
 
 ---
 
@@ -279,12 +297,12 @@ Verbinde **Azure AI Foundry Chat Model** (`gpt-5-mini`) als Subnode.
 Du bist ein Buchhaltungs-Assistent. Erstelle eine kurze professionelle
 E-Mail-Zusammenfassung auf Deutsch.
 
-- Lieferant: {{ $json.Lieferant }}
-- Rechnungsnummer: {{ $json.Rechnungsnummer }}
-- Datum: {{ $json.Datum }}
-- Fällig am: {{ $json.Fälligkeitsdatum }}
-- Betrag brutto: {{ $json['Betrag Brutto'] }} {{ $json.Währung }}
-- Kategorie: {{ $json.Kategorie }}
+- Lieferant: {{ $json.lieferant }}
+- Rechnungsnummer: {{ $json.rechnungsnummer }}
+- Datum: {{ $json.datum }}
+- Fällig am: {{ $json.faelligkeitsdatum }}
+- Betrag brutto: {{ $json.betrag_brutto }} {{ $json.waehrung }}
+- Kategorie: {{ $json.kategorie }}
 
 2-3 Satz Zusammenfassung + Hinweis falls Fälligkeit < 7 Tage + Zahlungsempfehlung.
 Kein JSON, nur Text.
@@ -297,22 +315,13 @@ Kein JSON, nur Text.
 | Einstellung | Wert |
 |---|---|
 | To | eure eigene Adresse (`vorname.nachname@bridging-it.de`) |
-| Subject | `✅ Rechnung: {{ $('AUFGABE 10 – Google Sheets').item.json.Rechnungsnummer }} - {{ $('AUFGABE 10 – Google Sheets').item.json.Lieferant }}` |
+| Subject | `✅ Rechnung: {{ $('AUFGABE 10 – Data Table: Zeile einfügen').item.json.rechnungsnummer }} - {{ $('AUFGABE 10 – Data Table: Zeile einfügen').item.json.lieferant }}` |
 | Email Type | `Text` |
 | Message | `{{ $json.text }}` |
 
 ---
 
-### 13 · GOOGLE DRIVE MOVE — Datei verschieben
-
-| Einstellung | Wert |
-|---|---|
-| Operation | `Move` |
-| File ID | `={{ $('AUFGABE 02 – Google Drive List Files').item.json.id }}` |
-| Drive | `My Drive` |
-| Folder | `Rechnungen verarbeitet` (euer Zielordner) |
-
-⚠️ Danach zurück zu **Loop Over Items (Input 0)** verbinden!
+⚠️ Danach Gmail zurück zu **Loop Over Items (Input 0)** verbinden!
 
 ---
 
@@ -322,11 +331,13 @@ Kein JSON, nur Text.
 
 **Stop and Error → Continue Regular Output** — In den Node-Settings, nicht in den Parameters. Ohne das bricht der gesamte Workflow bei einer Print-PDF ab statt weiterzumachen.
 
-**Loop-Rückpfeil** — Move to Processed und Stop and Error müssen mit **Input 0** des Loop verbunden werden. Input 1 ist der interne Weiterloopen-Ausgang, Input 0 ist der Eingang für neue Items von außen.
+**Loop-Rückpfeil** — Gmail und Stop and Error müssen mit **Input 0** des Loop verbunden werden. Input 1 ist der interne Weiterloopen-Ausgang, Input 0 ist der Eingang für neue Items von außen.
 
 **`?.` und `??`** — `$json.output?.rechnungsnummer` wirft keinen Fehler wenn `output` nicht existiert. `??` nimmt den rechten Wert wenn links `null` oder `undefined`.
 
 **Bild als Chat Message** — Das Bild steckt nicht im Prompt. In der Basic LLM Chain unter *Chat Messages* eine Nachricht `User` mit Message Type `Image (Binary)` und Feld `data` anlegen. Ohne sie sieht das Modell nur den Text und erfindet Werte.
+
+**Response Format: File** — Ohne diese Option kommt die Datei als Textsalat in `$json` an statt im Binary. Extract from File meldet dann, dass es kein Binary-Feld `data` gibt.
 
 **Execute Step** — Nach Extract from File prüfen ob `$json.text` sichtbar ist UND ob Binary-Tab noch da ist. Nach Edit Fields prüfen ob alle Felder ohne `.output` ankommen.
 
@@ -339,9 +350,9 @@ Kein JSON, nur Text.
 # 🧾 Rechnungs-Automatisierung Challenge
 
 **01** Schedule Trigger – alle 5 Minuten
-**02** Google Drive List Files
+**02** HTTP Request – Dateiliste
 **03** Loop Over Items – Batch Size 1
-**04** Google Drive Download
+**04** HTTP Request – Datei laden (Response Format: File)
 **05** IF – PDF oder Bild? (`fileExtension = pdf`)
 **06** Extract from File – `keepSource: both` ⚠️
 **07** IF – Digital oder Scan? (`text.length >= 50`)
@@ -350,9 +361,8 @@ Kein JSON, nur Text.
 **08c** Basic LLM Chain – Bild als Chat Message `Image (Binary)` (Bild-Zweig)
 **08d** Code – JSON parsen
 **09** Edit Fields – `?.` und `??` normalisieren
-**10** Google Sheets
+**10** Data Table – Zeile einfügen
 **11** Basic LLM Chain + Azure
 **12** Gmail
-**13** Google Drive Move
 
-⚠️ **Move → Loop Over Items INPUT 0 verbinden!**
+⚠️ **Gmail → Loop Over Items INPUT 0 verbinden!**
