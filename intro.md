@@ -18,6 +18,17 @@
 
 ---
 
+## Was ihr erwarten könnt
+
+- Den Workshop gab es vor gut einem halben Jahr schon einmal. Das Feedback von damals steckt in dieser Fassung.
+- Wir sind intern unter uns: Ihr seid auch Testgruppe. Nicht alles wird beim ersten Mal rund laufen.
+- Wo es hakt (unklare Aufgabe, Tempo zu schnell oder zu langsam, Fehler im Handout): bitte gleich sagen. Nur so wird der Kurs für die nächste Gruppe besser.
+- Ein Einstieg, kein Expertenkurs: Ihr lernt die Grundlagen, nicht jede Funktion von n8n.
+- Nicht jedes Modul muss fertig werden. Lieber verstehen als durchklicken, die Lösung zeigen wir in der Besprechung.
+- Werden wir früher fertig, ist das auch gut.
+
+---
+
 ## Was ihr heute mitnehmt
 
 - Ihr könnt n8n bedienen: Nodes verbinden, JSON lesen, Daten mappen.
