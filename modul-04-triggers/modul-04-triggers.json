@@ -279,31 +279,6 @@
     },
     {
       "parameters": {
-        "pollTimes": {
-          "item": []
-        },
-        "filters": {
-          "q": "Trigger_Aufgabe_5"
-        }
-      },
-      "type": "n8n-nodes-base.gmailTrigger",
-      "position": [
-        2128,
-        944
-      ],
-      "typeVersion": 1.2,
-      "id": "12a1c001-fc6c-4aa8-b3e8-0685f837824d",
-      "name": "AUFGABE 5 – Gmail Trigger: bei neuer E-Mail",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "mNpGDhsWXfzEvJh2",
-          "name": "Gmail account 2"
-        }
-      },
-      "notes": "🎯 AUFGABE 5: Poll Times → Every Minute, Filters → Sender = eure bridgingIT-Adresse.\n\nMail mit Trigger_Aufgabe_5 im Betreff an die Trainings-Adresse schicken, dann ▶ Execute workflow am Node."
-    },
-    {
-      "parameters": {
         "assignments": {
           "assignments": [
             {
@@ -448,42 +423,6 @@
     },
     {
       "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "bd1ce895-321f-4c5a-9966-ff8a666679c8",
-              "name": "Name",
-              "value": "={{ $workflow.name.split(/\\s[–-]\\s/)[0] }}",
-              "type": "string"
-            },
-            {
-              "id": "gm-s-001",
-              "name": "trigger_source",
-              "value": "gmail",
-              "type": "string"
-            },
-            {
-              "id": "gm-s-002",
-              "name": "fired_at",
-              "value": "={{ $now.format('dd.M.yyyy, HH:mm:ss') }}",
-              "type": "string"
-            }
-          ]
-        },
-        "includeOtherFields": true,
-        "options": {}
-      },
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        2144,
-        1184
-      ],
-      "id": "a0a0dd2d-a429-4df6-9f03-6c736e3363ad",
-      "name": "Edit Fields Gmail"
-    },
-    {
-      "parameters": {
         "rule": {
           "interval": []
         }
@@ -523,7 +462,7 @@
         "url": "https://script.google.com/macros/s/AKfycby0WFUYmjXxhIE8tthYDbRlSxwIVUS17YI3BNQe0YvbteiQBmpT53vYSPnwx39QLKqf/exec",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ name: $json.Name, modul: 4, korrekt: ['form','webhook','schedule','chat','gmail'].includes($json.trigger_source) ? 'ja' : 'nein', details: $json.trigger_source }) }}",
+        "jsonBody": "={{ JSON.stringify({ name: $json.Name, modul: 4, korrekt: ['form','webhook','schedule','chat'].includes($json.trigger_source) ? 'ja' : 'nein', details: $json.trigger_source }) }}",
         "options": {
           "timeout": 15000
         }
@@ -543,7 +482,7 @@
         "url": "https://script.google.com/macros/s/AKfycby0WFUYmjXxhIE8tthYDbRlSxwIVUS17YI3BNQe0YvbteiQBmpT53vYSPnwx39QLKqf/exec",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ name: $json.Name, modul: 4, korrekt: ['form','webhook','schedule','chat','gmail'].includes($json.trigger_source) ? 'ja' : 'nein', details: $json.trigger_source }) }}",
+        "jsonBody": "={{ JSON.stringify({ name: $json.Name, modul: 4, korrekt: ['form','webhook','schedule','chat'].includes($json.trigger_source) ? 'ja' : 'nein', details: $json.trigger_source }) }}",
         "options": {
           "timeout": 15000
         }
@@ -563,7 +502,7 @@
         "url": "https://script.google.com/macros/s/AKfycby0WFUYmjXxhIE8tthYDbRlSxwIVUS17YI3BNQe0YvbteiQBmpT53vYSPnwx39QLKqf/exec",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ name: $json.Name, modul: 4, korrekt: ['form','webhook','schedule','chat','gmail'].includes($json.trigger_source) ? 'ja' : 'nein', details: $json.trigger_source }) }}",
+        "jsonBody": "={{ JSON.stringify({ name: $json.Name, modul: 4, korrekt: ['form','webhook','schedule','chat'].includes($json.trigger_source) ? 'ja' : 'nein', details: $json.trigger_source }) }}",
         "options": {
           "timeout": 15000
         }
@@ -583,7 +522,7 @@
         "url": "https://script.google.com/macros/s/AKfycby0WFUYmjXxhIE8tthYDbRlSxwIVUS17YI3BNQe0YvbteiQBmpT53vYSPnwx39QLKqf/exec",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ name: $json.Name, modul: 4, korrekt: ['form','webhook','schedule','chat','gmail'].includes($json.trigger_source) ? 'ja' : 'nein', details: $json.trigger_source }) }}",
+        "jsonBody": "={{ JSON.stringify({ name: $json.Name, modul: 4, korrekt: ['form','webhook','schedule','chat'].includes($json.trigger_source) ? 'ja' : 'nein', details: $json.trigger_source }) }}",
         "options": {
           "timeout": 15000
         }
@@ -596,26 +535,6 @@
       ],
       "id": "e6467632-72cc-48d2-84c6-2110146ff31b",
       "name": "Scoreboard – Chat eintragen"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "https://script.google.com/macros/s/AKfycby0WFUYmjXxhIE8tthYDbRlSxwIVUS17YI3BNQe0YvbteiQBmpT53vYSPnwx39QLKqf/exec",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ name: $json.Name, modul: 4, korrekt: ['form','webhook','schedule','chat','gmail'].includes($json.trigger_source) ? 'ja' : 'nein', details: $json.trigger_source }) }}",
-        "options": {
-          "timeout": 15000
-        }
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2144,
-        1392
-      ],
-      "id": "0c614c77-ff31-4fa2-ba30-4c87ab561511",
-      "name": "Scoreboard – Gmail eintragen"
     },
     {
       "parameters": {
@@ -667,22 +586,6 @@
     },
     {
       "parameters": {
-        "content": "## ✅✅✅\n## Diesen Node nicht bearbeiten\n\nDer Name kommt aus dem Workflow-Namen. Kein To-Do für dich.",
-        "height": 240,
-        "width": 224,
-        "color": 4
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        1856,
-        1136
-      ],
-      "id": "55c4c4ed-6100-4d34-a804-7a6cf41e82ab",
-      "name": "Sticky Note7"
-    },
-    {
-      "parameters": {
         "content": "## ✅✅✅\n## Diesen Node nicht bearbeiten -> \n\nKein To-Do für dich.",
         "height": 240,
         "width": 224,
@@ -719,17 +622,6 @@
         [
           {
             "node": "Edit Fields Chat",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "AUFGABE 5 – Gmail Trigger: bei neuer E-Mail": {
-      "main": [
-        [
-          {
-            "node": "Edit Fields Gmail",
             "type": "main",
             "index": 0
           }
@@ -774,17 +666,6 @@
         [
           {
             "node": "Scoreboard – Chat eintragen",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Edit Fields Gmail": {
-      "main": [
-        [
-          {
-            "node": "Scoreboard – Gmail eintragen",
             "type": "main",
             "index": 0
           }

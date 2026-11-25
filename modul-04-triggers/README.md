@@ -9,14 +9,14 @@
 ---
 
 # 🏋️ ZONE 2 – CHALLENGE
-## "Wer zuerst alle 5 Trigger zum Feuern bringt, gewinnt!"
+## "Wer zuerst alle 4 Trigger zum Feuern bringt, gewinnt!"
 
 ### ⚠️ Vor dem Start – einmalig:
 Workflow umbenennen: oben links auf den Namen klicken und **VORLAGE** durch euren Vor- und Nachnamen ersetzen, z. B. `Anna Müller – Modul 04 – Triggers`.
 Daraus liest jeder Trigger euren Namen fürs Scoreboard. In den Edit-Fields-Nodes nichts eintragen.
 
 ### Eure Aufgabe:
-Konfiguriert alle 5 Trigger-Nodes und bringt jeden einmal zum Feuern.
+Konfiguriert alle 4 Trigger-Nodes und bringt jeden einmal zum Feuern.
 Jeder Trigger trägt sich selbst ins Scoreboard ein.
 
 ### So löst ihr einen Trigger aus
@@ -24,15 +24,14 @@ Mit der Maus über den Trigger-Node fahren und links am Node auf ▶ **Execute w
 *Execute step* im geöffneten Node reicht **nicht**: Das führt nur den Trigger selbst aus, das Scoreboard bekommt nichts.
 Den Workflow aktivieren müsst ihr nicht.
 
-### Die 5 Trigger:
+### Die 4 Trigger:
 1. 📝 **Formular** → 3 Felder (Name, Abteilung, Nachricht)
 2. 🌐 **Webhook** → GET auf euren eigenen Pfad, im Browser aufrufen
 3. ⏱️ **Schedule** → alle 10 Sekunden
 4. 💬 **Chat** → beliebige Nachricht
-5. 📧 **Gmail** → bei neuer E-Mail an die Trainings-Adresse
 
 ### 🏆 Wertung:
-Es gewinnt, wer zuerst alle 5 Trigger ausgelöst hat. Jeder Trigger zählt pro Person einmal.
+Es gewinnt, wer zuerst alle 4 Trigger ausgelöst hat. Jeder Trigger zählt pro Person einmal.
 
 ---
 
@@ -87,15 +86,3 @@ Auslösen: ▶ **Execute workflow** am Node feuert ihn sofort einmal. Von selbst
 
 Auslösen: unten im Editor auf **Open chat** klicken und eine beliebige Nachricht schicken. Das startet den Workflow ab dem Chat Trigger.
 
----
-
-### AUFGABE 5 – Gmail Trigger
-📧 Konfiguriere den Gmail Trigger.
-
-| Einstellung | Wert |
-|---|---|
-| Poll Times | Every Minute |
-| Filters → Search | `Trigger_Aufgabe_5` (schon gesetzt) |
-| Filters → Sender | deine bridgingIT-Adresse, z. B. `vorname.nachname@bridging-it.de` |
-
-Schicke danach eine Mail an n8n.training.bridgingit@gmail.com mit **`Trigger_Aufgabe_5` im Betreff**. Dann ▶ **Execute workflow** am Node: Er holt die neueste passende Mail sofort, ohne auf die nächste Minute zu warten.
