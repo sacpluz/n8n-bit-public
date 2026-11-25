@@ -1,0 +1,30 @@
+# Schaltet das Repo nach dem Workshop am 26.11.2026 auf privat.
+# 16:00 Uhr deutscher Zeit = 15:00 UTC. GitHub startet geplante Läufe
+# oft einige Minuten später.
+# Braucht das Secret REPO_ADMIN_TOKEN: Fine-grained Token nur für dieses
+# Repo mit "Administration: Read and write".
+name: Repo privat schalten
+
+on:
+  schedule:
+    - cron: '0 15 26 11 *'
+  workflow_dispatch:
+
+jobs:
+  privat:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Datum prüfen
+        if: github.event_name == 'schedule'
+        run: |
+          heute=$(TZ=Europe/Berlin date +%F)
+          if [ "$heute" != "2026-11-26" ]; then
+            echo "Heute ist $heute, nicht der Workshop-Tag. Nichts zu tun."
+            exit 1
+          fi
+      - name: Sichtbarkeit auf privat
+        env:
+          GH_TOKEN: ${{ secrets.REPO_ADMIN_TOKEN }}
+        run: |
+          gh repo edit "$GITHUB_REPOSITORY" --visibility private --accept-visibility-change-consequences
+          gh repo view "$GITHUB_REPOSITORY" --json visibility
