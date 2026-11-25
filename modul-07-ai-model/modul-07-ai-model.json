@@ -400,29 +400,17 @@
     },
     {
       "parameters": {
-        "operation": "get",
-        "dataTableId": {
-          "__rl": true,
-          "value": "vjWScecKrBiOVGVA",
-          "mode": "list",
-          "cachedResultName": "invoice 03",
-          "cachedResultUrl": "/projects/JuwwybpTZZhVu84j/datatables/vjWScecKrBiOVGVA"
-        },
-        "matchType": "allConditions",
-        "filters": {
-          "conditions": []
-        },
-        "returnAll": true
+        "jsCode": "// BEREITS FERTIG – nicht verändern\n// Ersetzt eine Datenbank-Abfrage: sucht den Kunden zu Name, Kundennummer oder Rechnungsnummer\n// aus dem Information Extractor. Ein Treffer reicht (wie \"Any Condition\").\nconst kunden = [\n  { nr: 'CUST-001', invoice_nr: 'INV-001', fullname: 'sabine müller',  email: 'sabine.mueller@example.com',  date: '2025-01-14', status: 'bezahlt',    amount: '1.249,00 €', product: 'Consulting Paket M' },\n  { nr: 'CUST-002', invoice_nr: 'INV-002', fullname: 'tom berger',     email: 'tom.berger@example.com',      date: '2025-02-03', status: 'offen',      amount: '380,00 €',   product: 'Support Flatrate' },\n  { nr: 'CUST-003', invoice_nr: 'INV-003', fullname: 'lisa schmitt',   email: 'lisa.schmitt@example.com',    date: '2025-01-28', status: 'bezahlt',    amount: '2.490,00 €', product: 'Consulting Paket L' },\n  { nr: 'CUST-004', invoice_nr: 'INV-004', fullname: 'jan richter',    email: 'jan.richter@example.com',     date: '2025-03-11', status: 'überfällig', amount: '380,00 €',   product: 'Support Flatrate' },\n  { nr: 'CUST-005', invoice_nr: 'INV-005', fullname: 'petra klein',    email: 'petra.klein@example.com',     date: '2025-02-19', status: 'bezahlt',    amount: '1.249,00 €', product: 'Consulting Paket M' },\n  { nr: 'CUST-006', invoice_nr: 'INV-006', fullname: 'markus weber',   email: 'markus.weber@example.com',    date: '2025-03-05', status: 'offen',      amount: '2.490,00 €', product: 'Consulting Paket L' },\n  { nr: 'CUST-007', invoice_nr: 'INV-007', fullname: 'anna fischer',   email: 'anna.fischer@example.com',    date: '2025-01-07', status: 'bezahlt',    amount: '380,00 €',   product: 'Support Flatrate' },\n  { nr: 'CUST-008', invoice_nr: 'INV-008', fullname: 'david schröder', email: 'david.schroeder@example.com', date: '2025-02-25', status: 'überfällig', amount: '1.249,00 €', product: 'Consulting Paket M' },\n  { nr: 'CUST-009', invoice_nr: 'INV-009', fullname: 'julia braun',    email: 'julia.braun@example.com',     date: '2025-03-18', status: 'offen',      amount: '2.490,00 €', product: 'Consulting Paket L' },\n  { nr: 'CUST-010', invoice_nr: 'INV-010', fullname: 'michael wolf',   email: 'michael.wolf@example.com',    date: '2025-03-01', status: 'bezahlt',    amount: '1.249,00 €', product: 'Consulting Paket M' }\n];\nconst norm = v => String(v ?? '').toLowerCase().replace(/\\s+/g, ' ').trim();\nconst o = $input.first().json.output || {};\nconst name = norm(o.Name), kdnr = norm(o.Kundennummer), renr = norm(o.Rechnungsnummer);\nconst treffer = kunden.filter(k =>\n  (name && norm(k.fullname) === name) ||\n  (kdnr && norm(k.nr) === kdnr) ||\n  (renr && norm(k.invoice_nr) === renr));\n// Kein Treffer: ein leeres Item, damit die Invoice Answer Chain höflich nachfragt.\nreturn treffer.length ? treffer.map(k => ({ json: k })) : [{ json: { gefunden: false } }];\n"
       },
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "e55a4315-e278-468f-aebd-77e394d783a7",
+      "name": "GetCustomer",
       "position": [
         3040,
         -144
       ],
-      "id": "e55a4315-e278-468f-aebd-77e394d783a7",
-      "name": "GetCustomer",
-      "alwaysOutputData": true
+      "notes": "BEREITS FERTIG – nicht verändern. Enthält die 10 Testkunden und sucht nach Name, Kundennummer oder Rechnungsnummer. Ersetzt eine Datenbank-Abfrage, damit niemand eine Data Table anlegen muss."
     },
     {
       "parameters": {

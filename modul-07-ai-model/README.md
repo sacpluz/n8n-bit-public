@@ -36,12 +36,6 @@ Chat-Nachricht
 
 ---
 
-## Vorbereitung: Data Table `invoice 03`
-
-`GetCustomer` liest aus einer Data Table, die es auf eurer Instanz geben muss. Falls sie fehlt: **Overview → Data tables → Create Data table**, Name `invoice 03`, Spalten `nr`, `invoice_nr`, `fullname`, `email`, `date`, `status`, `amount`, `product` (alle *String*), dann die Zeilen aus „Tabellendaten (Invoice)“ unten eintragen. Danach in `GetCustomer` die Tabelle auswählen.
-
----
-
 ## Aufgaben
 
 ### 1. Sentiment Analysis – Eingabe konfigurieren (`Sentiment Analysis`)
@@ -83,23 +77,11 @@ Die drei Kategorien sind schon angelegt und ihre Ausgänge verbunden: `Rechnung`
 
 ---
 
-#### 3.1 GetCustomer – Tabellenfilter setzen (`GetCustomer`)
+#### 3.1 GetCustomer – fertig
 
-| Einstellung | Wert |
-|---|---|
-| Resource | Row |
-| Operation | Get |
-| Must Match | Any Condition |
+`GetCustomer` ist ein fertiger Code-Node mit den 10 Testkunden (Tabelle unten). Er sucht den Kunden zu `Name`, `Kundennummer` oder `Rechnungsnummer` aus Aufgabe 3; ein Treffer reicht. Nichts einzustellen.
 
-Filter:
-
-| # | Feld | Bedingung | Wert |
-|---|---|---|---|
-| 1 | `fullname` | `Is Like (case-insensitive)` | `{{ $json.output.Name \|\| '###' }}` |
-| 2 | `nr` | `Is Like (case-insensitive)` | `{{ $json.output.Kundennummer \|\| '###' }}` |
-| 3 | `invoice_nr` | `Is Like (case-insensitive)` | `{{ $json.output.Rechnungsnummer \|\| '###' }}` |
-
-> 💡 **Warum `|| '###'`?** Fehlt ein Feld (der Kunde nennt nur seinen Namen), bricht der Filter sonst mit „ILIKE filter value cannot be null“ ab. `###` steht in keiner Zeile und findet daher nichts. In der Tabelle sind die Namen klein geschrieben, deshalb *case-insensitive*.
+> 💡 Im echten Betrieb steht hier eine Datenbank-Abfrage (Data Table, Postgres, CRM). Findet `GetCustomer` niemanden, liefert er `gefunden: false`, und die Invoice Answer Chain fragt höflich nach.
 
 ---
 
@@ -170,11 +152,13 @@ Unter **Chat Messages (if Using a Chat Model)**:
 - **Sentiment Analysis testen**: Schickt zuerst eine neutrale Nachricht — so seht ihr den Output-Aufbau bevor ihr weiter konfiguriert. Manchmal sind technische Probleme negativ :D
 - **Execute Step**: Jeden Node einzeln ausführen bevor ihr weiterbaut. So seht ihr sofort ob die Konfiguration stimmt.
 - **Information Extractor Output**: Schaut euch den Output genau an — `$json.output.Name`, `$json.output.Kundennummer` und `$json.output.Rechnungsnummer` müssen exakt so referenziert werden.
-- **Kein passender Datensatz?**: Wenn GetCustomer keine Daten liefert, prüft ob Name und Kundennummer exakt mit der Tabelle übereinstimmen.
+- **Kein passender Datensatz?**: Liefert GetCustomer `gefunden: false`, prüft im Output des Information Extractors, ob Name, Kundennummer oder Rechnungsnummer so ankommen wie in der Tabelle unten (Groß-/Kleinschreibung egal).
 
 ---
 
-## Tabellendaten (Invoice)
+## Testkunden (in GetCustomer hinterlegt)
+
+Zum Testen im Chat, z. B. „Ich bin Jan Richter, ist meine Rechnung bezahlt?“ oder „Wie ist der Stand von INV-006?“
 
 | nr | invoice_nr | fullname | email | date | status | amount | product |
 |---|---|---|---|---|---|---|---|

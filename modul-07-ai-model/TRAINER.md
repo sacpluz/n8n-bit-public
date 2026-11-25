@@ -205,7 +205,7 @@ Chat Messages  ← nur bei Few-Shot nötig
 
 **Was er tut:** Gibt dem Modell Tools, Gedächtnis und die Freiheit, selbst die Schritte zu wählen. Er plant, ruft Tools auf, wertet aus und wiederholt das, bis er eine Antwort hat.
 
-**Zeigen:** Agent mit einem Tool verbinden (im Workflow `GetCustomer`), System Message setzen, **Return Intermediate Steps** einschalten, ausführen: Die Tool-Aufrufe stehen im Output.
+**Zeigen:** Agent mit einem Tool verbinden, System Message setzen, **Return Intermediate Steps** einschalten, ausführen: Die Tool-Aufrufe stehen im Output.
 
 ### Agent und Tools
 
