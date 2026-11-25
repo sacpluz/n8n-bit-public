@@ -27,9 +27,12 @@ Handouts und Workflow-Vorlagen für den hands-on n8n-Workshop.
 | 13:40–13:55 | ☕ Pause | | | |
 | 13:55–14:35 | **[Modul 7](modul-07-ai-model/README.md)** – AI + Model | 10 | 25 | 5 |
 | 14:35–14:45 | **[Modul 8](modul-08-ai-structured-data/README.md)** – AI + Structured Data (Demo) | 5 | | 5 |
-| 14:45–15:00 | **[Enterprise-Ausblick](enterprise-ausblick.md)** und Abschluss: Siegerehrung, Feedback | 15 | | |
+| 14:45–14:50 | **Abschluss**: Siegerehrung, Feedback | 5 | | |
+| 14:50–15:00 | **Offene Zeit**: die größeren [Beispiele](z_beispiele/README.md) anschauen oder selbst etwas bauen. Wer fertig ist, kann gehen | | | |
 
-Alle Angaben in Minuten.
+Alle Angaben in Minuten. Sind wir früher fertig, ist das auch in Ordnung.
+
+Den [Enterprise-Ausblick](enterprise-ausblick.md) gibt es zum Nachlesen.
 
 ## So arbeitet ihr
 
