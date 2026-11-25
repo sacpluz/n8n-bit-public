@@ -1,5 +1,4 @@
 {
-  "name": "VORLAGE – Modul 06 – Files",
   "nodes": [
     {
       "parameters": {
@@ -10,10 +9,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -1952,
-        -384
+        0,
+        16
       ],
-      "id": "0d399b29-5c63-4a5e-ae20-00f2a1f6dd4a",
+      "id": "f54aa33f-2675-4ef3-900c-a8fa1cf6348a",
       "name": "Sticky Note"
     },
     {
@@ -23,13 +22,13 @@
         "width": 1248,
         "color": 4
       },
-      "id": "4aaa5ecd-371a-4deb-a9c8-976524c334c5",
+      "id": "797af414-9e0e-4783-9efd-3370db82a67f",
       "name": "Playground – Beschreibung",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        864,
-        -400
+        2816,
+        0
       ]
     },
     {
@@ -43,13 +42,13 @@
           }
         }
       },
-      "id": "99983287-5dff-4f5c-ae53-6899ec39b771",
+      "id": "df4ba4fc-a9dc-4a2c-9c50-20c74e7a64cd",
       "name": "HTTP Request – PDF laden",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        944,
-        -144
+        2896,
+        256
       ],
       "notes": "Lädt die Sample-Rechnung als Binary. Response Format muss 'File' sein!"
     },
@@ -57,13 +56,13 @@
       "parameters": {
         "jsCode": "const raw = $json.text || '';\n\n// Trim: Rauschen entfernen\nconst cleaned = raw\n  .replace(/[ \\t]+/g, ' ')       // mehrfache Leerzeichen → eines\n  .replace(/\\n{3,}/g, '\\n\\n')    // mehrfache Leerzeilen → zwei\n  .replace(/·/g, '')             // dekorative Sonderzeichen\n  .replace(/---.*---/g, '---')   // Trennlinien kürzen\n  .trim();\n\nconst MAX_CHARS = 3000;\nlet text = cleaned;\n\nif (cleaned.length > MAX_CHARS) {\n  const paragraphs = cleaned.split('\\n\\n');\n  let result = '';\n  for (const p of paragraphs) {\n    if ((result + p).length > MAX_CHARS) break;\n    result += (result ? '\\n\\n' : '') + p;\n  }\n  text = (result || cleaned.substring(0, MAX_CHARS))\n       + '\\n\\n[... ' + paragraphs.length + ' Absätze – Budget: ' + MAX_CHARS + ' Zeichen ...]';\n}\n\nconst words           = text.split(/\\s+/).filter(Boolean).length;\nconst estimatedTokens = Math.round(words * 1.3);\nconst kosten          = estimatedTokens / 1_000_000 * 2.50;\n\nreturn [{ json: {\n  text,\n  original_chars:    raw.length,\n  cleaned_chars:     cleaned.length,\n  final_chars:       text.length,\n  estimated_tokens:  estimatedTokens,\n  kosten_usd:        '$' + kosten.toFixed(6),\n  kosten_pro_1000:   '$' + (kosten * 1000).toFixed(4) + ' bei 1.000 Anfragen/Tag',\n  truncated:         cleaned.length > MAX_CHARS,\n  budget_used_pct:   Math.round((text.length / MAX_CHARS) * 100)\n} }];"
       },
-      "id": "a6a20b0b-f52c-46dc-b12b-bf907b4f17c3",
+      "id": "2b65e92d-12df-4d73-918d-51cdc6060826",
       "name": "Code – Token-Trimmer",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1376,
-        -144
+        3328,
+        256
       ],
       "notes": "Bereinigt Text, schätzt Tokens, kürzt auf 3.000 Zeichen"
     },
@@ -78,25 +77,25 @@
           }
         }
       },
-      "id": "c4617239-70ca-48d7-817f-6f66db8646ee",
+      "id": "d7d47863-098d-4ad7-adff-846ddf4d37f1",
       "name": "HTTP Request – Bild laden",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        960,
-        992
+        2912,
+        1392
       ],
       "notes": "Lädt ein Beispielbild als Binary für die Bildanalyse"
     },
     {
       "parameters": {},
-      "id": "d23985b8-6f1a-46ae-974e-0f063e87b875",
+      "id": "3188cd2d-5680-4285-8ddd-e8206e1ec4e1",
       "name": "When clicking 'Execute workflow'",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        944,
-        208
+        2896,
+        608
       ]
     },
     {
@@ -104,13 +103,13 @@
         "operation": "pdf",
         "options": {}
       },
-      "id": "07d4f45a-2c1c-40fa-ad31-fb5c2f0b0edf",
+      "id": "06508d92-baf4-46cc-98b8-93a87b45352c",
       "name": "Extract from File1",
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
       "position": [
-        1184,
-        -144
+        3136,
+        256
       ],
       "notes": "Extrahiert Text aus PDF → Output: $json.text"
     },
@@ -119,23 +118,23 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        1392,
-        208
+        3344,
+        608
       ],
-      "id": "70c71795-6f60-4892-874d-3259c4e20192",
+      "id": "00e1e3eb-bc77-4623-a59c-880a673b965b",
       "name": "Merge"
     },
     {
       "parameters": {
         "jsCode": "const seite = `Contoso   Ltd.  ·   Invoice    INV-100\nDATE:    11/15/2019   ·   DUE   DATE:   12/15/2019\nCUSTOMER:    Microsoft   Corporation   ·   ID:   CID-12345\nBILL   TO:   Microsoft   Finance,   123   Bill   St,   Redmond   WA   98052\nSHIP   TO:   Microsoft   Delivery,   123   Ship   St,   Redmond   WA   98052\n\n\nSERVICE   ADDRESS:   Microsoft   Services,   123   Service   St,   Redmond   WA   98052\n\n\n\nQUANTITY   DESCRIPTION   UNIT   PRICE   TOTAL\n1   Consulting   Services   Q4   $1.000,00   $1.000,00\n3   Software   Licenses   $250,00   $750,00\n1   Support   Package   $500,00   $500,00\n\n\nSUBTOTAL:   $2.250,00   ·   SALES   TAX:   $225,00   ·   TOTAL:   $2.475,00\n\n\nPREVIOUS   BALANCE:   $500,00   ·   TOTAL   DUE:   $2.975,00\nREMIT   TO:   Contoso   Billing,   123   Remit   St,   New   York   NY   10001`;\n\nconst text = Array(12).fill(seite).join('\\n\\n\\n\\n--- SEITE ENDE ---\\n\\n\\n\\n');\nconst tokens  = Math.round(text.split(/\\s+/).filter(Boolean).length * 1.3);\nconst kosten  = tokens / 1_000_000 * 2.50;\n\nreturn [{ json: {\n  beschreibung:    '❌ Ohne Trim – schmutzer Rohtext, alle 12 Seiten',\n  chars:           text.length,\n  tokens:          tokens,\n  kosten_usd:      '$' + kosten.toFixed(6),\n  kosten_pro_1000: '$' + (kosten * 1000).toFixed(4) + ' bei 1.000 Anfragen/Tag'\n} }];"
       },
-      "id": "3e80a97a-4437-4e70-a228-cd57142a26f3",
+      "id": "1b2fbd42-4f46-4dd9-97ba-1cc2ddb64b1f",
       "name": "Code – kein Trim",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1168,
-        112
+        3120,
+        512
       ],
       "notes": "Bereinigt Text, schätzt Tokens, kürzt auf 3.000 Zeichen"
     },
@@ -143,13 +142,13 @@
       "parameters": {
         "jsCode": "const seite = `Contoso   Ltd.  ·   Invoice    INV-100\nDATE:    11/15/2019   ·   DUE   DATE:   12/15/2019\nCUSTOMER:    Microsoft   Corporation   ·   ID:   CID-12345\nBILL   TO:   Microsoft   Finance,   123   Bill   St,   Redmond   WA   98052\nSHIP   TO:   Microsoft   Delivery,   123   Ship   St,   Redmond   WA   98052\n\n\nSERVICE   ADDRESS:   Microsoft   Services,   123   Service   St,   Redmond   WA   98052\n\n\n\nQUANTITY   DESCRIPTION   UNIT   PRICE   TOTAL\n1   Consulting   Services   Q4   $1.000,00   $1.000,00\n3   Software   Licenses   $250,00   $750,00\n1   Support   Package   $500,00   $500,00\n\n\nSUBTOTAL:   $2.250,00   ·   SALES   TAX:   $225,00   ·   TOTAL:   $2.475,00\n\n\nPREVIOUS   BALANCE:   $500,00   ·   TOTAL   DUE:   $2.975,00\nREMIT   TO:   Contoso   Billing,   123   Remit   St,   New   York   NY   10001`;\n\nconst raw  = Array(12).fill(seite).join('\\n\\n\\n\\n--- SEITE ENDE ---\\n\\n\\n\\n');\n\nconst text = raw\n  .replace(/[ \\t]+/g, ' ')       // mehrfache Leerzeichen → eines\n  .replace(/\\n{3,}/g, '\\n\\n')    // mehrfache Leerzeilen → zwei\n  .replace(/·/g, '')             // dekorative Sonderzeichen\n  .replace(/---.*---/g, '---')   // Trennlinien kürzen\n  .trim();\n\nconst tokens  = Math.round(text.split(/\\s+/).filter(Boolean).length * 1.3);\nconst kosten  = tokens / 1_000_000 * 2.50;\n\nreturn [{ json: {\n  beschreibung:    '✅ Mit Trim – bereinigt, alle 12 Seiten',\n  chars:           text.length,\n  tokens:          tokens,\n  kosten_usd:      '$' + kosten.toFixed(6),\n  kosten_pro_1000: '$' + (kosten * 1000).toFixed(4) + ' bei 1.000 Anfragen/Tag'\n} }];"
       },
-      "id": "8ab8e5b7-950d-4677-9c32-100c3aa8898c",
+      "id": "f4f46aa3-d0d1-44aa-8145-379cb5affd97",
       "name": "Code – mit Trim",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1168,
-        304
+        3120,
+        704
       ],
       "notes": "Bereinigt Text, schätzt Tokens, kürzt auf 3.000 Zeichen"
     },
@@ -160,10 +159,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1440,
-        912
+        3392,
+        1312
       ],
-      "id": "ea7a690b-dac9-4456-8a28-f21fb9040bf0",
+      "id": "d1716e93-b71b-433b-a128-65c3bad78e5c",
       "name": "Code in JavaScript"
     },
     {
@@ -176,10 +175,10 @@
       "type": "@n8n/n8n-nodes-langchain.informationExtractor",
       "typeVersion": 1.2,
       "position": [
-        1424,
-        1072
+        3392,
+        1616
       ],
-      "id": "50e8d0eb-9169-49d6-88a8-af559e0840e6",
+      "id": "f51ccb12-78b0-42ff-9e70-fb4532c32a62",
       "name": "Information Extractor"
     },
     {
@@ -191,10 +190,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -208,
-        -400
+        1744,
+        0
       ],
-      "id": "2655c519-b804-4c74-aea8-de6761a6a5ad",
+      "id": "eb7674bc-3546-4527-a6f1-eff32a38f399",
       "name": "Sticky Note1"
     },
     {
@@ -207,10 +206,10 @@
       "type": "@n8n/n8n-nodes-langchain.informationExtractor",
       "typeVersion": 1.2,
       "position": [
-        1584,
-        -144
+        3536,
+        256
       ],
-      "id": "cd47ff8f-7d4f-4bf4-be52-82785b0e403c",
+      "id": "1671a67d-a611-4865-a1ec-9281f10227c6",
       "name": "Information Extractor1"
     },
     {
@@ -223,40 +222,150 @@
           ]
         }
       },
-      "id": "727f26fb-f503-44ec-bcf7-2329f8eeff0b",
+      "id": "fb6dad87-bd06-42bb-a599-c043354f666b",
       "name": "Schedule Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        4448,
-        1216
+        4576,
+        1136
       ],
-      "notes": "Zeitgesteuerter Start. Im Workshop nicht aktivieren, per Execute workflow auslösen."
+      "notes": "Läuft alle 5 Minuten – alle seit dem letzten Lauf hochgeladenen Dateien werden erfasst"
     },
     {
       "parameters": {
-        "url": "https://raw.githubusercontent.com/sacpluz/n8n-bit-public/main/modul-06-files/rechnungen/dateien.json",
+        "content": "## Blob Storage statt Google Drive/Sheets (2026-11)\n\nIngest: Container `n8n-workshop-ingest`\nExport: Container `n8n-workshop-export`\nStorage Account: `stailznickqdev` (shared platform storage)\n\nAuth über Managed Identity - kein API-Key, keine Credential-Konfiguration nötig. Azure Container Apps nutzt NICHT die klassische VM-IMDS-Adresse (169.254.169.254, `Metadata: true`-Header) - das führt zu ECONNREFUSED. Stattdessen: `$env.IDENTITY_ENDPOINT` + Header `X-IDENTITY-HEADER: {{ $env.IDENTITY_HEADER }}`, PLUS Query-Parameter `client_id` (die User-Assigned Identity braucht das zur Disambiguierung) - Muster bestätigt durch den produktiven 'Backup Workflows'-Workflow.\n\n`x-ms-version: 2023-11-03` (ebenfalls aus 'Backup Workflows' übernommen) regelmäßig gegen die Azure-Storage-REST-Referenz prüfen.",
+        "height": 280,
+        "width": 480,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4768,
+        720
+      ],
+      "id": "c7a2e098-6d86-49ee-8914-fbf0b1cd525d",
+      "name": "Anleitung – Blob Storage"
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.IDENTITY_ENDPOINT }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "api-version",
+              "value": "2019-08-01"
+            },
+            {
+              "name": "resource",
+              "value": "https://storage.azure.com/"
+            },
+            {
+              "name": "client_id",
+              "value": "1c13a571-72a4-4d56-baf1-8e2e8bc27a2a"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-IDENTITY-HEADER",
+              "value": "={{ $env.IDENTITY_HEADER }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "eda7869a-36fc-447a-833a-0a104f52c461",
+      "name": "MI-Token (Storage) holen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5008,
+        1136
+      ],
+      "notes": "Managed-Identity-Token für Azure Blob Storage (resource=https://storage.azure.com/). Azure Container Apps nutzt NICHT die klassische VM-IMDS-Adresse (169.254.169.254) - stattdessen die App-Service-Style-Endpoints IDENTITY_ENDPOINT/IDENTITY_HEADER (als Umgebungsvariablen injiziert, zugänglich dank N8N_BLOCK_ENV_ACCESS_IN_NODE=false). client_id ist nötig, weil n8n eine User-Assigned (nicht System-Assigned) Managed Identity nutzt - hier die Client-ID (nicht die Object-ID aus RBAC-Grants!) von ca-ailz-dev-n8n-enterprise-identity. Muster übernommen aus dem bereits produktiven 'Backup Workflows'-Workflow."
+    },
+    {
+      "parameters": {
+        "url": "https://stailznickqdev.blob.core.windows.net/n8n-workshop-ingest",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "restype",
+              "value": "container"
+            },
+            {
+              "name": "comp",
+              "value": "list"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-ms-version",
+              "value": "2023-11-03"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('MI-Token (Storage) holen').first().json.access_token }}"
+            }
+          ]
+        },
         "options": {
           "response": {
             "response": {
-              "responseFormat": "json"
+              "responseFormat": "text"
             }
           }
         }
       },
-      "id": "9ef4928b-0360-4dfb-bc21-f7ae212d4054",
-      "name": "HTTP Request – Dateiliste",
+      "id": "2a8f3691-a1e2-415d-ab4a-962be2271776",
+      "name": "Blobs auflisten (Ingest)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        4672,
-        1216
+        5232,
+        1136
       ],
-      "notes": "Lädt die Liste der Testrechnungen (name, fileExtension, url) aus dem öffentlichen Repo. Jeder Eintrag wird ein Item."
+      "notes": "Listet alle Blobs im Ingest-Container auf (List Blobs REST API, liefert XML - siehe nächster Node zum Parsen)."
     },
     {
       "parameters": {
-        "url": "={{ $json.url }}",
+        "jsCode": "const xml = $json.data || '';\nconst matches = [...xml.matchAll(/<Name>(.*?)<\\/Name>/g)];\nreturn matches.map(m => ({ json: { Name: m[1] } }));"
+      },
+      "id": "ad20b4e1-2ea3-4626-ae8b-aee2563f5561",
+      "name": "Blob-Namen parsen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5456,
+        1136
+      ],
+      "notes": "Extrahiert die Blob-Namen aus der List-Blobs-XML-Antwort. Gibt ein Item je Datei aus."
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://stailznickqdev.blob.core.windows.net/n8n-workshop-ingest/' + encodeURIComponent($('Blob-Namen parsen').item.json.Name) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-ms-version",
+              "value": "2023-11-03"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('MI-Token (Storage) holen').first().json.access_token }}"
+            }
+          ]
+        },
         "options": {
           "response": {
             "response": {
@@ -265,15 +374,15 @@
           }
         }
       },
-      "id": "b2fdc9c0-0575-4229-9815-6e675189387e",
-      "name": "HTTP Request – Datei laden",
+      "id": "b42aba0b-ef35-417e-af02-f9ece4d775af",
+      "name": "Blob herunterladen",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        5504,
-        1200
+        5872,
+        1136
       ],
-      "notes": "Lädt die Datei des aktuellen Items als Binary (Response Format: File)."
+      "notes": "Lädt den Blob-Inhalt als Binary (Response Format: File)."
     },
     {
       "parameters": {
@@ -282,13 +391,13 @@
           "keepSource": "both"
         }
       },
-      "id": "9054c682-0577-4e1e-a2fe-0300c229e7a6",
+      "id": "ef1d4417-5fea-422d-8f06-df39d4623eba",
       "name": "Extract from File3",
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1,
       "position": [
-        5968,
-        1088
+        6304,
+        1024
       ]
     },
     {
@@ -315,13 +424,13 @@
         },
         "options": {}
       },
-      "id": "e0d9f65a-710a-48de-b322-bdb7793aca89",
+      "id": "2eae5f31-4704-48a6-90b9-3aa126a1809f",
       "name": "IF – Digital oder Scan?1",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        6192,
-        1088
+        6528,
+        1024
       ],
       "notes": "true → Text vorhanden → digitales PDF → Information Extractor (~$0.001)\nfalse → kein Text → Scan → Analyze Image (~$0.004)"
     },
@@ -385,80 +494,67 @@
         },
         "options": {}
       },
-      "id": "47e9c0b6-e7cc-443b-8783-238f54451876",
+      "id": "7e427f95-0500-46f7-9eb0-21e73c94b512",
       "name": "Information Extractor4",
       "type": "@n8n/n8n-nodes-langchain.informationExtractor",
       "typeVersion": 1,
       "position": [
-        6640,
-        928
+        6976,
+        864
       ]
     },
     {
       "parameters": {
         "jsCode": "const raw = $json.text || $json.content || '';\nconst cleaned = raw.replace(/```json\\n?/g, '').replace(/```/g, '').trim();\ntry {\n  return [{ json: JSON.parse(cleaned) }];\n} catch(e) {\n  return [{ json: { parse_error: true, raw: cleaned } }];\n}"
       },
-      "id": "b4fc9768-899d-462f-b6f7-77fa93e1b221",
+      "id": "fba9dfed-371e-4dd3-b5a4-14dfb294e81f",
       "name": "Parse Image JSON1",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6704,
-        1360
+        7040,
+        1296
       ]
     },
     {
       "parameters": {
-        "operation": "insert",
-        "dataTableId": {
-          "__rl": true,
-          "value": "",
-          "mode": "list"
+        "method": "PUT",
+        "url": "={{ 'https://stailznickqdev.blob.core.windows.net/n8n-workshop-export/' + $('AUFGABE 6– Namen eintragen').item.json.name.toLowerCase().trim().replace(/\\s+/g, '-') + '/' + $('Blob-Namen parsen').item.json.Name.replace(/\\.[^.]+$/, '') + '.json' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-ms-version",
+              "value": "2023-11-03"
+            },
+            {
+              "name": "x-ms-blob-type",
+              "value": "BlockBlob"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('MI-Token (Storage) holen').first().json.access_token }}"
+            }
+          ]
         },
-        "columns": {
-          "mappingMode": "autoMapInputData",
-          "value": {},
-          "matchingColumns": [],
-          "schema": [],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": false
-        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  rechnungsnummer: $json.rechnungsnummer,\n  datum: $json.datum,\n  faelligkeitsdatum: $json.faelligkeitsdatum,\n  lieferant: $json.lieferant,\n  betrag_netto: $json.betrag_netto,\n  mwst_satz: $json.mwst_satz,\n  betrag_brutto: $json.betrag_brutto,\n  waehrung: $json.waehrung,\n  kategorie: $json.kategorie,\n  quelle: $json.quelle,\n  dateiname: $('Blob-Namen parsen').item.json.Name,\n  verarbeitet_am: new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin' })\n}) }}",
         "options": {}
       },
-      "id": "01b08894-ccf2-4014-a4f8-d755ff4d492b",
-      "name": "Data Table – Zeile einfügen",
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
+      "id": "383fcec3-f019-4fd7-953e-d0b9c4c4b3f0",
+      "name": "Ergebnis hochladen (Export)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
-        7136,
-        1168
+        7488,
+        1616
       ],
-      "notes": "WICHTIG: eigene Data Table auswählen (Spalten siehe Handout)."
-    },
-    {
-      "parameters": {
-        "sendTo": "vorname.nachname@bridging-it.de",
-        "subject": "=✅ Rechnung: {{ $('Data Table – Zeile einfügen').item.json.rechnungsnummer }} - {{ $('Data Table – Zeile einfügen').item.json.lieferant }}",
-        "emailType": "text",
-        "message": "=Hallo,\n\neine neue Rechnung wurde automatisch verarbeitet.\n\n{{ $json.text }}\n\nDiese E-Mail wurde automatisch generiert.",
-        "options": {}
-      },
-      "id": "06b3f5fd-9c28-447f-b6df-1d0544f6de5c",
-      "name": "Send a message2",
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.1,
-      "position": [
-        7616,
-        1168
-      ],
-      "webhookId": "cca39dcf-7a9c-4dba-a392-18d55043a667",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "8lfonAtWfQkxGw6L",
-          "name": "Gmail account BIT"
-        }
-      },
-      "notes": "WICHTIG: Empfänger-E-Mail eintragen"
+      "notes": "Schreibt das Ergebnis als JSON-Datei in den Export-Container (ein File pro verarbeiteter Rechnung). Body-Konfiguration (JSON vs. Raw) ggf. gegen die n8n-Version prüfen."
     },
     {
       "parameters": {
@@ -467,101 +563,25 @@
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        5264,
-        1200
+        5648,
+        1136
       ],
-      "id": "6b10c3dc-f992-4a38-ab16-8a3da92ba838",
+      "id": "eca7d4e7-0294-48d3-a1af-de99c59cc108",
       "name": "Loop Over Items2"
     },
     {
       "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "a689b546-f8d5-43ba-97cf-f79ae5c2078f",
-              "leftValue": "={{ $('Loop Over Items2').item.json.fileExtension }}",
-              "rightValue": "pdf",
-              "operator": {
-                "type": "string",
-                "operation": "equals"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        5744,
-        1200
-      ],
-      "id": "112610cd-926b-46d8-9d49-0339ba6a43a6",
-      "name": "PDF or Image1"
-    },
-    {
-      "parameters": {
-        "model": "gpt-5-mini",
-        "project": "proj-ailz",
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
-      "typeVersion": 1,
-      "position": [
-        7312,
-        1344
-      ],
-      "id": "a35e0d34-5cd8-4ddc-a543-79f7c7301eb6",
-      "name": "Azure AI Foundry Chat Model4",
-      "credentials": {
-        "azureOpenAiApi": {
-          "id": "5jZUeTOTpuSSG4FY",
-          "name": "Microsoft Foundry (API Key) account 2"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "promptType": "define",
-        "text": "=Du bist ein Buchhaltungs-Assistent. Erstelle eine kurze professionelle\nE-Mail-Zusammenfassung auf Deutsch.\n\n- Lieferant: {{ $json.lieferant }}\n- Rechnungsnummer: {{ $json.rechnungsnummer }}\n- Datum: {{ $json.datum }}\n- Fällig am: {{ $json.faelligkeitsdatum }}\n- Betrag brutto: {{ $json.betrag_brutto }} {{ $json.waehrung }}\n- Kategorie: {{ $json.kategorie }}\n\n2-3 Satz Zusammenfassung + Hinweis falls Fälligkeit < 7 Tage + Zahlungsempfehlung.\nKein JSON, nur Text.",
-        "messages": {
-          "messageValues": [
-            {
-              "message": "#Overview You are an telegram notification expert. You will receive invoice information. You will craft a message notifying the billing team of the invoice and the available information of the invoice. "
-            }
-          ]
-        },
-        "batching": {}
-      },
-      "id": "c198d976-716f-4f7f-91f4-6136141d6d5b",
-      "name": "Agent4",
-      "type": "@n8n/n8n-nodes-langchain.chainLlm",
-      "position": [
-        7312,
-        1168
-      ],
-      "typeVersion": 1.7
-    },
-    {
-      "parameters": {
         "mode": "raw",
-        "jsonOutput": "={\n  \"rechnungsnummer\":   \"{{ $json.output?.rechnungsnummer ?? $json.rechnungsnummer }}\",\n  \"datum\":             \"{{ $json.output?.datum ?? $json.datum }}\",\n  \"faelligkeitsdatum\": \"{{ $json.output?.faelligkeitsdatum ?? $json.faelligkeitsdatum }}\",\n  \"lieferant\":         \"{{ $json.output?.lieferant ?? $json.lieferant }}\",\n  \"betrag_netto\":      \"{{ $json.output?.betrag_netto ?? $json.betrag_netto }}\",\n  \"mwst_satz\":         \"{{ $json.output?.mwst_satz ?? $json.mwst_satz }}\",\n  \"betrag_brutto\":     \"{{ $json.output?.betrag_brutto ?? $json.betrag_brutto }}\",\n  \"waehrung\":          \"{{ $json.output?.waehrung ?? $json.waehrung }}\",\n  \"kategorie\":         \"{{ $json.output?.kategorie ?? $json.kategorie }}\",\n  \"quelle\":            \"{{ $json.output?.quelle ?? $json.quelle }}\",\n  \"dateiname\":         \"{{ $('Loop Over Items2').item.json.name }}\",\n  \"verarbeitet_am\":    \"{{ $now.format('dd.MM.yyyy HH:mm') }}\"\n}",
+        "jsonOutput": "={\n  \"rechnungsnummer\":   \"{{ $json.output?.rechnungsnummer ?? $json.rechnungsnummer }}\",\n  \"datum\":             \"{{ $json.output?.datum ?? $json.datum }}\",\n  \"faelligkeitsdatum\": \"{{ $json.output?.faelligkeitsdatum ?? $json.faelligkeitsdatum }}\",\n  \"lieferant\":         \"{{ $json.output?.lieferant ?? $json.lieferant }}\",\n  \"betrag_netto\":      \"{{ $json.output?.betrag_netto ?? $json.betrag_netto }}\",\n  \"mwst_satz\":         \"{{ $json.output?.mwst_satz ?? $json.mwst_satz }}\",\n  \"betrag_brutto\":     \"{{ $json.output?.betrag_brutto ?? $json.betrag_brutto }}\",\n  \"waehrung\":          \"{{ $json.output?.waehrung ?? $json.waehrung }}\",\n  \"kategorie\":         \"{{ $json.output?.kategorie ?? $json.kategorie }}\",\n  \"quelle\":            \"{{ $json.output?.quelle ?? $json.quelle }}\",\n  \"name\":              \"{{ $json.output?.name ?? $json.name }}\",\n  \"filetype\":          \"{{ $json.output?.Filetype ?? $json.Filetype }}\"\n}",
         "options": {}
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        6976,
-        1152
+        7312,
+        1088
       ],
-      "id": "a43f666d-ce2c-401b-8983-7bcd68db6554",
+      "id": "4b52aa73-eaae-4b08-9560-3fb2dee841ea",
       "name": "Edit Fields"
     },
     {
@@ -571,282 +591,12 @@
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
       "position": [
-        6400,
-        1168
+        6736,
+        1104
       ],
-      "id": "c9824ec2-faac-4342-b95a-2a2b55a70b46",
+      "id": "e0fe4e39-36f1-4247-8894-375d6bae368d",
       "name": "Stop and Error",
       "onError": "continueRegularOutput"
-    },
-    {
-      "parameters": {
-        "rule": {
-          "interval": [
-            {}
-          ]
-        }
-      },
-      "id": "81e75492-2767-4982-a42a-5223c3a8397a",
-      "name": "AUFGABE 01 – Schedule Trigger",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [
-        4752,
-        128
-      ],
-      "notes": "Aufgabe: Zeitgesteuerter Start.\n→ Field: Minutes · Every: 5\nNicht aktivieren, zum Testen Execute workflow."
-    },
-    {
-      "parameters": {
-        "url": "",
-        "options": {}
-      },
-      "id": "f722d3e6-b0b1-4823-b82e-9c57b1dff484",
-      "name": "AUFGABE 02 – HTTP Request: Dateiliste",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        4976,
-        128
-      ],
-      "notes": "Aufgabe: Liste der Testrechnungen laden.\n→ URL: siehe Handout (dateien.json)\n→ Options → Response → Response Format: JSON"
-    },
-    {
-      "parameters": {
-        "options": {}
-      },
-      "id": "d7bfd2e8-01d9-4f4e-9430-721081daecbd",
-      "name": "AUFGABE 03 – Loop Over Items",
-      "type": "n8n-nodes-base.splitInBatches",
-      "typeVersion": 3,
-      "position": [
-        5200,
-        112
-      ],
-      "notes": "Aufgabe: Verarbeite jede Datei einzeln.\n→ Batch Size: 1\n⚠️ Gmail am Ende zurück zu INPUT 0 verbinden!"
-    },
-    {
-      "parameters": {
-        "url": "",
-        "options": {}
-      },
-      "id": "2d4a0632-c9ba-41f2-b666-85e18b97e0d8",
-      "name": "AUFGABE 04 – HTTP Request: Datei laden",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        5440,
-        112
-      ],
-      "notes": "Aufgabe: Lade die Datei aus dem Loop herunter.\n→ URL: {{ $json.url }}\n→ Options → Response → Response Format: File"
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "id": "3e265199-b816-4446-91d1-5d999efec45a",
-      "name": "AUFGABE 05 – IF: PDF oder Bild?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        5680,
-        112
-      ],
-      "notes": "Aufgabe: Ist die Datei ein PDF?\n→ Bedingung: {{ $('AUFGABE 03 – Loop Over Items').item.json.fileExtension }} equals pdf\ntrue  → Extract from File\nfalse → Bild analysieren"
-    },
-    {
-      "parameters": {
-        "operation": "pdf",
-        "options": {}
-      },
-      "id": "510b1b3a-dd59-4e4a-be60-ffa31029f0d1",
-      "name": "AUFGABE 06 – Extract from File",
-      "type": "n8n-nodes-base.extractFromFile",
-      "typeVersion": 1,
-      "position": [
-        5904,
-        0
-      ],
-      "notes": "Aufgabe: Extrahiere Text aus der PDF.\n→ Operation: PDF\n→ Options → Keep Source: Both ⚠️"
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 2
-          },
-          "conditions": [],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "id": "395df37a-05af-46c7-8ad2-74bf43abe6fa",
-      "name": "AUFGABE 07 – IF: Digital oder Scan?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        6128,
-        0
-      ],
-      "notes": "Aufgabe: Hat die PDF extrahierbaren Text?\n→ Bedingung: {{ $json.text.trim().length }} >= 50 (Typ: Number)\ntrue  → Information Extractor\nfalse → Stop and Error (Print-PDF)"
-    },
-    {
-      "parameters": {
-        "attributes": {
-          "attributes": []
-        },
-        "options": {}
-      },
-      "id": "a4dd6ab0-6c1f-4811-a82f-d6f5d6e5a7ae",
-      "name": "AUFGABE 08a – Information Extractor",
-      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
-      "typeVersion": 1,
-      "position": [
-        6576,
-        -160
-      ],
-      "notes": "Aufgabe: Extrahiere strukturierte Felder aus dem PDF-Text.\n→ Text: {{ $json.text }}\n→ Felder: siehe Handout\n→ Subnode: Azure AI Foundry Chat Model (gpt-5-mini) verbinden!"
-    },
-    {
-      "parameters": {},
-      "id": "bea313e7-c994-412e-86d6-68d8714fff01",
-      "name": "AUFGABE 08b – Stop and Error",
-      "type": "n8n-nodes-base.stopAndError",
-      "typeVersion": 1,
-      "position": [
-        6336,
-        80
-      ],
-      "onError": "continueRegularOutput",
-      "notes": "Aufgabe: Stoppe mit klarer Fehlermeldung für Print-PDFs.\n→ Error Message: 'Das PDF ist kein digitales, sondern ein Print...'\n→ Settings → On Error: Continue Regular Output ⚠️\n\nWarum Continue Regular Output?\nDamit der Loop nicht abbricht sondern\nmit der nächsten Datei weitermacht."
-    },
-    {
-      "parameters": {},
-      "id": "722c2038-db9d-4a1a-9fe6-53cc3ae99be4",
-      "name": "AUFGABE 08d – Code: JSON parsen",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        6640,
-        272
-      ],
-      "notes": "Aufgabe: Bereinige den Output von Bild analysieren.\nCode: siehe Handout"
-    },
-    {
-      "parameters": {
-        "mode": "raw",
-        "jsonOutput": "",
-        "options": {}
-      },
-      "id": "83dbbf59-12d6-450a-ac8a-cfaa126bd353",
-      "name": "AUFGABE 09 – Edit Fields",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        6912,
-        64
-      ],
-      "notes": "Aufgabe: Normalisiere beide Wege auf einheitliche Keys.\n→ Mode: Raw JSON (siehe Handout)\n\nInfo Extractor → $json.output.rechnungsnummer\nBild analysieren → $json.rechnungsnummer\n\n?.  = greife zu falls vorhanden\n??  = nimm rechten Wert wenn links null/undefined"
-    },
-    {
-      "parameters": {
-        "operation": "insert",
-        "dataTableId": {
-          "__rl": true,
-          "value": "",
-          "mode": "list"
-        },
-        "columns": {
-          "mappingMode": "autoMapInputData",
-          "value": {},
-          "matchingColumns": [],
-          "schema": [],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": false
-        },
-        "options": {}
-      },
-      "id": "1099ffcd-aa2b-4aad-94ae-a6a839888c5e",
-      "name": "AUFGABE 10 – Data Table: Zeile einfügen",
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
-      "position": [
-        7072,
-        80
-      ],
-      "notes": "Aufgabe: Rechnungsdaten in eure Data Table schreiben.\n→ Operation: Insert\n→ Data Table: eure Tabelle 'Rechnungen <Vorname>'\n→ Mapping: Map Automatically (Spaltennamen = Felder aus Edit Fields)"
-    },
-    {
-      "parameters": {
-        "promptType": "define",
-        "batching": {}
-      },
-      "id": "44788af3-84eb-49f3-9ad6-2c933389c4d9",
-      "name": "AUFGABE 11 – Basic LLM Chain",
-      "type": "@n8n/n8n-nodes-langchain.chainLlm",
-      "typeVersion": 1.7,
-      "position": [
-        7248,
-        80
-      ],
-      "notes": "Aufgabe: Generiere E-Mail-Zusammenfassung.\n→ Prompt Type: Define (siehe Handout)\n→ Felder: $json.lieferant, $json.rechnungsnummer, $json.betrag_brutto …\n→ Subnode: Azure AI Foundry Chat Model verbinden!"
-    },
-    {
-      "parameters": {
-        "model": "gpt-5-mini",
-        "project": "proj-ailz",
-        "options": {}
-      },
-      "id": "62d2c71f-aa75-4ae6-aa4f-adac772ac3cf",
-      "name": "AUFGABE 11 – Azure AI Foundry Chat Model",
-      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
-      "typeVersion": 1,
-      "position": [
-        7248,
-        256
-      ],
-      "notes": "Aufgabe: Als Subnode mit Basic LLM Chain verbinden.\n→ Model: gpt-5-mini",
-      "credentials": {
-        "azureOpenAiApi": {
-          "id": "5jZUeTOTpuSSG4FY",
-          "name": "Microsoft Foundry (API Key) account 2"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "emailType": "text",
-        "options": {}
-      },
-      "id": "b4bbca48-3ecf-475e-8c46-0a03dfb8ce15",
-      "name": "AUFGABE 12 – Gmail: Send",
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.1,
-      "position": [
-        7552,
-        80
-      ],
-      "webhookId": "de10fb9e-1303-4030-8de9-f904786ae360",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "8lfonAtWfQkxGw6L",
-          "name": "Gmail account BIT"
-        }
-      },
-      "notes": "Aufgabe: Sende Benachrichtigungs-E-Mail.\n→ To: eure E-Mail\n→ Subject/Message: siehe Handout\n⚠️ Danach zurück zu Loop Over Items INPUT 0!"
     },
     {
       "parameters": {
@@ -856,8 +606,7 @@
           "messageValues": [
             {
               "type": "HumanMessagePromptTemplate",
-              "messageType": "imageBinary",
-              "binaryImageDataKey": "data"
+              "messageType": "imageBinary"
             }
           ]
         },
@@ -866,10 +615,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        6256,
-        1360
+        6592,
+        1296
       ],
-      "id": "387ddc99-e076-4ceb-80aa-d701de4dc0b0",
+      "id": "c67dabab-003e-4cd8-a280-7b4ebf8122e5",
       "name": "Bild analysieren"
     },
     {
@@ -881,60 +630,15 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
       "typeVersion": 1,
       "position": [
-        6640,
-        1136
+        6976,
+        1072
       ],
-      "id": "1b451e76-b67c-42d9-b0f5-d322d6cffced",
+      "id": "fe29822c-a052-4f57-8580-35faa103be10",
       "name": "Azure AI Foundry Chat Model",
       "credentials": {
         "azureOpenAiApi": {
-          "id": "5jZUeTOTpuSSG4FY",
-          "name": "Microsoft Foundry (API Key) account 2"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "promptType": "define",
-        "text": "=Du bist ein Buchhaltungs-Assistent. Extrahiere alle relevanten Daten aus diesem Bewirtungsbeleg.\n\nAntworte NUR mit validem JSON, kein Text davor oder danach, keine Markdown-Backticks:\n\n{\n  \"rechnungsnummer\": \"\",\n  \"datum\": \"\",\n  \"faelligkeitsdatum\": \"\",\n  \"lieferant\": \"\",\n  \"betrag_netto\": 0,\n  \"mwst_satz\": 0,\n  \"betrag_brutto\": 0,\n  \"waehrung\": \"EUR\",\n  \"kategorie\": \"\",\n  \"quelle\": \"Scan/Bild\",\n  \"Filetype\": \"{{ $json.fileExtension }}\",\n  \"lesbar\": \"\"\n}\n\nDie Kategorie bestimmt auf Basis der Rechnung.\n\nFalls ein Wert nicht erkennbar ist, setze null. Falls der Beleg unleserlich ist, setze lesbar: false. ",
-        "messages": {
-          "messageValues": [
-            {
-              "type": "HumanMessagePromptTemplate",
-              "messageType": "imageBinary",
-              "binaryImageDataKey": "data"
-            }
-          ]
-        },
-        "batching": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.chainLlm",
-      "typeVersion": 1.7,
-      "position": [
-        6128,
-        288
-      ],
-      "id": "fa243084-7193-457e-9d5e-6843604f6250",
-      "name": "AUFGABE 08c – Bild analysieren"
-    },
-    {
-      "parameters": {
-        "model": "gpt-5-mini",
-        "project": "proj-ailz",
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
-      "typeVersion": 1,
-      "position": [
-        6576,
-        16
-      ],
-      "id": "10941ca6-927b-491b-b8f7-224e63c4f41a",
-      "name": "Azure AI Foundry Chat Model1",
-      "credentials": {
-        "azureOpenAiApi": {
-          "id": "5jZUeTOTpuSSG4FY",
-          "name": "Microsoft Foundry (API Key) account 2"
+          "id": "5mpzoZZzP0Yl5SZG",
+          "name": "Microsoft Foundry (API Key) account"
         }
       }
     },
@@ -946,8 +650,7 @@
           "messageValues": [
             {
               "type": "HumanMessagePromptTemplate",
-              "messageType": "imageBinary",
-              "binaryImageDataKey": "data"
+              "messageType": "imageBinary"
             }
           ]
         },
@@ -956,10 +659,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        1200,
-        912
+        3152,
+        1312
       ],
-      "id": "66a21503-55be-4b92-af02-3ea6d162b7a1",
+      "id": "38e082b3-e194-42e4-9b95-6e24a9780378",
       "name": "Bild analysieren – JSON im Prompt"
     },
     {
@@ -971,15 +674,15 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
       "typeVersion": 1,
       "position": [
-        1424,
-        1248
+        3392,
+        1792
       ],
-      "id": "bb3ba630-9c3a-4ee2-a209-9a83d62b52a3",
+      "id": "0b06cba9-a265-451e-ab1b-35dbce94952c",
       "name": "Azure AI Foundry Chat Model2",
       "credentials": {
         "azureOpenAiApi": {
-          "id": "5jZUeTOTpuSSG4FY",
-          "name": "Microsoft Foundry (API Key) account 2"
+          "id": "5mpzoZZzP0Yl5SZG",
+          "name": "Microsoft Foundry (API Key) account"
         }
       }
     },
@@ -991,8 +694,7 @@
           "messageValues": [
             {
               "type": "HumanMessagePromptTemplate",
-              "messageType": "imageBinary",
-              "binaryImageDataKey": "data"
+              "messageType": "imageBinary"
             }
           ]
         },
@@ -1001,10 +703,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        1200,
-        1072
+        3136,
+        1616
       ],
-      "id": "e8843c9b-4375-4344-96e8-255db9e5f8d1",
+      "id": "38f05235-7e33-40f8-a914-0f8f57f755e9",
       "name": "Bild analysieren – für Information Extractor"
     },
     {
@@ -1016,15 +718,15 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
       "typeVersion": 1,
       "position": [
-        1520,
-        64
+        3472,
+        464
       ],
-      "id": "9ea54fe9-f569-47e9-8cbe-94e48a778a5a",
+      "id": "310d977f-9610-4946-b51a-5246dfa1a7dc",
       "name": "Azure AI Foundry Chat Model3",
       "credentials": {
         "azureOpenAiApi": {
-          "id": "5jZUeTOTpuSSG4FY",
-          "name": "Microsoft Foundry (API Key) account 2"
+          "id": "5mpzoZZzP0Yl5SZG",
+          "name": "Microsoft Foundry (API Key) account"
         }
       }
     },
@@ -1033,23 +735,23 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        1600,
-        608
+        3552,
+        1008
       ],
-      "id": "a58d043f-0909-4406-a21d-dd8e77cb0cd0",
+      "id": "865555f3-0210-4c13-8aeb-b387dff1c39a",
       "name": "Merge1"
     },
     {
       "parameters": {
         "jsCode": "const seite = $input.first().json.data\n\nconst text = Array(12).fill(seite).join('\\n\\n\\n\\n--- SEITE ENDE ---\\n\\n\\n\\n');\nconst tokens  = Math.round(text.split(/\\s+/).filter(Boolean).length * 1.3);\nconst kosten  = tokens / 1_000_000 * 2.50;\n\nreturn [{ json: {\n  beschreibung:    '❌ Ohne Trim',\n  chars:           text.length,\n  tokens:          tokens,\n  kosten_usd:      '$' + kosten.toFixed(6),\n  kosten_pro_1000: '$' + (kosten * 1000).toFixed(4) + ' bei 1.000 Anfragen/Tag'\n} }];"
       },
-      "id": "b85c96cc-dab5-4cf6-a8fb-0a2b856801be",
+      "id": "b4993985-1bb7-4826-b3d8-f58e9bb37b87",
       "name": "Code – kein Trim1",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1152,
-        512
+        3104,
+        912
       ],
       "notes": "Bereinigt Text, schätzt Tokens, kürzt auf 3.000 Zeichen"
     },
@@ -1057,13 +759,13 @@
       "parameters": {
         "jsCode": "/**\n * Improved HTML to Text Cleaner\n * Optimized for LLM processing and readability.\n */\nfunction decodeHtmlEntities(str = '') {\n  if (!str) return '';\n  str = str.replace(/&#(\\d+);/g, (_, n) => String.fromCharCode(parseInt(n, 10)));\n  str = str.replace(/&#x([0-9a-fA-F]+);/g, (_, n) => String.fromCharCode(parseInt(n, 16)));\n  const entities = {\n    amp: '&', lt: '<', gt: '>', quot: '\"', apos: \"'\", nbsp: ' ',\n    copy: '©', reg: '®', trade: '™', bull: '•', ldquo: '\"', rdquo: '\"',\n    ndash: '–', mdash: '—', euro: '€', pound: '£', deg: '°'\n  };\n  return str.replace(/&([a-zA-Z0-9]+);/g, (match, entity) => {\n    return entities[entity] || match;\n  });\n}\n\nfunction cleanHtml(html) {\n  if (!html) return '';\n  let text = html;\n  const skipTags = ['script', 'style', 'noscript', 'svg', 'canvas', 'iframe', 'head', 'footer', 'nav', 'header', 'aside'];\n  skipTags.forEach(tag => {\n    const regex = new RegExp(`<${tag}[^>]*>[\\\\s\\\\S]*?<\\\\/${tag}>`, 'gi');\n    text = text.replace(regex, '');\n  });\n  const blockTags = ['p', 'div', 'article', 'section', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'tr', 'blockquote'];\n  blockTags.forEach(tag => {\n    const openRegex = new RegExp(`<${tag}[^>]*>`, 'gi');\n    const closeRegex = new RegExp(`<\\\\/${tag}>`, 'gi');\n    text = text.replace(openRegex, '\\n').replace(closeRegex, '\\n');\n  });\n  text = text.replace(/<br\\s*\\/?>/gi, '\\n');\n  text = text.replace(/<(td|th)[^>]*>/gi, ' ');\n  text = text.replace(/<[^>]+>/g, '');\n  return text;\n}\n\nfunction normalizeWhitespace(text) {\n  return text\n    .replace(/\\r/g, '')\n    .replace(/[ \\t]+/g, ' ')\n    .replace(/\\n\\s*\\n/g, '\\n\\n')\n    .trim();\n}\n\nreturn items.map(item => {\n  const rawHtml = item.json?.data || item.json?.html;\n  if (!rawHtml || typeof rawHtml !== 'string') {\n    return { json: { ...item.json, data: 'Error: No valid HTML string found' } };\n  }\n  try {\n    let output = cleanHtml(rawHtml);\n    output = decodeHtmlEntities(output);\n    output = normalizeWhitespace(output);\n\n    // Token & Kosten-Schätzung\n    const tokens = Math.round(output.split(/\\s+/).filter(Boolean).length * 1.3);\n    const kosten = tokens / 1_000_000 * 2.50;\n\n    return {\n      json: {\n        ...item.json,\n        cleaned_text:    output,\n        beschreibung:    '✅ Mit Trim',\n        chars:           output.length,\n        tokens:          tokens,\n        kosten_usd:      '$' + kosten.toFixed(6),\n        kosten_pro_1000: '$' + (kosten * 1000).toFixed(4) + ' bei 1.000 Anfragen/Tag'\n      }\n    };\n  } catch (error) {\n    return { json: { ...item.json, error: error.message } };\n  }\n});"
       },
-      "id": "fc7c4c2e-0def-45f1-b2ad-1af28a5db1a1",
+      "id": "5d2c712b-62b5-4d23-a1d5-71c6b1cedb21",
       "name": "Code – mit Trim1",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1152,
-        704
+        3104,
+        1104
       ],
       "notes": "Bereinigt Text, schätzt Tokens, kürzt auf 3.000 Zeichen"
     },
@@ -1075,10 +777,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        928,
-        608
+        2880,
+        1008
       ],
-      "id": "a9adbdfb-bb7b-4df2-9894-bff23d564631",
+      "id": "56bbb43d-9cf3-4848-b68c-af0cf3390659",
       "name": "HTTP Request"
     },
     {
@@ -1122,10 +824,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1376,
-        512
+        3328,
+        912
       ],
-      "id": "2151bd06-c49c-424d-b087-5a093991c2db",
+      "id": "a46b009c-ba78-419a-b208-a9fa0553f721",
       "name": "Edit Fields1"
     },
     {
@@ -1169,10 +871,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1376,
-        704
+        3328,
+        1104
       ],
-      "id": "ec965af8-ec2f-41a6-b6b0-866b2ca07e24",
+      "id": "128d805d-25e9-4f37-9c61-cd9b6965d682",
       "name": "Edit Fields2"
     },
     {
@@ -1184,15 +886,15 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
       "typeVersion": 1,
       "position": [
-        6240,
-        1568
+        6576,
+        1504
       ],
-      "id": "845e681d-4e53-475a-9ff6-1eb7c5597496",
+      "id": "39a4ab16-51e8-4760-a591-579b8b2722b6",
       "name": "Azure AI Foundry Chat Model5",
       "credentials": {
         "azureOpenAiApi": {
-          "id": "5jZUeTOTpuSSG4FY",
-          "name": "Microsoft Foundry (API Key) account 2"
+          "id": "5mpzoZZzP0Yl5SZG",
+          "name": "Microsoft Foundry (API Key) account"
         }
       }
     },
@@ -1205,36 +907,15 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
       "typeVersion": 1,
       "position": [
-        6112,
-        496
+        3152,
+        1472
       ],
-      "id": "e2e7d675-dc9b-452a-9799-e9e597e3e8ea",
-      "name": "Azure AI Foundry Chat Model6",
-      "credentials": {
-        "azureOpenAiApi": {
-          "id": "5jZUeTOTpuSSG4FY",
-          "name": "Microsoft Foundry (API Key) account 2"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "model": "gpt-5-mini",
-        "project": "proj-ailz",
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
-      "typeVersion": 1,
-      "position": [
-        1184,
-        1120
-      ],
-      "id": "b64000c6-2bd7-49b7-bae3-5c6a3ae7cb71",
+      "id": "23745b98-0879-43c8-a0da-0a9dc1984330",
       "name": "Azure AI Foundry Chat Model7",
       "credentials": {
         "azureOpenAiApi": {
-          "id": "5jZUeTOTpuSSG4FY",
-          "name": "Microsoft Foundry (API Key) account 2"
+          "id": "5mpzoZZzP0Yl5SZG",
+          "name": "Microsoft Foundry (API Key) account"
         }
       }
     },
@@ -1247,35 +928,145 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
       "typeVersion": 1,
       "position": [
-        1184,
-        1280
+        3136,
+        1792
       ],
-      "id": "821fada6-9df2-452b-95e0-f8bd839bf19b",
+      "id": "14eb1041-642a-4056-a547-70299972d015",
       "name": "Azure AI Foundry Chat Model8",
       "credentials": {
         "azureOpenAiApi": {
-          "id": "5jZUeTOTpuSSG4FY",
-          "name": "Microsoft Foundry (API Key) account 2"
+          "id": "5mpzoZZzP0Yl5SZG",
+          "name": "Microsoft Foundry (API Key) account"
         }
       }
     },
     {
       "parameters": {
-        "content": "## Modul 6 – Files\nLinks: **Playground** zum Ausprobieren (jeden Node einzeln mit *Execute step*).\nRechts: **Challenge**. Vorher eine **Data Table** `Rechnungen <Vorname>` anlegen (Spalten im Handout).\n\n**Handout mit allen Aufgaben (im zweiten Browser-Tab öffnen):**\nhttps://github.com/sacpluz/n8n-bit-public/blob/main/modul-06-files/README.md",
+        "content": "## Modul 6 – Files\nLinks: **Playground** zum Ausprobieren (jeden Node einzeln mit *Execute step*).\nRechts: **Challenge**.\n\n**Handout mit allen Aufgaben (im zweiten Browser-Tab öffnen):**\nhttps://github.com/sacpluz/n8n-bit-public/blob/main/modul-06-files/README.md\n\n⚠️ Workflow wurde auf Azure Blob Storage statt Google Drive/Sheets/Gmail umgestellt (2026-11) - das verlinkte Handout bezieht sich noch auf die alte Google-Variante und muss separat aktualisiert werden.",
         "height": 300,
         "width": 700
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        3136,
-        -384
+        5088,
+        16
       ],
-      "id": "8f5b35f8-dbbd-4f42-a46f-11725af674b8",
+      "id": "a2e03ece-25e5-4cef-a7dd-34e77dfa7cc6",
       "name": "Hinweis – Aufgaben"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aab0efd1-8e62-4dfd-925f-dfc7b4af588e",
+              "name": "name",
+              "value": "Timo Keilbach",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4800,
+        1136
+      ],
+      "id": "e464bd0a-9f93-4b28-a1de-9be0193bec65",
+      "name": "AUFGABE 6– Namen eintragen",
+      "notesInFlow": true,
+      "notes": "Aufgabe 0: Feld 'name' = euer Vor- und Nachname. So erscheint ihr im Scoreboard."
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Blob-Namen parsen').item.json.Name.split('.').pop().toLowerCase() }}",
+                    "rightValue": "pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "1a2e2be8-545a-4580-af04-4ce17495d6f6"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "78ec3f30-c5c8-44c5-bcf1-0a53d6c8393f",
+                    "leftValue": "={{ $('Blob-Namen parsen').item.json.Name.split('.').pop().toLowerCase() }}",
+                    "rightValue": "^(png|jpe?g)$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        6080,
+        1136
+      ],
+      "id": "9f03f033-2e61-4530-af3a-1a4cc8a8e188",
+      "name": "Switch"
     }
   ],
   "connections": {
+    "HTTP Request – PDF laden": {
+      "main": [
+        [
+          {
+            "node": "Extract from File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code – Token-Trimmer": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "HTTP Request – Bild laden": {
       "main": [
         [
@@ -1319,17 +1110,6 @@
         ]
       ]
     },
-    "HTTP Request – PDF laden": {
-      "main": [
-        [
-          {
-            "node": "Extract from File1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Code – kein Trim": {
       "main": [
         [
@@ -1352,39 +1132,40 @@
         ]
       ]
     },
-    "Code in JavaScript": {
-      "main": [
-        []
-      ]
-    },
-    "Code – Token-Trimmer": {
-      "main": [
-        [
-          {
-            "node": "Information Extractor1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Information Extractor": {
-      "main": [
-        []
-      ]
-    },
     "Schedule Trigger": {
       "main": [
         [
           {
-            "node": "HTTP Request – Dateiliste",
+            "node": "AUFGABE 6– Namen eintragen",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "HTTP Request – Dateiliste": {
+    "MI-Token (Storage) holen": {
+      "main": [
+        [
+          {
+            "node": "Blobs auflisten (Ingest)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Blobs auflisten (Ingest)": {
+      "main": [
+        [
+          {
+            "node": "Blob-Namen parsen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Blob-Namen parsen": {
       "main": [
         [
           {
@@ -1395,11 +1176,11 @@
         ]
       ]
     },
-    "HTTP Request – Datei laden": {
+    "Blob herunterladen": {
       "main": [
         [
           {
-            "node": "PDF or Image1",
+            "node": "Switch",
             "type": "main",
             "index": 0
           }
@@ -1457,18 +1238,7 @@
         ]
       ]
     },
-    "Data Table – Zeile einfügen": {
-      "main": [
-        [
-          {
-            "node": "Agent4",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Send a message2": {
+    "Ergebnis hochladen (Export)": {
       "main": [
         [
           {
@@ -1484,47 +1254,7 @@
         [],
         [
           {
-            "node": "HTTP Request – Datei laden",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "PDF or Image1": {
-      "main": [
-        [
-          {
-            "node": "Extract from File3",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Bild analysieren",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Azure AI Foundry Chat Model4": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "Agent4",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Agent4": {
-      "main": [
-        [
-          {
-            "node": "Send a message2",
+            "node": "Blob herunterladen",
             "type": "main",
             "index": 0
           }
@@ -1535,176 +1265,7 @@
       "main": [
         [
           {
-            "node": "Data Table – Zeile einfügen",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "AUFGABE 01 – Schedule Trigger": {
-      "main": [
-        [
-          {
-            "node": "AUFGABE 02 – HTTP Request: Dateiliste",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "AUFGABE 02 – HTTP Request: Dateiliste": {
-      "main": [
-        [
-          {
-            "node": "AUFGABE 03 – Loop Over Items",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "AUFGABE 03 – Loop Over Items": {
-      "main": [
-        [],
-        [
-          {
-            "node": "AUFGABE 04 – HTTP Request: Datei laden",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "AUFGABE 04 – HTTP Request: Datei laden": {
-      "main": [
-        [
-          {
-            "node": "AUFGABE 05 – IF: PDF oder Bild?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "AUFGABE 05 – IF: PDF oder Bild?": {
-      "main": [
-        [
-          {
-            "node": "AUFGABE 06 – Extract from File",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "AUFGABE 08c – Bild analysieren",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "AUFGABE 06 – Extract from File": {
-      "main": [
-        [
-          {
-            "node": "AUFGABE 07 – IF: Digital oder Scan?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "AUFGABE 07 – IF: Digital oder Scan?": {
-      "main": [
-        [
-          {
-            "node": "AUFGABE 08a – Information Extractor",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "AUFGABE 08b – Stop and Error",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "AUFGABE 08a – Information Extractor": {
-      "main": [
-        [
-          {
-            "node": "AUFGABE 09 – Edit Fields",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "AUFGABE 08d – Code: JSON parsen": {
-      "main": [
-        [
-          {
-            "node": "AUFGABE 09 – Edit Fields",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "AUFGABE 09 – Edit Fields": {
-      "main": [
-        [
-          {
-            "node": "AUFGABE 10 – Data Table: Zeile einfügen",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "AUFGABE 10 – Data Table: Zeile einfügen": {
-      "main": [
-        [
-          {
-            "node": "AUFGABE 11 – Basic LLM Chain",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "AUFGABE 11 – Azure AI Foundry Chat Model": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "AUFGABE 11 – Basic LLM Chain",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "AUFGABE 11 – Basic LLM Chain": {
-      "main": [
-        [
-          {
-            "node": "AUFGABE 12 – Gmail: Send",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "AUFGABE 12 – Gmail: Send": {
-      "main": [
-        [
-          {
-            "node": "AUFGABE 03 – Loop Over Items",
+            "node": "Ergebnis hochladen (Export)",
             "type": "main",
             "index": 0
           }
@@ -1727,28 +1288,6 @@
         [
           {
             "node": "Information Extractor4",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "AUFGABE 08c – Bild analysieren": {
-      "main": [
-        [
-          {
-            "node": "AUFGABE 08d – Code: JSON parsen",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Azure AI Foundry Chat Model1": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "AUFGABE 08a – Information Extractor",
             "type": "ai_languageModel",
             "index": 0
           }
@@ -1870,17 +1409,6 @@
         ]
       ]
     },
-    "Azure AI Foundry Chat Model6": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "AUFGABE 08c – Bild analysieren",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Azure AI Foundry Chat Model7": {
       "ai_languageModel": [
         [
@@ -1902,10 +1430,40 @@
           }
         ]
       ]
+    },
+    "AUFGABE 6– Namen eintragen": {
+      "main": [
+        [
+          {
+            "node": "MI-Token (Storage) holen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Extract from File3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bild analysieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "settings": {
-    "executionOrder": "v1"
-  },
-  "pinData": {}
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "62e67f112e41a53243506af924f555d3c99962e89a31918749276d3b841f2877"
+  }
 }
