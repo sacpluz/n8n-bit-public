@@ -42,7 +42,7 @@ Teilnehmer-Workflow
 | 1 | genau die drei richtigen Leads `Qualifiziert` / `Hoch` und die zwei anderen `Abgelehnt` / `Niedrig` sind |
 | 2 | genau die fünf erwarteten Abonnenten in der richtigen Reihenfolge ankommen |
 | 3 | ein bekannter Lieferant und ein Preis größer 0 ankommen. Der Kurs ändert sich täglich, deshalb wird der Betrag nicht fest geprüft |
-| 4 | jeder der vier Trigger einmal ausgelöst hat |
+| 4 | jeder der vier Trigger einmal ausgelöst hat. Erst dann erscheint der Name in der Rangliste, Platz nach dem Zeitpunkt des vierten Triggers |
 | 6 | PDF und Bild aus dem Ingest-Container mit richtiger Rechnungsnummer und richtigem Bruttobetrag im Export-Container liegen |
 
 Ob eine Abgabe korrekt ist, entscheidet der Node `Ergebnis prüfen` im Workflow. Er steht als „BEREITS FERTIG – nicht verändern" im Workflow.
