@@ -9,7 +9,7 @@
 | | |
 |---|---|
 | **Format** | Online in Microsoft Teams, ein Tag, alles hands-on |
-| **Gruppe** | höchstens 12 Teilnehmende, ihr arbeitet in **Teams zu zweit** |
+| **Gruppe** | höchstens 12 Teilnehmende, **jede Person arbeitet für sich** an ihrem eigenen Workflow |
 | **Trainer** | Timo und Sascha, einer erklärt, einer hilft in den Breakout-Räumen |
 | **Werkzeug** | eine gemeinsame n8n-Cloud-Instanz, jede Person hat einen eigenen Ordner |
 | **Material** | Handouts und Vorlagen im öffentlichen GitHub-Repo, zum Mitnehmen nach dem Workshop |
@@ -53,13 +53,13 @@
 
 ## So läuft jedes Modul
 
-1. **Erklärung** am Beamer: Wir zeigen die wichtigsten Nodes im Playground.
-2. **Aufgabe** im Team zu zweit. Alles, was ihr eintragen müsst, steht im Handout.
+1. **Erklärung** online in Teams per Bildschirmfreigabe: Wir zeigen die wichtigsten Nodes im Playground.
+2. **Aufgabe**: Jede Person für sich. Alles, was ihr eintragen müsst, steht im Handout.
 3. **Besprechung**, 5 Minuten: Lösung zeigen, kurz klären, wo es gehakt hat.
 
 ### Ihr hängt fest?
 
-✋ **In Teams die Hand heben.** Wir schieben euer Team in einen eigenen Breakout-Raum, Timo oder Sascha kommen dazu. Danach geht's zurück in den Hauptraum.
+✋ **In Teams die Hand heben.** Wir schieben dich in einen eigenen Breakout-Raum, Timo oder Sascha kommen dazu. Danach geht's zurück in den Hauptraum.
 
 ---
 

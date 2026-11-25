@@ -1,11 +1,11 @@
 # Modul 3 – Workflows steuern: Angebotsvergleich
 
-| ⏱ Dauer | 25 Minuten | 5 Aufgaben | 👥 Teams à 2 Personen |
+| ⏱ Dauer | 25 Minuten | 5 Aufgaben | 👤 Einzelarbeit |
 |---|---|---|---|
 
 **Workflow-Datei:** [`modul-03-workflows-steuern-challenge.json`](modul-03-workflows-steuern-challenge.json)
 
-**Erklärungen zum Modul** (was der Trainer am Beamer zeigt, zum Nachlesen): [TRAINER.md](TRAINER.md)
+**Erklärungen zum Modul** (was der Trainer per Bildschirmfreigabe in Teams zeigt, zum Nachlesen): [TRAINER.md](TRAINER.md)
 
 > 💡 Handout im **zweiten Browser-Tab** offen lassen. In diesem Modul kopiert ihr Code von hier in den Workflow.
 

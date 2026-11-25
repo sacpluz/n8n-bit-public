@@ -4,7 +4,7 @@
 
 **Workflow-Datei:** [`modul-05-error-handling.json`](modul-05-error-handling.json)
 
-**Erklärungen zum Modul** (was der Trainer am Beamer zeigt, zum Nachlesen): [TRAINER.md](TRAINER.md)
+**Erklärungen zum Modul** (was der Trainer per Bildschirmfreigabe in Teams zeigt, zum Nachlesen): [TRAINER.md](TRAINER.md)
 
 ---
 

@@ -1,6 +1,6 @@
 # Modul 1 – Data 1: Lead Qualification Pipeline – Erklärungen
 
-Was der Trainer am Beamer erklärt. Die Aufgaben stehen in der [README.md](README.md).
+Was der Trainer per Bildschirmfreigabe in Teams erklärt. Die Aufgaben stehen in der [README.md](README.md).
 
 ---
 
@@ -13,9 +13,9 @@ Ein typisches Muster in n8n: **auffächern → verzweigen → anreichern → zus
                                                └─ false ─▶ Set ─┴─▶ Merge ─▶ 5 Items ─▶ Aggregate ─▶ 1 Item
 ```
 
-Am Beamer nach jedem Node auf die **Item-Anzahl** im Output zeigen: 1 → 5 → 3 + 2 → 5 → 1.
+In der Bildschirmfreigabe nach jedem Node auf die **Item-Anzahl** im Output zeigen: 1 → 5 → 3 + 2 → 5 → 1.
 
-## Ablauf am Beamer (10 min) – Playground links im Workflow
+## Ablauf in der Bildschirmfreigabe (10 min) – Playground links im Workflow
 
 Alle Nodes in der gelben Notiz **Playground**. Jeden Node öffnen, **Execute step**, auf die **Item-Anzahl** im Output zeigen.
 
@@ -139,4 +139,4 @@ n8n arbeitet mit **Items**. Jeder Node bekommt eine Liste von Items und läuft f
 
 ## Auflösung
 
-Lösungs-Workflow am Beamer zeigen, dann Scoreboard. Gute Frage an die Gruppe: Was passiert bei Score genau 60? (Richtig: qualifiziert, weil *greater than or equal*.)
+Lösungs-Workflow in der Bildschirmfreigabe zeigen, dann Scoreboard. Gute Frage an die Gruppe: Was passiert bei Score genau 60? (Richtig: qualifiziert, weil *greater than or equal*.)

@@ -1,6 +1,6 @@
 # Modul 05 – Error Handling – Erklärungen
 
-Was der Trainer am Beamer erklärt. Die Aufgaben stehen in der [README.md](README.md).
+Was der Trainer per Bildschirmfreigabe in Teams erklärt. Die Aufgaben stehen in der [README.md](README.md).
 
 ---
 

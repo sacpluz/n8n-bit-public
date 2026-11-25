@@ -1,10 +1,10 @@
 # Modul 3 – Workflows steuern: Angebotsvergleich – Erklärungen
 
-Was der Trainer am Beamer erklärt. Die Aufgaben stehen in der [README.md](README.md).
+Was der Trainer per Bildschirmfreigabe in Teams erklärt. Die Aufgaben stehen in der [README.md](README.md).
 
 ---
 
-## Ablauf am Beamer (10 min) – Playground links im Workflow
+## Ablauf in der Bildschirmfreigabe (10 min) – Playground links im Workflow
 
 Alle Nodes in der gelben Notiz **Playground – Loop und HTTP Request**.
 

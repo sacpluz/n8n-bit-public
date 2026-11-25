@@ -5,7 +5,7 @@
 
 **Workflow-Datei:** [`modul-00-grundlagen-challenge.json`](modul-00-grundlagen-challenge.json)
 
-**Erklärungen zum Modul** (was der Trainer am Beamer zeigt, zum Nachlesen): [TRAINER.md](TRAINER.md)
+**Erklärungen zum Modul** (was der Trainer per Bildschirmfreigabe in Teams zeigt, zum Nachlesen): [TRAINER.md](TRAINER.md)
 
 > 💡 Handout im **zweiten Browser-Tab** offen lassen. Code-Blöcke haben oben rechts einen Kopieren-Knopf. Voraussetzung: keine.
 
@@ -37,7 +37,7 @@ Ihr bekommt eine Bestellung als JSON. Holt mit **Expressions** einzelne Werte he
 
 ## So arbeitet ihr
 
-1. **Gemeinsam** (15 min am Beamer): Die Grundlagen aus der [TRAINER.md](TRAINER.md) durchgehen.
+1. **Gemeinsam** (15 min per Bildschirmfreigabe): Die Grundlagen aus der [TRAINER.md](TRAINER.md) durchgehen.
 2. **Playground** (links im Workflow): `Playground – Bestellung` und `Playground – Expressions` mit **Execute step** ausführen, Input mit Output vergleichen, Expressions ändern.
 3. **Aufgaben** (rechts): Die Nodes sind schon verbunden. Ihr tragt in jedem Node die Felder ein, von links nach rechts.
 4. Einmal **Execute workflow** klicken, dann jeden Aufgaben-Node mit **Execute step** testen, bevor ihr weitergeht.

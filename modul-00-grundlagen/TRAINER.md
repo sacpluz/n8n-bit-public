@@ -4,7 +4,7 @@ Ablauf und Erklärungen für den Trainer. Die Aufgaben für die Teilnehmer stehe
 
 | Teil | Dauer | Wer |
 |---|---|---|
-| Demo am Beamer mit dem **Playground** | 15–17 min | Trainer zeigt, alle schauen zu oder klicken mit |
+| Demo per Bildschirmfreigabe mit dem **Playground** | 15–17 min | Trainer zeigt, alle schauen zu oder klicken mit |
 | Aufgaben 0–5 | 15 min | jede:r für sich |
 | Auflösung | 3–5 min | Trainer |
 
@@ -15,12 +15,12 @@ Warum es dieses Modul gibt: Im ersten Workshop hat Modul 1 dreimal so lange geda
 ## Vorbereitung
 
 - Vorlage `modul-00-grundlagen-challenge.json` liegt bei allen in n8n (Setup-Skript oder Import aus dem öffentlichen Repo).
-- Eigene Kopie am Beamer offen, Browser-Zoom auf 125–150 %.
+- Eigene Kopie in der Bildschirmfreigabe offen, Browser-Zoom auf 125–150 %.
 - Links im Workflow liegt der **Playground** (gelbe Notiz mit zwei Nodes), rechts die Aufgaben. Die Playground-Nodes hängen **nicht** am Trigger. Ist bei jemandem eine Verbindung vom Start zum Playground zu sehen, wurde sie von Hand gezogen: löschen.
 
 ---
 
-## Ablauf am Beamer (15 min)
+## Ablauf in der Bildschirmfreigabe (15 min)
 
 Alle Schritte im **Playground**. Die Teilnehmer dürfen mitklicken, die Aufgaben rechts noch nicht anfangen.
 
@@ -101,7 +101,7 @@ Alle Schritte im **Playground**. Die Teilnehmer dürfen mitklicken, die Aufgaben
 2. **AUFGABE 0:** Namen eintragen (bei Kopien aus dem Setup-Skript steht er schon drin).
 3. Aufgaben 1–5 von links nach rechts, nach jeder Aufgabe **Execute step** und Output anschauen.
 4. Am Ende **Execute workflow**. `Ergebnis prüfen` sagt im Feld `hinweise`, was noch fehlt.
-5. Scoreboard-Regel nennen: **erst richtig, dann schnell.** Die Rangliste am Beamer zeigen.
+5. Scoreboard-Regel nennen: **erst richtig, dann schnell.** Die Rangliste in der Bildschirmfreigabe zeigen.
 
 ---
 
@@ -112,7 +112,7 @@ Alle Schritte im **Playground**. Die Teilnehmer dürfen mitklicken, die Aufgaben
 
 ## Auflösung (3–5 min)
 
-1. Lösungs-Workflow am Beamer öffnen, Aufgaben 1–5 kurz durchklicken.
+1. Lösungs-Workflow in der Bildschirmfreigabe öffnen, Aufgaben 1–5 kurz durchklicken.
 2. Die typische Falle des Moduls besprechen: Aufgabe 3 (`Status` mit großem S).
 3. Rangliste zeigen.
 

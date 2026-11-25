@@ -1,11 +1,11 @@
 # Modul 2 – Data 2: Datenqualität
 
-| ⏱ Dauer | 20 Minuten | 4 Nodes | 👥 Teams à 2 Personen |
+| ⏱ Dauer | 20 Minuten | 4 Nodes | 👤 Einzelarbeit |
 |---|---|---|---|
 
 **Workflow-Datei:** [`modul-02-data-2-challenge.json`](modul-02-data-2-challenge.json)
 
-**Erklärungen zum Modul** (was der Trainer am Beamer zeigt, zum Nachlesen): [TRAINER.md](TRAINER.md)
+**Erklärungen zum Modul** (was der Trainer per Bildschirmfreigabe in Teams zeigt, zum Nachlesen): [TRAINER.md](TRAINER.md)
 
 > 💡 Handout im **zweiten Browser-Tab** offen lassen.
 

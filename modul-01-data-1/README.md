@@ -1,11 +1,11 @@
 # Modul 1 – Data 1: Lead Qualification Pipeline
 
-| ⏱ Dauer | 45 Minuten (10 min Playground, 30 min Challenge, 5 min Auflösung) | 6 Nodes | 👥 Teams à 2 Personen |
+| ⏱ Dauer | 45 Minuten (10 min Playground, 30 min Challenge, 5 min Auflösung) | 6 Nodes | 👤 Einzelarbeit |
 |---|---|---|---|
 
 **Workflow-Datei:** [`modul-01-data-1-challenge.json`](modul-01-data-1-challenge.json)
 
-**Erklärungen zum Modul** (was der Trainer am Beamer zeigt, zum Nachlesen): [TRAINER.md](TRAINER.md)
+**Erklärungen zum Modul** (was der Trainer per Bildschirmfreigabe in Teams zeigt, zum Nachlesen): [TRAINER.md](TRAINER.md)
 
 > 💡 Handout im **zweiten Browser-Tab** offen lassen. Voraussetzung: [Modul 0](../modul-00-grundlagen/README.md).
 

@@ -1,6 +1,6 @@
 # Modul 2 – Data 2: Datenqualität – Erklärungen
 
-Was der Trainer am Beamer erklärt. Die Aufgaben stehen in der [README.md](README.md).
+Was der Trainer per Bildschirmfreigabe in Teams erklärt. Die Aufgaben stehen in der [README.md](README.md).
 
 ---
 
@@ -12,9 +12,9 @@ Daten aus echten Systemen sind selten sauber. Die vier Nodes in diesem Modul sin
 100 Einträge ─▶ Remove Duplicates ─▶ Filter ─▶ Sort ─▶ Limit ─▶ 5 Einträge
 ```
 
-Am Beamer nach jedem Node die **Item-Anzahl** zeigen. Daran sieht man sofort, ob ein Schritt wirkt.
+In der Bildschirmfreigabe nach jedem Node die **Item-Anzahl** zeigen. Daran sieht man sofort, ob ein Schritt wirkt.
 
-## Ablauf am Beamer (8 min) – Playground links im Workflow
+## Ablauf in der Bildschirmfreigabe (8 min) – Playground links im Workflow
 
 Alle Nodes in der gelben Notiz **Playground – Datenqualität**. Jeden Node öffnen, **Execute step**, Item-Anzahl vergleichen.
 
@@ -103,4 +103,4 @@ Gute Frage an die Gruppe: Was passiert, wenn man Limit vor Sort schaltet? Kurz a
 
 ## Auflösung
 
-Lösungs-Workflow am Beamer zeigen, dann Scoreboard. Erwartete Reihenfolge der Top 5 steht in der README unter „Erwartetes Ergebnis“.
+Lösungs-Workflow in der Bildschirmfreigabe zeigen, dann Scoreboard. Erwartete Reihenfolge der Top 5 steht in der README unter „Erwartetes Ergebnis“.

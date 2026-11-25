@@ -4,13 +4,13 @@
 
 **Workflow-Datei:** [`modul-07-ai-model.json`](modul-07-ai-model.json)
 
-**Erklärungen zum Modul** (was der Trainer am Beamer zeigt, zum Nachlesen): [TRAINER.md](TRAINER.md)
+**Erklärungen zum Modul** (was der Trainer per Bildschirmfreigabe in Teams zeigt, zum Nachlesen): [TRAINER.md](TRAINER.md)
 
 ---
 
 Automatisierter Support mit AI
 
-| ⏱ Dauer | ca. 20 Minuten | 10 Nodes | 👥 Teamgröße 2 Personen |
+| ⏱ Dauer | ca. 20 Minuten | 10 Nodes | 👤 Einzelarbeit |
 
 ---
 

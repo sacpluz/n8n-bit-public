@@ -1,6 +1,6 @@
 # Modul 06 – Files – Erklärungen
 
-Was der Trainer am Beamer erklärt. Die Aufgaben stehen in der [README.md](README.md).
+Was der Trainer per Bildschirmfreigabe in Teams erklärt. Die Aufgaben stehen in der [README.md](README.md).
 
 ---
 
@@ -8,7 +8,7 @@ Was der Trainer am Beamer erklärt. Die Aufgaben stehen in der [README.md](READM
 
 „KI-Nodes brauchen Text oder JSON. Die Welt liefert aber PDFs und Bilder. Dieses Modul zeigt, wie ihr die Lücke schließt.“
 
-Die Preistabellen unten sind Nachschlagematerial, nicht zum Vorlesen. Am Beamer reichen die Entscheidungsmatrix und die Playground-Nodes.
+Die Preistabellen unten sind Nachschlagematerial, nicht zum Vorlesen. In der Bildschirmfreigabe reichen die Entscheidungsmatrix und die Playground-Nodes.
 
 ---
 

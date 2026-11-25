@@ -4,14 +4,14 @@
 
 **Workflow-Datei:** [`modul-06-files.json`](modul-06-files.json)
 
-**Erklärungen zum Modul** (was der Trainer am Beamer zeigt, zum Nachlesen): [TRAINER.md](TRAINER.md)
+**Erklärungen zum Modul** (was der Trainer per Bildschirmfreigabe in Teams zeigt, zum Nachlesen): [TRAINER.md](TRAINER.md)
 
 ---
 
 # Files – Rechnungs-Automatisierung Challenge
 ## Automatischer Rechnungs-Parser
 
-**Dauer:** 25 Min | **Team:** 2 Personen | **Nodes:** 13 Nodes
+**Dauer:** 25 Min | **Einzelarbeit** | **Nodes:** 13 Nodes
 
 ---
 
@@ -27,7 +27,7 @@ Die Testrechnungen liegen im öffentlichen Repo. Eine kleine Liste `dateien.json
 
 ## Vorbereitung: Data Table anlegen
 
-**Overview → Data tables → Create Data table**, Name `Rechnungen <Vorname>` (pro Team eine). Spalten, alle Typ *String*:
+**Overview → Data tables → Create Data table**, Name `Rechnungen <Vorname>` (jede Person ihre eigene). Spalten, alle Typ *String*:
 
 | Spalte |
 |---|

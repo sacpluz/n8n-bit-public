@@ -16,8 +16,8 @@ Handouts und Workflow-Vorlagen für den hands-on n8n-Workshop.
 
 **So läuft jedes Modul:**
 
-1. **Erklärung** am Beamer: was das Modul zeigt, die wichtigsten Nodes im Playground.
-2. **Aufgabe** im Team. Kommt ihr nicht weiter: in Teams die **Hand heben**. Ihr werdet in einen eigenen Breakout-Raum verschoben, Timo oder Sascha kommen dazu.
+1. **Erklärung** online in Teams per Bildschirmfreigabe: was das Modul zeigt, die wichtigsten Nodes im Playground.
+2. **Aufgabe**: Jede Person arbeitet für sich. Kommst du nicht weiter: in Teams die **Hand heben**. Du wirst in einen eigenen Breakout-Raum verschoben, Timo oder Sascha kommen dazu.
 3. **Besprechung** (5 min): Lösung zeigen und kurz durchgehen, wo es gehakt hat.
 
 | Zeit | Block | Erklärung | Aufgabe | Besprechung |

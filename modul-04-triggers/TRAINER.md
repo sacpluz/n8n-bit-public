@@ -1,8 +1,8 @@
 # Modul 04 – Triggers – Erklärungen
 
-Was der Trainer am Beamer erklärt. Die Aufgaben stehen in der [README.md](README.md).
+Was der Trainer per Bildschirmfreigabe in Teams erklärt. Die Aufgaben stehen in der [README.md](README.md).
 
-## Ablauf am Beamer (10 min) – Playground links im Workflow
+## Ablauf in der Bildschirmfreigabe (10 min) – Playground links im Workflow
 
 Alle Nodes in **Zone 1 – Node Playground** (Notiz *Playground – Übersicht*). Trigger lassen sich mit **Execute step** einmal testweise auslösen bzw. auf ein Ereignis warten lassen.
 
