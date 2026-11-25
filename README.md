@@ -36,16 +36,14 @@ Den [Enterprise-Ausblick](enterprise-ausblick.md) gibt es zum Nachlesen.
 
 ## So arbeitet ihr
 
-1. **Vor dem Workshop:** [Credentials anlegen](modul-00-credentials/README.md) (10 min).
-2. Pro Modul gibt es ein **Handout** mit den Aufgaben (`README.md`), die **Erklärungen** des Trainers zum Nachlesen (`TRAINER.md`) und eine **Workflow-Vorlage** (`.json`). Die Vorlage liegt meist schon in eurem Ordner in n8n. Sonst: in n8n neuer Workflow → Menü `⋯` → **Import from File**.
-3. Der Node **Ergebnis prüfen** sagt euch im Feld `hinweise`, was noch nicht stimmt.
-4. Euer Name fürs Scoreboard steht in **AUFGABE 0**, dem ersten Node jedes Workflows (Modul 4: im Workflow-Namen). Wie gewertet wird: [Scoreboard](scoreboard.md). Die Abgaben aller Teams seht ihr live im [Scoreboard-Sheet](https://docs.google.com/spreadsheets/d/1DS4TBndsu4CaxJHX0MR9kY7Giit6CLYWVWOaPDk_WFs/edit?gid=2055228191#gid=2055228191).
+1. Pro Modul gibt es ein **Handout** mit den Aufgaben (`README.md`), die **Erklärungen** des Trainers zum Nachlesen (`TRAINER.md`) und eine **Workflow-Vorlage** (`.json`). Die Vorlage liegt meist schon in eurem Ordner in n8n. Sonst: in n8n neuer Workflow → Menü `⋯` → **Import from File**.
+2. Der Node **Ergebnis prüfen** sagt euch im Feld `hinweise`, was noch nicht stimmt.
+3. Euer Name fürs Scoreboard steht in **AUFGABE 0**, dem ersten Node jedes Workflows (Modul 4: im Workflow-Namen). Wie gewertet wird: [Scoreboard](scoreboard.md). Die Abgaben aller Teams seht ihr live im [Scoreboard-Sheet](https://docs.google.com/spreadsheets/d/1DS4TBndsu4CaxJHX0MR9kY7Giit6CLYWVWOaPDk_WFs/edit?gid=2055228191#gid=2055228191).
 
 ## Module
 
 | # | Modul | Handout |
 |---|---|---|
-| vorab | Credentials anlegen | [modul-00-credentials](modul-00-credentials/README.md) |
 | 0 | Grundlagen: UI, JSON & Data Mapping | [modul-00-grundlagen](modul-00-grundlagen/README.md) |
 | 1 | Data 1: Lead Qualification | [modul-01-data-1](modul-01-data-1/README.md) |
 | 2 | Data 2: Datenqualität | [modul-02-data-2](modul-02-data-2/README.md) |
