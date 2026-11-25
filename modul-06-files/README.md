@@ -11,119 +11,90 @@
 # Files – Rechnungs-Automatisierung Challenge
 ## Automatischer Rechnungs-Parser
 
-**Dauer:** 25 Min | **Einzelarbeit** | **Nodes:** 13 Nodes
+**Dauer:** 25 Min | **Einzelarbeit** | **Aufgaben:** 0 bis 08
 
 ---
 
 ## 🎯 Szenario
 
-Täglich kommen Rechnungen an — als digitales PDF, als Scan-PDF oder als Bild (JPG/PNG). Baut einen Workflow, der alle Rechnungen verarbeitet, per KI die Daten extrahiert, in einer n8n **Data Table** speichert und eine E-Mail verschickt.
+Täglich landen Rechnungen in einem Azure Blob Storage, als digitales PDF, als Scan-PDF oder als Bild (PNG/JPG). Baut einen Workflow, der jede Datei holt, per KI die Daten extrahiert und das Ergebnis als JSON-Datei in euren eigenen Ordner im Export-Container schreibt.
 
-Die Testrechnungen liegen im öffentlichen Repo. Eine kleine Liste `dateien.json` sagt, welche Dateien es gibt. In echt käme die Liste aus einem Dateiablage-Node (SharePoint, Drive, S3, FTP), der Rest des Workflows bleibt gleich.
+**Besonderheit:** Der Workflow erkennt automatisch, ob es ein digitales PDF, ein Scan oder ein Bild ist, und wählt den passenden Weg. Scan-PDFs (kein extrahierbarer Text) werden mit einer klaren Fehlermeldung gestoppt.
 
-**Besonderheit:** Der Workflow erkennt automatisch ob es ein digitales PDF, ein Scan oder ein Bild ist — und wählt den passenden Weg. Print-PDFs (gescannte PDFs ohne extrahierbaren Text) werden mit einer klaren Fehlermeldung gestoppt.
+| Container | Inhalt |
+|---|---|
+| `n8n-workshop-ingest` | die vier Testrechnungen (Eingang) |
+| `n8n-workshop-export` | eure Ergebnisse, pro Person ein Ordner `<vorname-nachname>/` |
 
----
-
-## Vorbereitung: Data Table anlegen
-
-**Overview → Data tables → Create Data table**, Name `Rechnungen <Vorname>` (jede Person ihre eigene). Spalten, alle Typ *String*:
-
-| Spalte |
-|---|
-| `rechnungsnummer` |
-| `datum` |
-| `faelligkeitsdatum` |
-| `lieferant` |
-| `betrag_netto` |
-| `mwst_satz` |
-| `betrag_brutto` |
-| `waehrung` |
-| `kategorie` |
-| `quelle` |
-| `dateiname` |
-| `verarbeitet_am` |
-
-Die Namen müssen genau so heißen wie die Felder aus Aufgabe 09, dann ordnet n8n sie automatisch zu.
+Die Anmeldung am Storage läuft über die Managed Identity der n8n-Instanz. Ihr braucht keine Credential.
 
 ## Test-Dateien
 
 | Datei | Art | Erwartet |
 |---|---|---|
+| [`beleg-04-bild.png`](rechnungen/beleg-04-bild.png) | Bild | Bild analysieren |
 | [`rechnung-01-digital.pdf`](rechnungen/rechnung-01-digital.pdf) | Digitales PDF | Information Extractor |
 | [`rechnung-02-digital.pdf`](rechnungen/rechnung-02-digital.pdf) | Digitales PDF | Information Extractor |
 | [`rechnung-03-scan.pdf`](rechnungen/rechnung-03-scan.pdf) | Scan-PDF (nur Bild, kein Text) | Stop and Error |
-| [`beleg-04-bild.png`](rechnungen/beleg-04-bild.png) | Bild | Bild analysieren |
 
-Liste aller Dateien: [`dateien.json`](rechnungen/dateien.json)
+Der Storage listet die Dateien alphabetisch, das Bild kommt also zuerst.
 
 ---
 
 ## Die komplette Pipeline
 
 ```
-Schedule Trigger
-→ HTTP Request: Dateiliste (dateien.json)
-→ Loop Over Items (Batch 1)
-  → HTTP Request: Datei laden (Response Format: File)
-  → IF: PDF oder Bild? (fileExtension = pdf)
-      true (PDF)  → Extract from File  ← keepSource: both!
-                    → IF: Digital oder Scan? (text.length >= 50)
-                        true  → Information Extractor (Azure gpt-5-mini)
-                                → Edit Fields
-                        false → Stop and Error  ← Print-PDF!
-      false (Bild) → Basic LLM Chain: Bild analysieren (Azure)
-                    → Parse Image JSON
-                    → Edit Fields
-  → Data Table: Zeile einfügen
-  → Basic LLM Chain (Azure, gpt-5-mini)
-  → Gmail
-  → [zurück zu Loop]
+Schedule Trigger                                   (fertig)
+→ AUFGABE 0  Namen eintragen
+→ MI-Token holen → Blobs auflisten → Namen parsen  (fertig)
+→ AUFGABE 01 Loop Over Items (Batch 1)
+  → AUFGABE 02 HTTP Request: Blob herunterladen (Response Format: File)
+  → AUFGABE 03 Switch: PDF oder Bild?
+      PDF  → AUFGABE 04 Extract from File
+             → AUFGABE 05 IF: Digital oder Scan? (text.length >= 50)
+                 true  → AUFGABE 06a Information Extractor → 07
+                 false → AUFGABE 06b Stop and Error → zurück zum Loop
+      Bild → AUFGABE 06c Bild analysieren → AUFGABE 06d Code: JSON parsen → 07
+  → AUFGABE 07 Edit Fields
+  → AUFGABE 08 HTTP Request: Ergebnis hochladen (PUT)
+  → Ergebnis merken (fertig) → zurück zum Loop
+Loop fertig → Ergebnis prüfen → Scoreboard        (fertig)
 ```
+
+Alle Nodes sind schon verbunden. Ihr füllt nur die Einstellungen aus.
 
 ---
 
 ## Aufgaben
 
-### 01 · SCHEDULE TRIGGER — Workflow alle 5 Minuten starten
+### 0 · SET – Namen eintragen
 
-| Einstellung | Wert |
-|---|---|
-| Field | `Minutes` |
-| Every | `5` |
+| Name | Typ | Wert |
+|---|---|---|
+| `name` | String | euer Name, z. B. `Vorname Nachname` |
 
-Nicht aktivieren. Zum Testen unten **Execute workflow** klicken.
+Daraus entsteht euer Ordner im Export (`vorname-nachname/`) und der Eintrag im Scoreboard.
 
----
-
-### 02 · HTTP REQUEST — Dateiliste laden
-
-| Einstellung | Wert |
-|---|---|
-| Method | `GET` |
-| URL | `https://raw.githubusercontent.com/sacpluz/n8n-bit-public/main/modul-06-files/rechnungen/dateien.json` |
-| Options → Response → Response Format | `JSON` |
-
-Kontrolle: 4 Items mit `name`, `fileExtension` und `url`.
+Die drei Nodes danach (**MI-Token (Storage) holen**, **Blobs auflisten (Ingest)**, **Blob-Namen parsen**) sind fertig. Kontrolle nach *Execute step* an `Blob-Namen parsen`: 4 Items mit dem Feld `Name`.
 
 ---
 
-### 03 · LOOP OVER ITEMS — Nacheinander verarbeiten
+### 01 · LOOP OVER ITEMS – nacheinander verarbeiten
 
 | Einstellung | Wert |
 |---|---|
 | Batch Size | `1` |
 
-⚠️ Gmail am Ende zurück zu **Input 0** des Loop verbinden!
+Ausgang *loop* geht in Aufgabe 02, Ausgang *done* in `Ergebnis prüfen`. Beides ist schon verbunden.
 
 ---
 
-### 04 · HTTP REQUEST — Datei laden
+### 02 · HTTP REQUEST – Blob herunterladen
+
+URL und Header (`x-ms-version`, `Authorization`) sind schon eingetragen.
 
 | Einstellung | Wert |
 |---|---|
-| Method | `GET` |
-| URL | `{{ $json.url }}` |
 | Options → Response → Response Format | `File` |
 | Options → Response → Put Output in Field | `data` |
 
@@ -131,77 +102,84 @@ Kontrolle: Im Output gibt es den Reiter **Binary** mit dem Feld `data`.
 
 ---
 
-### 05 · IF: PDF ODER BILD? — Dateityp prüfen
+### 03 · SWITCH – PDF oder Bild?
 
-Nach dem Download ist `$json` leer, die Datei steckt im Binary. Den Dateityp holt ihr deshalb aus dem Item der Liste.
-
-| Einstellung | Wert |
-|---|---|
-| Bedingung | `{{ $('AUFGABE 03 – Loop Over Items').item.json.fileExtension }}` equals `pdf` |
-| Ausgang *true* | Extract from File |
-| Ausgang *false* | Bild analysieren |
-
----
-
-### 06 · EXTRACT FROM FILE — Text extrahieren *(PDF-Zweig)*
+Nach dem Download ist `$json` leer, die Datei steckt im Binary. Den Dateityp holt ihr deshalb aus dem Dateinamen.
 
 | Einstellung | Wert |
 |---|---|
-| Operation | `PDF` |
-| Options → Keep Source | **Both** ⚠️ wichtig! |
+| Mode | `Rules` |
+| Routing Rule 1 | `{{ $('Blob-Namen parsen').item.json.Name.split('.').pop().toLowerCase() }}` · String · `is equal to` · `pdf` |
+| Routing Rule 1 → Rename Output | an, Output Name `PDF` |
+| Routing Rule 2 | `{{ $('Blob-Namen parsen').item.json.Name.split('.').pop().toLowerCase() }}` · String · `matches regex` · `^(png\|jpe?g)$` |
+| Routing Rule 2 → Rename Output | an, Output Name `Bild` |
 
-Warum? Damit das Binary erhalten bleibt falls Bild analysieren es später braucht.
+Ausgang *PDF* geht in Aufgabe 04, Ausgang *Bild* in Aufgabe 06c.
 
 ---
 
-### 07 · IF: DIGITAL ODER SCAN? — Textinhalt prüfen
+### 04 · EXTRACT FROM FILE – Text aus dem PDF
 
 | Einstellung | Wert |
 |---|---|
-| Bedingung | `{{ $json.text.trim().length }}` >= `50` (Typ: Number) |
-| Ausgang *true* | Information Extractor |
-| Ausgang *false* | Stop and Error |
+| Operation | `Extract From PDF` |
+| Input Binary Field | `data` |
+| Options → Keep Source | `Both` |
+
+Kontrolle: `$json.text` enthält den Rechnungstext. Beim Scan bleibt `text` leer, ohne Fehler.
 
 ---
 
-### 08a · INFORMATION EXTRACTOR — Felder aus Text *(digitale PDFs)*
+### 05 · IF – Digital oder Scan?
 
-Verbinde **Azure AI Foundry Chat Model** (`gpt-5-mini`) als Subnode.
+| Einstellung | Wert |
+|---|---|
+| Bedingung | `{{ $json.text.trim().length }}` · Number · `is greater than or equal to` · `50` |
+| Ausgang *true* | Aufgabe 06a |
+| Ausgang *false* | Aufgabe 06b |
+
+---
+
+### 06a · INFORMATION EXTRACTOR – Felder aus dem Text *(digitale PDFs)*
+
+Chat Model ist schon verbunden (`Azure AI Foundry Chat Model`, `gpt-5-mini`).
 
 | Einstellung | Wert |
 |---|---|
 | Text | `{{ $json.text }}` |
+| Schema Type | `From Attribute Descriptions` |
 
-**Felder:**
+**Attributes:**
 
-| Name | Typ | Beschreibung |
+| Name | Type | Description |
 |---|---|---|
-| rechnungsnummer | String | Die Rechnungsnummer |
-| datum | String | Rechnungsdatum TT.MM.JJJJ |
-| faelligkeitsdatum | String | Fälligkeitsdatum |
-| lieferant | String | Name des Lieferanten |
-| betrag_netto | Number | Nettobetrag ohne MwSt |
-| mwst_satz | Number | MwSt-Satz in Prozent |
-| betrag_brutto | Number | Gesamtbetrag inkl. MwSt |
-| waehrung | String | Währung z.B. EUR |
-| kategorie | String | z.B. Software, Reise, Bewirtung |
-| quelle | String | Immer: `Digitales PDF` |
+| `rechnungsnummer` | String | Die Rechnungsnummer |
+| `datum` | String | Rechnungsdatum TT.MM.JJJJ |
+| `faelligkeitsdatum` | String | Fälligkeitsdatum |
+| `lieferant` | String | Name des Lieferanten |
+| `betrag_netto` | Number | Nettobetrag ohne MwSt |
+| `mwst_satz` | Number | MwSt-Satz in Prozent |
+| `betrag_brutto` | Number | Gesamtbetrag inkl. MwSt |
+| `waehrung` | String | Währung z.B. EUR |
+| `kategorie` | String | Kategorie z.B. Software, Reise, Bewirtung etc. |
+| `quelle` | String | Immer: Digitales PDF |
 
 ---
 
-### 08b · STOP AND ERROR — Print-PDF abfangen *(false-Zweig)*
+### 06b · STOP AND ERROR – Scan-PDF abfangen *(false-Zweig)*
 
 | Einstellung | Wert |
 |---|---|
 | Error Message | `Das PDF ist kein digitales, sondern ein Print. Das Bild muss zu einem Bild konvertiert werden.` |
-| Settings → On Error | **Continue Regular Output** |
-| Ausgang | zurück zu **Loop Over Items (Input 0)** verbinden |
+| Settings → On Error | `Continue (using regular output)` |
 
-Warum `Continue Regular Output` und der Pfeil zurück? Damit der Loop nicht abbricht, sondern mit der nächsten Datei weitermacht. Ohne den Pfeil endet der Loop trotzdem bei der ersten Print-PDF.
+Warum? Ohne diese Einstellung bricht der ganze Workflow beim Scan ab. So läuft der Fehler als normales Item zurück in den Loop (schon verbunden), und `Ergebnis prüfen` zählt ihn als gestoppt.
 
 ---
 
-### 08c · BASIC LLM CHAIN — Bild analysieren *(Bild-Zweig)*
+### 06c · BASIC LLM CHAIN – Bild analysieren *(Bild-Zweig)*
+
+Chat Model ist schon verbunden (`Azure AI Foundry Chat Model`, `gpt-5-mini`).
 
 | Einstellung | Wert |
 |---|---|
@@ -210,13 +188,13 @@ Warum `Continue Regular Output` und der Pfeil zurück? Damit der Loop nicht abbr
 | Chat Messages → Type Name or ID | `User` |
 | Chat Messages → Message Type | `Image (Binary)` |
 | Chat Messages → Image Data Field Name | `data` |
-| Chat Model (Subnode) | `Azure AI Foundry Chat Model`, Model `gpt-5-mini` |
 
 **Prompt:**
 ```
-Du bist ein Buchhaltungs-Assistent. Extrahiere alle relevanten Daten.
+Du bist ein Buchhaltungs-Assistent. Extrahiere alle relevanten Daten aus diesem Bewirtungsbeleg.
 
-Antworte NUR mit validem JSON, keine Backticks:
+Antworte NUR mit validem JSON, kein Text davor oder danach, keine Markdown-Backticks:
+
 {
   "rechnungsnummer": "",
   "datum": "",
@@ -230,12 +208,20 @@ Antworte NUR mit validem JSON, keine Backticks:
   "quelle": "Scan/Bild",
   "lesbar": true
 }
-Falls ein Wert fehlt: null. Falls unleserlich: lesbar: false.
+
+Die Kategorie bestimmt auf Basis der Rechnung.
+
+Falls ein Wert nicht erkennbar ist, setze null. Falls der Beleg unleserlich ist, setze lesbar: false.
 ```
 
 ---
 
-### 08d · CODE: JSON PARSEN — Bild-Analyse bereinigen
+### 06d · CODE – JSON parsen
+
+| Einstellung | Wert |
+|---|---|
+| Mode | `Run Once for All Items` |
+| Language | `JavaScript` |
 
 ```javascript
 const raw = $json.text || $json.content || '';
@@ -249,13 +235,17 @@ try {
 
 ---
 
-### 09 · EDIT FIELDS (SET) — Felder normalisieren
+### 07 · EDIT FIELDS (SET) – Felder vereinheitlichen
 
 Beide Wege liefern unterschiedliche Strukturen:
 - Information Extractor → `$json.output.rechnungsnummer`
-- Bild analysieren + Parse JSON → `$json.rechnungsnummer`
+- Bild analysieren + JSON parsen → `$json.rechnungsnummer`
 
-**Mode: Raw JSON:**
+| Einstellung | Wert |
+|---|---|
+| Mode | `JSON` |
+| JSON | siehe unten |
+
 ```json
 {
   "rechnungsnummer":   "{{ $json.output?.rechnungsnummer ?? $json.rechnungsnummer }}",
@@ -268,101 +258,77 @@ Beide Wege liefern unterschiedliche Strukturen:
   "waehrung":          "{{ $json.output?.waehrung ?? $json.waehrung }}",
   "kategorie":         "{{ $json.output?.kategorie ?? $json.kategorie }}",
   "quelle":            "{{ $json.output?.quelle ?? $json.quelle }}",
-  "dateiname":         "{{ $('AUFGABE 03 – Loop Over Items').item.json.name }}",
+  "dateiname":         "{{ $('Blob-Namen parsen').item.json.Name }}",
   "verarbeitet_am":    "{{ $now.format('dd.MM.yyyy HH:mm') }}"
 }
 ```
 
+`dateiname` ist Pflicht: Daran erkennt `Ergebnis prüfen`, welche Rechnung es ist.
+
 ---
 
-### 10 · DATA TABLE — Zeile einfügen
+### 08 · HTTP REQUEST – Ergebnis hochladen
+
+URL und Header (`x-ms-version`, `x-ms-blob-type`, `Content-Type`, `Authorization`) sind schon eingetragen. Die URL baut aus eurem Namen und dem Dateinamen den Pfad `n8n-workshop-export/vorname-nachname/rechnung-01-digital.json`.
 
 | Einstellung | Wert |
 |---|---|
-| Resource | `Row` |
-| Operation | `Insert` |
-| Data table | `Rechnungen <Vorname>` (eure Tabelle aus der Vorbereitung) |
-| Mapping Column Mode | `Map Automatically` |
+| Method | `PUT` |
+| Send Body | an |
+| Body Content Type | `JSON` |
+| Specify Body | `Using JSON` |
+| JSON | `{{ JSON.stringify($json) }}` |
 
-Kontrolle: Nach dem Lauf stehen die Zeilen unter **Overview → Data tables → Rechnungen <Vorname>**. Der Output enthält die eingefügte Zeile mit `id`.
-
----
-
-### 11 · BASIC LLM CHAIN — E-Mail-Text generieren
-
-Verbinde **Azure AI Foundry Chat Model** (`gpt-5-mini`) als Subnode.
-
-**Prompt:**
-```
-Du bist ein Buchhaltungs-Assistent. Erstelle eine kurze professionelle
-E-Mail-Zusammenfassung auf Deutsch.
-
-- Lieferant: {{ $json.lieferant }}
-- Rechnungsnummer: {{ $json.rechnungsnummer }}
-- Datum: {{ $json.datum }}
-- Fällig am: {{ $json.faelligkeitsdatum }}
-- Betrag brutto: {{ $json.betrag_brutto }} {{ $json.waehrung }}
-- Kategorie: {{ $json.kategorie }}
-
-2-3 Satz Zusammenfassung + Hinweis falls Fälligkeit < 7 Tage + Zahlungsempfehlung.
-Kein JSON, nur Text.
-```
+Kontrolle: Der Node läuft grün durch (Azure antwortet mit `201 Created` und leerem Body).
 
 ---
 
-### 12 · GMAIL — Benachrichtigung senden
+## ✅ Erwartetes Ergebnis
 
-| Einstellung | Wert |
+Nach **Execute workflow**:
+
+| Datei | Weg | `rechnungsnummer` | `betrag_brutto` |
+|---|---|---|---|
+| `beleg-04-bild.png` | Bild analysieren | `4471` | `53.6` |
+| `rechnung-01-digital.pdf` | Information Extractor | `WW-2026-1187` | `761.6` |
+| `rechnung-02-digital.pdf` | Information Extractor | `BRS-55231` | `188.9` |
+| `rechnung-03-scan.pdf` | Stop and Error | – | – |
+
+`Ergebnis prüfen` zeigt `korrekt: ✅ Ja`, `hochgeladen: 3`, `gestoppt: 1`.
+
+## 🏆 Wertung
+
+Die schnellste **korrekte** Abgabe gewinnt. Korrekt heißt: die drei lesbaren Rechnungen mit richtiger Rechnungsnummer und richtigem Bruttobetrag hochgeladen, der Scan gestoppt. Mehrfach ausführen schadet nicht. Details: [Scoreboard](../scoreboard.md).
+
+## 🔧 Wenn es nicht klappt
+
+| Symptom | Ursache |
 |---|---|
-| To | eure eigene Adresse (`vorname.nachname@bridging-it.de`) |
-| Subject | `✅ Rechnung: {{ $('AUFGABE 10 – Data Table: Zeile einfügen').item.json.rechnungsnummer }} - {{ $('AUFGABE 10 – Data Table: Zeile einfügen').item.json.lieferant }}` |
-| Email Type | `Text` |
-| Message | `{{ $json.text }}` |
-
----
-
-⚠️ Danach Gmail zurück zu **Loop Over Items (Input 0)** verbinden!
+| Extract from File: kein Binary-Feld `data` | Aufgabe 02: *Response Format* steht nicht auf `File` |
+| Switch schickt nichts weiter | Regel 2 steht nicht auf `matches regex`, oder Ausgänge vertauscht |
+| Der Workflow bricht beim Scan ab | Aufgabe 06b: *On Error* steht nicht auf *Continue (using regular output)* |
+| Bild-Werte sind erfunden | Aufgabe 06c: Chat Message `Image (Binary)` mit Feld `data` fehlt, das Modell sieht nur den Text |
+| Aufgabe 08: `404` oder `405` | Method steht noch auf `GET` statt `PUT` |
+| Aufgabe 08: `403` | Token abgelaufen (gilt rund eine Stunde). Workflow komplett neu starten, nicht nur den Node |
+| `Ergebnis prüfen` meldet „kein Ergebnis hochgeladen“ | `dateiname` fehlt in Aufgabe 07, oder die Datei ist vorher hängen geblieben |
+| `Ergebnis prüfen` läuft gar nicht | Der Loop ist nicht bis zum Ende gekommen. Läuft jede Datei bis „Ergebnis merken“ bzw. 06b? |
+| Workflow grün, aber `korrekt: ❌ Nein` | `hinweise` in `Ergebnis prüfen` lesen |
 
 ---
 
 ## 💡 Tipps
 
-**keepSource: both** — Im Extract from File Node unter Options. Ohne das verschwindet das Binary und die Bild-Analyse findet kein Bild im Feld `data`.
+**`?.` und `??`**: `$json.output?.rechnungsnummer` wirft keinen Fehler, wenn `output` nicht existiert. `??` nimmt den rechten Wert, wenn links `null` oder `undefined` steht.
 
-**Stop and Error → Continue Regular Output** — In den Node-Settings, nicht in den Parameters. Ohne das bricht der gesamte Workflow bei einer Print-PDF ab statt weiterzumachen.
+**Execute step**: Nach Aufgabe 04 prüfen, ob `$json.text` sichtbar ist. Nach Aufgabe 07 prüfen, ob alle Felder ohne `.output` ankommen.
 
-**Loop-Rückpfeil** — Gmail und Stop and Error müssen mit **Input 0** des Loop verbunden werden. Input 1 ist der interne Weiterloopen-Ausgang, Input 0 ist der Eingang für neue Items von außen.
-
-**`?.` und `??`** — `$json.output?.rechnungsnummer` wirft keinen Fehler wenn `output` nicht existiert. `??` nimmt den rechten Wert wenn links `null` oder `undefined`.
-
-**Bild als Chat Message** — Das Bild steckt nicht im Prompt. In der Basic LLM Chain unter *Chat Messages* eine Nachricht `User` mit Message Type `Image (Binary)` und Feld `data` anlegen. Ohne sie sieht das Modell nur den Text und erfindet Werte.
-
-**Response Format: File** — Ohne diese Option kommt die Datei als Textsalat in `$json` an statt im Binary. Extract from File meldet dann, dass es kein Binary-Feld `data` gibt.
-
-**Execute Step** — Nach Extract from File prüfen ob `$json.text` sichtbar ist UND ob Binary-Tab noch da ist. Nach Edit Fields prüfen ob alle Felder ohne `.output` ankommen.
+**Eure Dateien ansehen**: Der Trainer kann den Export-Container in Teams zeigen, dort liegt pro Person ein Ordner.
 
 ---
 
-*n8n Training · Files & Dokumentenverarbeitung · Lösung-JSON für Facilitator vorhanden 🚀*
+## 🚀 Schon fertig?
 
----
-
-# 🧾 Rechnungs-Automatisierung Challenge
-
-**01** Schedule Trigger – alle 5 Minuten
-**02** HTTP Request – Dateiliste
-**03** Loop Over Items – Batch Size 1
-**04** HTTP Request – Datei laden (Response Format: File)
-**05** IF – PDF oder Bild? (`fileExtension = pdf`)
-**06** Extract from File – `keepSource: both` ⚠️
-**07** IF – Digital oder Scan? (`text.length >= 50`)
-**08a** Information Extractor + Azure gpt-5-mini (true)
-**08b** Stop and Error (false) → `Continue Regular Output`
-**08c** Basic LLM Chain – Bild als Chat Message `Image (Binary)` (Bild-Zweig)
-**08d** Code – JSON parsen
-**09** Edit Fields – `?.` und `??` normalisieren
-**10** Data Table – Zeile einfügen
-**11** Basic LLM Chain + Azure
-**12** Gmail
-
-⚠️ **Gmail → Loop Over Items INPUT 0 verbinden!**
+1. **Fälligkeit:** Ergänzt in Aufgabe 07 ein Feld `faellig_in_tagen`. Tipp: `DateTime.fromFormat(…, 'dd.MM.yyyy')` und `.diff($now, 'days')`.
+2. **Ohne zweiten Zweig:** Schickt auch die digitalen PDFs durch eine Basic LLM Chain mit JSON im Prompt statt durch den Information Extractor. Was ist günstiger, was zuverlässiger?
+3. **Scan trotzdem lesen:** Was bräuchte es, damit der Scan nicht gestoppt, sondern als Bild analysiert wird? (Für die Wertung zählt der gestoppte Scan.)
+4. Helft jemandem beim Debuggen.

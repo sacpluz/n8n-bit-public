@@ -203,21 +203,25 @@ raw.replace(/[ \t]+/g, ' ')    // mehrfache Leerzeichen
 
 ### Übergang zur Challenge
 
-„Ihr habt die Eingangsstrecke gesehen: Datei → Text → JSON. In der Challenge holt ihr vier Testrechnungen per HTTP Request aus dem Repo und schreibt die Daten in eure eigene Data Table. Vorher legt jedes Team die Data Table an (Handout, Vorbereitung). Ich starte die Zeit, wenn alle bereit sind.“
+„Ihr habt die Eingangsstrecke gesehen: Datei → Text → JSON. In der Challenge holt ihr vier Testrechnungen aus einem Azure Blob Storage und schreibt das Ergebnis als JSON in euren eigenen Ordner im Export-Container. Am Ende prüft der Workflow selbst, ob alles stimmt, und trägt euch ins Scoreboard ein. Erst den Namen in AUFGABE 0 eintragen. Ich starte die Zeit, wenn alle bereit sind.“
+
+Während der Challenge: Den Container `n8n-workshop-export` im Azure-Portal in der Bildschirmfreigabe zeigen, dort erscheinen die Ordner der Teilnehmer.
 
 ---
 
 ## 🧠 Learnings — Warum ist der Workflow so gebaut?
 
-### Warum HTTP Request statt Google Drive?
-Die Google-Verbindung lief auf der Workshop-Instanz nicht. Am Prinzip ändert das nichts: Erst eine **Liste** der Dateien holen, dann jede Datei einzeln als **Binary** laden. Ob die Liste aus Drive, SharePoint, S3 oder wie hier aus einer `dateien.json` kommt, ist austauschbar. Wichtig beim Download: *Response Format: File*.
+### Warum Blob Storage statt Google Drive?
+Die Google-Verbindung lief auf der Workshop-Instanz nicht. Der Blob Storage gehört zur selben Azure-Umgebung wie n8n, die Anmeldung läuft über die Managed Identity der Instanz: kein API-Key, keine Credential. Am Prinzip ändert das nichts: Erst eine **Liste** der Dateien holen, dann jede Datei einzeln als **Binary** laden. Ob die Liste aus Drive, SharePoint, S3 oder Blob Storage kommt, ist austauschbar. Wichtig beim Download: *Response Format: File*.
+
+Technik für Rückfragen: Azure Container Apps nutzt nicht die VM-Adresse `169.254.169.254`, sondern `$env.IDENTITY_ENDPOINT` mit Header `X-IDENTITY-HEADER` und dem Query-Parameter `client_id` der User-Assigned Identity. Das Token gilt rund eine Stunde.
 
 ### Warum Loop Over Items mit Batch Size 1?
 Eine Datei komplett durch, dann die nächste. So bleibt die Zuordnung Datei → Zeile → E-Mail eindeutig, und ein Fehler bei einer Datei betrifft nur diese.
 
-### Warum zwei IF-Nodes?
+### Warum Switch und IF?
 Zwei verschiedene Fragen:
-- **IF 1 (fileExtension = pdf):** Ist es eine PDF oder ein Bild? JPGs können nicht durch Extract from File.
+- **Switch (Dateiendung):** Ist es eine PDF oder ein Bild? Bilder können nicht durch Extract from File. Switch statt IF, weil es mehr als zwei Fälle geben kann (PDF, Bild, später vielleicht Excel); unbekannte Endungen fallen einfach raus.
 - **IF 2 (text.length >= 50):** Ist die PDF digital oder gedruckt/gescannt? Nur nach dem Öffnen weiß man das.
 
 ### Warum keepSource: both im Extract from File?
@@ -226,7 +230,7 @@ Standardmäßig ersetzt Extract from File das Binary durch `$json.text`. Mit `ke
 ### Warum Stop and Error für Print-PDFs statt Bild analysieren?
 Print-PDFs als Bild an Bild analysieren zu schicken funktioniert technisch, ist aber teuer und unzuverlässig — PDFs sind mehrseitig, Bild analysieren sieht nur Seite 1. Die sauberere Lösung: explizite Fehlermeldung + `Continue Regular Output` damit der Loop nicht abbricht sondern mit der nächsten Datei weitermacht.
 
-### Warum Edit Fields (Set-Node) vor der Data Table?
+### Warum Edit Fields (Set-Node) vor dem Upload?
 Information Extractor gibt `$json.output.rechnungsnummer` aus. Bild analysieren + Parse JSON gibt `$json.rechnungsnummer` aus. Der Set-Node mit `?.` und `??` normalisiert beide auf denselben Pfad — danach überall nur noch `$json.rechnungsnummer`.
 
 ### Warum GPT-4o-mini statt GPT-4o?
@@ -235,8 +239,11 @@ Rechnungen haben klare Struktur. GPT-4o-mini reicht aus und ist ~17x günstiger.
 ### Warum Basic LLM Chain statt AI Agent?
 Für einen einzelnen LLM-Call braucht man keinen Agenten. Basic LLM Chain ist einfacher, schneller, günstiger.
 
-### Warum Data Table statt Google Sheets?
-Data Tables sind in n8n eingebaut: keine Credential, kein OAuth, keine Sheet-ID. Für Zwischenstände, Protokolle und kleine Nachschlagetabellen reicht das. Für große Datenmengen oder geteilte Auswertungen nimmt man im echten Betrieb eine Datenbank oder SharePoint/Excel.
+### Warum ein JSON pro Rechnung im Export-Container?
+Kein Sheet, keine Credential, keine Tabelle anlegen: Jede Person schreibt in ihren eigenen Ordner, niemand kommt sich in die Quere. Im echten Betrieb liest das nächste System (Buchhaltung, Datenbank) diese Dateien weiter.
+
+### Wie wird gewertet?
+`Ergebnis prüfen` hängt am *done*-Ausgang des Loops und bekommt alle Ergebnisse auf einmal. Korrekt, wenn die drei lesbaren Rechnungen mit richtiger Rechnungsnummer und richtigem Bruttobetrag hochgeladen und der Scan gestoppt wurde. Damit die Werte am Ende noch da sind, hängt hinter dem Upload der fertige Node `Ergebnis merken` (der Upload selbst liefert einen leeren Body).
 
 ### Und die Datei verschieben?
-In echt verschiebt der letzte Schritt die Datei in einen Ordner „verarbeitet“, damit sie beim nächsten Lauf nicht wieder auftaucht. Hier fällt das weg: Die Testdateien liegen fest im Repo, jeder Lauf verarbeitet alle vier.
+In echt verschiebt der letzte Schritt die Datei in einen Ordner „verarbeitet“, damit sie beim nächsten Lauf nicht wieder auftaucht. Hier fällt das weg: Alle lesen denselben Eingangs-Container, jeder Lauf verarbeitet alle vier.

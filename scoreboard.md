@@ -29,7 +29,7 @@ Teilnehmer-Workflow
 | **Apps Script** | Setzt die Zeit und hängt eine Zeile an `Abgaben` an |
 | **Rangliste** | Tab im Sheet, rechnet aus den Abgaben die Plätze aus |
 
-- Der **Name** steht in Modul 0–3 im ersten Node `AUFGABE 0 – Namen eintragen` (Feld `name`). Das Setup-Skript füllt ihn vor, sonst tragen ihn die Teilnehmer selbst ein. Fehlt er, meldet `Ergebnis prüfen` das, und das Skript lehnt die Abgabe ab.
+- Der **Name** steht in Modul 0–3 und 6 im Node `AUFGABE 0 – Namen eintragen` (Feld `name`). Das Setup-Skript füllt ihn vor, sonst tragen ihn die Teilnehmer selbst ein. Fehlt er, meldet `Ergebnis prüfen` das, und das Skript lehnt die Abgabe ab.
 - **Modul 4** hat fünf Trigger und keinen gemeinsamen ersten Node. Dort kommt der Name aus dem Workflow-Namen (alles vor dem ersten ` – `). Umbenennen ist die erste Anweisung im Workflow.
 - Die **Zeit** setzt das Apps Script beim Eintragen, also für alle auf derselben Uhr.
 - In Modul 4 schreibt jeder Trigger eine eigene Zeile (`Scoreboard – Formular eintragen` usw.).
@@ -43,5 +43,6 @@ Teilnehmer-Workflow
 | 2 | genau die fünf erwarteten Abonnenten in der richtigen Reihenfolge ankommen |
 | 3 | ein bekannter Lieferant und ein Preis größer 0 ankommen. Der Kurs ändert sich täglich, deshalb wird der Betrag nicht fest geprüft |
 | 4 | jeder der fünf Trigger einmal ausgelöst hat |
+| 6 | die drei lesbaren Rechnungen mit richtiger Rechnungsnummer und richtigem Bruttobetrag im Export-Container liegen und der Scan gestoppt wurde |
 
 Ob eine Abgabe korrekt ist, entscheidet der Node `Ergebnis prüfen` im Workflow. Er steht als „BEREITS FERTIG – nicht verändern" im Workflow.

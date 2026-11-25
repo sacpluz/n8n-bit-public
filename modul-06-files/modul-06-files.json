@@ -1,4 +1,5 @@
 {
+  "name": "VORLAGE – Modul 06 – Files",
   "nodes": [
     {
       "parameters": {
@@ -214,436 +215,6 @@
     },
     {
       "parameters": {
-        "rule": {
-          "interval": [
-            {
-              "field": "minutes"
-            }
-          ]
-        }
-      },
-      "id": "fb6dad87-bd06-42bb-a599-c043354f666b",
-      "name": "Schedule Trigger",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [
-        4576,
-        1136
-      ],
-      "notes": "Läuft alle 5 Minuten – alle seit dem letzten Lauf hochgeladenen Dateien werden erfasst"
-    },
-    {
-      "parameters": {
-        "content": "## Blob Storage statt Google Drive/Sheets (2026-11)\n\nIngest: Container `n8n-workshop-ingest`\nExport: Container `n8n-workshop-export`\nStorage Account: `stailznickqdev` (shared platform storage)\n\nAuth über Managed Identity - kein API-Key, keine Credential-Konfiguration nötig. Azure Container Apps nutzt NICHT die klassische VM-IMDS-Adresse (169.254.169.254, `Metadata: true`-Header) - das führt zu ECONNREFUSED. Stattdessen: `$env.IDENTITY_ENDPOINT` + Header `X-IDENTITY-HEADER: {{ $env.IDENTITY_HEADER }}`, PLUS Query-Parameter `client_id` (die User-Assigned Identity braucht das zur Disambiguierung) - Muster bestätigt durch den produktiven 'Backup Workflows'-Workflow.\n\n`x-ms-version: 2023-11-03` (ebenfalls aus 'Backup Workflows' übernommen) regelmäßig gegen die Azure-Storage-REST-Referenz prüfen.",
-        "height": 280,
-        "width": 480,
-        "color": 6
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        4768,
-        720
-      ],
-      "id": "c7a2e098-6d86-49ee-8914-fbf0b1cd525d",
-      "name": "Anleitung – Blob Storage"
-    },
-    {
-      "parameters": {
-        "url": "={{ $env.IDENTITY_ENDPOINT }}",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "api-version",
-              "value": "2019-08-01"
-            },
-            {
-              "name": "resource",
-              "value": "https://storage.azure.com/"
-            },
-            {
-              "name": "client_id",
-              "value": "1c13a571-72a4-4d56-baf1-8e2e8bc27a2a"
-            }
-          ]
-        },
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "X-IDENTITY-HEADER",
-              "value": "={{ $env.IDENTITY_HEADER }}"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "id": "eda7869a-36fc-447a-833a-0a104f52c461",
-      "name": "MI-Token (Storage) holen",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        5008,
-        1136
-      ],
-      "notes": "Managed-Identity-Token für Azure Blob Storage (resource=https://storage.azure.com/). Azure Container Apps nutzt NICHT die klassische VM-IMDS-Adresse (169.254.169.254) - stattdessen die App-Service-Style-Endpoints IDENTITY_ENDPOINT/IDENTITY_HEADER (als Umgebungsvariablen injiziert, zugänglich dank N8N_BLOCK_ENV_ACCESS_IN_NODE=false). client_id ist nötig, weil n8n eine User-Assigned (nicht System-Assigned) Managed Identity nutzt - hier die Client-ID (nicht die Object-ID aus RBAC-Grants!) von ca-ailz-dev-n8n-enterprise-identity. Muster übernommen aus dem bereits produktiven 'Backup Workflows'-Workflow."
-    },
-    {
-      "parameters": {
-        "url": "https://stailznickqdev.blob.core.windows.net/n8n-workshop-ingest",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "restype",
-              "value": "container"
-            },
-            {
-              "name": "comp",
-              "value": "list"
-            }
-          ]
-        },
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "x-ms-version",
-              "value": "2023-11-03"
-            },
-            {
-              "name": "Authorization",
-              "value": "=Bearer {{ $('MI-Token (Storage) holen').first().json.access_token }}"
-            }
-          ]
-        },
-        "options": {
-          "response": {
-            "response": {
-              "responseFormat": "text"
-            }
-          }
-        }
-      },
-      "id": "2a8f3691-a1e2-415d-ab4a-962be2271776",
-      "name": "Blobs auflisten (Ingest)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        5232,
-        1136
-      ],
-      "notes": "Listet alle Blobs im Ingest-Container auf (List Blobs REST API, liefert XML - siehe nächster Node zum Parsen)."
-    },
-    {
-      "parameters": {
-        "jsCode": "const xml = $json.data || '';\nconst matches = [...xml.matchAll(/<Name>(.*?)<\\/Name>/g)];\nreturn matches.map(m => ({ json: { Name: m[1] } }));"
-      },
-      "id": "ad20b4e1-2ea3-4626-ae8b-aee2563f5561",
-      "name": "Blob-Namen parsen",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        5456,
-        1136
-      ],
-      "notes": "Extrahiert die Blob-Namen aus der List-Blobs-XML-Antwort. Gibt ein Item je Datei aus."
-    },
-    {
-      "parameters": {
-        "url": "={{ 'https://stailznickqdev.blob.core.windows.net/n8n-workshop-ingest/' + encodeURIComponent($('Blob-Namen parsen').item.json.Name) }}",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "x-ms-version",
-              "value": "2023-11-03"
-            },
-            {
-              "name": "Authorization",
-              "value": "=Bearer {{ $('MI-Token (Storage) holen').first().json.access_token }}"
-            }
-          ]
-        },
-        "options": {
-          "response": {
-            "response": {
-              "responseFormat": "file"
-            }
-          }
-        }
-      },
-      "id": "b42aba0b-ef35-417e-af02-f9ece4d775af",
-      "name": "Blob herunterladen",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        5872,
-        1136
-      ],
-      "notes": "Lädt den Blob-Inhalt als Binary (Response Format: File)."
-    },
-    {
-      "parameters": {
-        "operation": "pdf",
-        "options": {
-          "keepSource": "both"
-        }
-      },
-      "id": "ef1d4417-5fea-422d-8f06-df39d4623eba",
-      "name": "Extract from File3",
-      "type": "n8n-nodes-base.extractFromFile",
-      "typeVersion": 1,
-      "position": [
-        6304,
-        1024
-      ]
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "cond-text-length",
-              "leftValue": "={{ $json.text.trim().length }}",
-              "rightValue": 50,
-              "operator": {
-                "type": "number",
-                "operation": "gte"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "id": "2eae5f31-4704-48a6-90b9-3aa126a1809f",
-      "name": "IF – Digital oder Scan?1",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        6528,
-        1024
-      ],
-      "notes": "true → Text vorhanden → digitales PDF → Information Extractor (~$0.001)\nfalse → kein Text → Scan → Analyze Image (~$0.004)"
-    },
-    {
-      "parameters": {
-        "text": "={{ $json.text }}",
-        "attributes": {
-          "attributes": [
-            {
-              "name": "rechnungsnummer",
-              "description": "Die Rechnungsnummer"
-            },
-            {
-              "name": "datum",
-              "description": "Rechnungsdatum TT.MM.JJJJ"
-            },
-            {
-              "name": "faelligkeitsdatum",
-              "description": "Fälligkeitsdatum"
-            },
-            {
-              "name": "lieferant",
-              "description": "Name des Lieferanten"
-            },
-            {
-              "name": "betrag_netto",
-              "type": "number",
-              "description": "Nettobetrag ohne MwSt"
-            },
-            {
-              "name": "mwst_satz",
-              "type": "number",
-              "description": "MwSt-Satz in Prozent"
-            },
-            {
-              "name": "betrag_brutto",
-              "type": "number",
-              "description": "Gesamtbetrag inkl. MwSt"
-            },
-            {
-              "name": "waehrung",
-              "description": "Währung z.B. EUR"
-            },
-            {
-              "name": "kategorie",
-              "description": "Kategorie z.B. Software, Reise, Bewirtung etc."
-            },
-            {
-              "name": "quelle",
-              "description": "Immer: Digitales PDF"
-            },
-            {
-              "name": "name",
-              "description": "Dein Name, z. B. Vorname Nachname"
-            },
-            {
-              "name": "Filetype",
-              "description": "pdf"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "id": "7e427f95-0500-46f7-9eb0-21e73c94b512",
-      "name": "Information Extractor4",
-      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
-      "typeVersion": 1,
-      "position": [
-        6976,
-        864
-      ]
-    },
-    {
-      "parameters": {
-        "jsCode": "const raw = $json.text || $json.content || '';\nconst cleaned = raw.replace(/```json\\n?/g, '').replace(/```/g, '').trim();\ntry {\n  return [{ json: JSON.parse(cleaned) }];\n} catch(e) {\n  return [{ json: { parse_error: true, raw: cleaned } }];\n}"
-      },
-      "id": "fba9dfed-371e-4dd3-b5a4-14dfb294e81f",
-      "name": "Parse Image JSON1",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        7040,
-        1296
-      ]
-    },
-    {
-      "parameters": {
-        "method": "PUT",
-        "url": "={{ 'https://stailznickqdev.blob.core.windows.net/n8n-workshop-export/' + $('AUFGABE 6– Namen eintragen').item.json.name.toLowerCase().trim().replace(/\\s+/g, '-') + '/' + $('Blob-Namen parsen').item.json.Name.replace(/\\.[^.]+$/, '') + '.json' }}",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "x-ms-version",
-              "value": "2023-11-03"
-            },
-            {
-              "name": "x-ms-blob-type",
-              "value": "BlockBlob"
-            },
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            },
-            {
-              "name": "Authorization",
-              "value": "=Bearer {{ $('MI-Token (Storage) holen').first().json.access_token }}"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  rechnungsnummer: $json.rechnungsnummer,\n  datum: $json.datum,\n  faelligkeitsdatum: $json.faelligkeitsdatum,\n  lieferant: $json.lieferant,\n  betrag_netto: $json.betrag_netto,\n  mwst_satz: $json.mwst_satz,\n  betrag_brutto: $json.betrag_brutto,\n  waehrung: $json.waehrung,\n  kategorie: $json.kategorie,\n  quelle: $json.quelle,\n  dateiname: $('Blob-Namen parsen').item.json.Name,\n  verarbeitet_am: new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin' })\n}) }}",
-        "options": {}
-      },
-      "id": "383fcec3-f019-4fd7-953e-d0b9c4c4b3f0",
-      "name": "Ergebnis hochladen (Export)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        7488,
-        1616
-      ],
-      "notes": "Schreibt das Ergebnis als JSON-Datei in den Export-Container (ein File pro verarbeiteter Rechnung). Body-Konfiguration (JSON vs. Raw) ggf. gegen die n8n-Version prüfen."
-    },
-    {
-      "parameters": {
-        "options": {}
-      },
-      "type": "n8n-nodes-base.splitInBatches",
-      "typeVersion": 3,
-      "position": [
-        5648,
-        1136
-      ],
-      "id": "eca7d4e7-0294-48d3-a1af-de99c59cc108",
-      "name": "Loop Over Items2"
-    },
-    {
-      "parameters": {
-        "mode": "raw",
-        "jsonOutput": "={\n  \"rechnungsnummer\":   \"{{ $json.output?.rechnungsnummer ?? $json.rechnungsnummer }}\",\n  \"datum\":             \"{{ $json.output?.datum ?? $json.datum }}\",\n  \"faelligkeitsdatum\": \"{{ $json.output?.faelligkeitsdatum ?? $json.faelligkeitsdatum }}\",\n  \"lieferant\":         \"{{ $json.output?.lieferant ?? $json.lieferant }}\",\n  \"betrag_netto\":      \"{{ $json.output?.betrag_netto ?? $json.betrag_netto }}\",\n  \"mwst_satz\":         \"{{ $json.output?.mwst_satz ?? $json.mwst_satz }}\",\n  \"betrag_brutto\":     \"{{ $json.output?.betrag_brutto ?? $json.betrag_brutto }}\",\n  \"waehrung\":          \"{{ $json.output?.waehrung ?? $json.waehrung }}\",\n  \"kategorie\":         \"{{ $json.output?.kategorie ?? $json.kategorie }}\",\n  \"quelle\":            \"{{ $json.output?.quelle ?? $json.quelle }}\",\n  \"name\":              \"{{ $json.output?.name ?? $json.name }}\",\n  \"filetype\":          \"{{ $json.output?.Filetype ?? $json.Filetype }}\"\n}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        7312,
-        1088
-      ],
-      "id": "4b52aa73-eaae-4b08-9560-3fb2dee841ea",
-      "name": "Edit Fields"
-    },
-    {
-      "parameters": {
-        "errorMessage": "Das PDF ist kein digitales, sondern ein Print. Das Bild muss zu einem Bild konvertiert werden."
-      },
-      "type": "n8n-nodes-base.stopAndError",
-      "typeVersion": 1,
-      "position": [
-        6736,
-        1104
-      ],
-      "id": "e0fe4e39-36f1-4247-8894-375d6bae368d",
-      "name": "Stop and Error",
-      "onError": "continueRegularOutput"
-    },
-    {
-      "parameters": {
-        "promptType": "define",
-        "text": "=Du bist ein Buchhaltungs-Assistent. Extrahiere alle relevanten Daten aus diesem Bewirtungsbeleg.\n\nAntworte NUR mit validem JSON, kein Text davor oder danach, keine Markdown-Backticks:\n\n{\n  \"rechnungsnummer\": \"\",\n  \"datum\": \"\",\n  \"faelligkeitsdatum\": \"\",\n  \"lieferant\": \"\",\n  \"betrag_netto\": 0,\n  \"mwst_satz\": 0,\n  \"betrag_brutto\": 0,\n  \"waehrung\": \"EUR\",\n  \"kategorie\": \"\",\n  \"quelle\": \"Scan/Bild\",\n  \"Filetype\": \"{{ $json.fileExtension }}\",\n  \"lesbar\": \"\"\n}\n\nDie Kategorie bestimmt auf Basis der Rechnung.\n\nFalls ein Wert nicht erkennbar ist, setze null. Falls der Beleg unleserlich ist, setze lesbar: false. ",
-        "messages": {
-          "messageValues": [
-            {
-              "type": "HumanMessagePromptTemplate",
-              "messageType": "imageBinary"
-            }
-          ]
-        },
-        "batching": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.chainLlm",
-      "typeVersion": 1.7,
-      "position": [
-        6592,
-        1296
-      ],
-      "id": "c67dabab-003e-4cd8-a280-7b4ebf8122e5",
-      "name": "Bild analysieren"
-    },
-    {
-      "parameters": {
-        "model": "gpt-5-mini",
-        "project": "proj-ailz",
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
-      "typeVersion": 1,
-      "position": [
-        6976,
-        1072
-      ],
-      "id": "fe29822c-a052-4f57-8580-35faa103be10",
-      "name": "Azure AI Foundry Chat Model",
-      "credentials": {
-        "azureOpenAiApi": {
-          "id": "5mpzoZZzP0Yl5SZG",
-          "name": "Microsoft Foundry (API Key) account"
-        }
-      }
-    },
-    {
-      "parameters": {
         "promptType": "define",
         "text": "=Du bist ein Buchhaltungs-Assistent. Extrahiere alle relevanten Daten aus diesem Bewirtungsbeleg.\n\nAntworte NUR mit validem JSON, kein Text davor oder danach, keine Markdown-Backticks:\n\n{\n  \"datum\": \"TT.MM.JJJJ\",\n  \"restaurant\": \"Name des Restaurants\",\n  \"betrag_netto\": 0.00,\n  \"mwst_satz\": 19,\n  \"mwst_betrag\": 0.00,\n  \"betrag_brutto\": 0.00,\n  \"trinkgeld\": 0.00,\n  \"zahlungsart\": \"Bar | Karte | Unbekannt\",\n  \"anlass\": \"Geschäftsessen | Kundenbewirtung | Team-Event | Unbekannt\",\n  \"personen_anzahl\": 0,\n  \"lesbar\": true\n}\n\nFalls ein Wert nicht erkennbar ist, setze null. Falls der Beleg unleserlich ist, setze lesbar: false.",
         "messages": {
@@ -681,8 +252,8 @@
       "name": "Azure AI Foundry Chat Model2",
       "credentials": {
         "azureOpenAiApi": {
-          "id": "5mpzoZZzP0Yl5SZG",
-          "name": "Microsoft Foundry (API Key) account"
+          "id": "5jZUeTOTpuSSG4FY",
+          "name": "Microsoft Foundry (API Key) account 2"
         }
       }
     },
@@ -725,8 +296,8 @@
       "name": "Azure AI Foundry Chat Model3",
       "credentials": {
         "azureOpenAiApi": {
-          "id": "5mpzoZZzP0Yl5SZG",
-          "name": "Microsoft Foundry (API Key) account"
+          "id": "5jZUeTOTpuSSG4FY",
+          "name": "Microsoft Foundry (API Key) account 2"
         }
       }
     },
@@ -886,27 +457,6 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
       "typeVersion": 1,
       "position": [
-        6576,
-        1504
-      ],
-      "id": "39a4ab16-51e8-4760-a591-579b8b2722b6",
-      "name": "Azure AI Foundry Chat Model5",
-      "credentials": {
-        "azureOpenAiApi": {
-          "id": "5mpzoZZzP0Yl5SZG",
-          "name": "Microsoft Foundry (API Key) account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "model": "gpt-5-mini",
-        "project": "proj-ailz",
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
-      "typeVersion": 1,
-      "position": [
         3152,
         1472
       ],
@@ -914,8 +464,8 @@
       "name": "Azure AI Foundry Chat Model7",
       "credentials": {
         "azureOpenAiApi": {
-          "id": "5mpzoZZzP0Yl5SZG",
-          "name": "Microsoft Foundry (API Key) account"
+          "id": "5jZUeTOTpuSSG4FY",
+          "name": "Microsoft Foundry (API Key) account 2"
         }
       }
     },
@@ -935,14 +485,14 @@
       "name": "Azure AI Foundry Chat Model8",
       "credentials": {
         "azureOpenAiApi": {
-          "id": "5mpzoZZzP0Yl5SZG",
-          "name": "Microsoft Foundry (API Key) account"
+          "id": "5jZUeTOTpuSSG4FY",
+          "name": "Microsoft Foundry (API Key) account 2"
         }
       }
     },
     {
       "parameters": {
-        "content": "## Modul 6 – Files\nLinks: **Playground** zum Ausprobieren (jeden Node einzeln mit *Execute step*).\nRechts: **Challenge**.\n\n**Handout mit allen Aufgaben (im zweiten Browser-Tab öffnen):**\nhttps://github.com/sacpluz/n8n-bit-public/blob/main/modul-06-files/README.md\n\n⚠️ Workflow wurde auf Azure Blob Storage statt Google Drive/Sheets/Gmail umgestellt (2026-11) - das verlinkte Handout bezieht sich noch auf die alte Google-Variante und muss separat aktualisiert werden.",
+        "content": "## Modul 6 – Files\nLinks: **Playground** zum Ausprobieren (jeden Node einzeln mit *Execute step*).\nRechts: **Challenge**. Erst euren Namen in `AUFGABE 0` eintragen.\n\n**Handout mit allen Aufgaben (im zweiten Browser-Tab öffnen):**\nhttps://github.com/sacpluz/n8n-bit-public/blob/main/modul-06-files/README.md",
         "height": 300,
         "width": 700
       },
@@ -957,91 +507,452 @@
     },
     {
       "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      },
+      "id": "a1f20449-65fc-52c7-91fc-22b282da31a0",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        4576,
+        1136
+      ],
+      "notes": "BEREITS FERTIG – nicht verändern. Alle 5 Minuten. Nicht aktivieren, zum Testen unten Execute workflow."
+    },
+    {
+      "parameters": {
         "assignments": {
           "assignments": [
             {
-              "id": "aab0efd1-8e62-4dfd-925f-dfc7b4af588e",
+              "id": "6b0c7c1e-6a43-4c1d-9c1f-0a6a6b1f0606",
               "name": "name",
-              "value": "Timo Keilbach",
+              "value": "",
               "type": "string"
             }
           ]
         },
         "options": {}
       },
+      "id": "46f24fd4-69cf-5e5c-af04-bf4a1839a978",
+      "name": "AUFGABE 0 – Namen eintragen",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
         4800,
         1136
       ],
-      "id": "e464bd0a-9f93-4b28-a1de-9be0193bec65",
-      "name": "AUFGABE 6– Namen eintragen",
-      "notesInFlow": true,
-      "notes": "Aufgabe 0: Feld 'name' = euer Vor- und Nachname. So erscheint ihr im Scoreboard."
+      "notes": "Euer Name, z. B. Vorname Nachname. Daraus entsteht euer Ordner im Export und der Eintrag im Scoreboard."
     },
     {
       "parameters": {
-        "rules": {
-          "values": [
+        "url": "={{ $env.IDENTITY_ENDPOINT }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
             {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 4
-                },
-                "conditions": [
-                  {
-                    "leftValue": "={{ $('Blob-Namen parsen').item.json.Name.split('.').pop().toLowerCase() }}",
-                    "rightValue": "pdf",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals"
-                    },
-                    "id": "1a2e2be8-545a-4580-af04-4ce17495d6f6"
-                  }
-                ],
-                "combinator": "and"
-              }
+              "name": "api-version",
+              "value": "2019-08-01"
             },
             {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 4
-                },
-                "conditions": [
-                  {
-                    "id": "78ec3f30-c5c8-44c5-bcf1-0a53d6c8393f",
-                    "leftValue": "={{ $('Blob-Namen parsen').item.json.Name.split('.').pop().toLowerCase() }}",
-                    "rightValue": "^(png|jpe?g)$",
-                    "operator": {
-                      "type": "string",
-                      "operation": "regex"
-                    }
-                  }
-                ],
-                "combinator": "and"
-              }
+              "name": "resource",
+              "value": "https://storage.azure.com/"
+            },
+            {
+              "name": "client_id",
+              "value": "1c13a571-72a4-4d56-baf1-8e2e8bc27a2a"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-IDENTITY-HEADER",
+              "value": "={{ $env.IDENTITY_HEADER }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "eda7869a-36fc-447a-833a-0a104f52c461",
+      "name": "MI-Token (Storage) holen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5024,
+        1136
+      ],
+      "notes": "BEREITS FERTIG – nicht verändern. Managed-Identity-Token für Azure Blob Storage (resource=https://storage.azure.com/). Azure Container Apps nutzt NICHT die klassische VM-IMDS-Adresse (169.254.169.254) - stattdessen die App-Service-Style-Endpoints IDENTITY_ENDPOINT/IDENTITY_HEADER (als Umgebungsvariablen injiziert, zugänglich dank N8N_BLOCK_ENV_ACCESS_IN_NODE=false). client_id ist nötig, weil n8n eine User-Assigned (nicht System-Assigned) Managed Identity nutzt - hier die Client-ID (nicht die Object-ID aus RBAC-Grants!) von ca-ailz-dev-n8n-enterprise-identity. Muster übernommen aus dem bereits produktiven 'Backup Workflows'-Workflow."
+    },
+    {
+      "parameters": {
+        "url": "https://stailznickqdev.blob.core.windows.net/n8n-workshop-ingest",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "restype",
+              "value": "container"
+            },
+            {
+              "name": "comp",
+              "value": "list"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-ms-version",
+              "value": "2023-11-03"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('MI-Token (Storage) holen').first().json.access_token }}"
             }
           ]
         },
         "options": {
-          "fallbackOutput": "none"
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
         }
       },
+      "id": "2a8f3691-a1e2-415d-ab4a-962be2271776",
+      "name": "Blobs auflisten (Ingest)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5248,
+        1136
+      ],
+      "notes": "BEREITS FERTIG – nicht verändern. Listet alle Blobs im Ingest-Container auf (List Blobs REST API, liefert XML - siehe nächster Node zum Parsen)."
+    },
+    {
+      "parameters": {
+        "jsCode": "const xml = $json.data || '';\nconst matches = [...xml.matchAll(/<Name>(.*?)<\\/Name>/g)];\nreturn matches.map(m => ({ json: { Name: m[1] } }));"
+      },
+      "id": "ad20b4e1-2ea3-4626-ae8b-aee2563f5561",
+      "name": "Blob-Namen parsen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5472,
+        1136
+      ],
+      "notes": "BEREITS FERTIG – nicht verändern. Extrahiert die Blob-Namen aus der List-Blobs-XML-Antwort. Gibt ein Item je Datei aus."
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "34cd5432-7a48-56e3-96b4-e4425046da30",
+      "name": "AUFGABE 01 – Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        5680,
+        1136
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://stailznickqdev.blob.core.windows.net/n8n-workshop-ingest/' + encodeURIComponent($('Blob-Namen parsen').item.json.Name) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-ms-version",
+              "value": "2023-11-03"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('MI-Token (Storage) holen').first().json.access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3ffea64e-477b-532d-bcff-c09acf371e83",
+      "name": "AUFGABE 02 – HTTP Request: Blob herunterladen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5904,
+        1136
+      ],
+      "notes": "URL und Header sind schon eingetragen. Aufgabe: Response Format File."
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": []
+        },
+        "options": {}
+      },
+      "id": "c57e1431-89e9-5c81-971c-fdab07fd3e46",
+      "name": "AUFGABE 03 – Switch: PDF oder Bild?",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.5,
       "position": [
-        6080,
+        6128,
+        1120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "id": "ff6dc6ef-13a2-53d4-8e15-d744937a4c0a",
+      "name": "AUFGABE 04 – Extract from File",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        6352,
+        1024
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "faa8a865-ce2f-5701-aab2-75f325645572",
+      "name": "AUFGABE 05 – IF: Digital oder Scan?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        6576,
+        1024
+      ]
+    },
+    {
+      "parameters": {
+        "attributes": {
+          "attributes": []
+        },
+        "options": {}
+      },
+      "id": "9f7c85c0-e771-50dd-8850-b2d67600529b",
+      "name": "AUFGABE 06a – Information Extractor",
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1,
+      "position": [
+        6832,
+        864
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-5-mini",
+        "project": "proj-ailz",
+        "options": {}
+      },
+      "id": "85d4cb2a-6a36-5ced-815d-1b19d04a9903",
+      "name": "AUFGABE 06a – Azure AI Foundry Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
+      "typeVersion": 1,
+      "position": [
+        6832,
+        1040
+      ],
+      "credentials": {
+        "azureOpenAiApi": {
+          "id": "5jZUeTOTpuSSG4FY",
+          "name": "Microsoft Foundry (API Key) account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "c99e83b2-6591-586e-97b0-b18b34695356",
+      "name": "AUFGABE 06b – Stop and Error",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        6800,
+        1216
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "batching": {}
+      },
+      "id": "21ff7d13-e942-5411-b2fc-b9eebae8f8ec",
+      "name": "AUFGABE 06c – Bild analysieren",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        6352,
+        1360
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-5-mini",
+        "project": "proj-ailz",
+        "options": {}
+      },
+      "id": "613af6b3-0198-50ab-8add-48d4f2d994ac",
+      "name": "AUFGABE 06c – Azure AI Foundry Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
+      "typeVersion": 1,
+      "position": [
+        6352,
+        1552
+      ],
+      "credentials": {
+        "azureOpenAiApi": {
+          "id": "5jZUeTOTpuSSG4FY",
+          "name": "Microsoft Foundry (API Key) account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "a9d8a91d-146d-5d89-b812-d6272dbdef42",
+      "name": "AUFGABE 06d – Code: JSON parsen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6800,
+        1360
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "",
+        "options": {}
+      },
+      "id": "1a47a49d-cd1b-55fc-b729-0eda17709641",
+      "name": "AUFGABE 07 – Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        7152,
+        1136
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://stailznickqdev.blob.core.windows.net/n8n-workshop-export/' + encodeURIComponent(String($('AUFGABE 0 – Namen eintragen').first().json.name || 'ohne-name').toLowerCase().trim().replace(/\\s+/g, '-')) + '/' + $json.dateiname.replace(/\\.[^.]+$/, '') + '.json' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-ms-version",
+              "value": "2023-11-03"
+            },
+            {
+              "name": "x-ms-blob-type",
+              "value": "BlockBlob"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('MI-Token (Storage) holen').first().json.access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "456f32bd-0795-5cdb-81f4-b61157090f08",
+      "name": "AUFGABE 08 – HTTP Request: Ergebnis hochladen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        7376,
         1136
       ],
-      "id": "9f03f033-2e61-4530-af3a-1a4cc8a8e188",
-      "name": "Switch"
+      "notes": "URL und Header sind schon eingetragen. Aufgabe: Methode und Body."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// BEREITS FERTIG – nicht verändern\n// Merkt sich das Ergebnis für die Prüfung am Ende des Loops.\nreturn { json: { ...$('AUFGABE 07 – Edit Fields').item.json, hochgeladen: true } };"
+      },
+      "id": "e0f8296a-35a2-5bc0-bf2b-b5e1c4e8bf39",
+      "name": "Ergebnis merken",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7600,
+        1136
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// BEREITS FERTIG – nicht verändern\n// Bekommt am Ende des Loops alle Ergebnisse: hochgeladene Rechnungen und gestoppte PDFs.\nconst soll = {\n  'rechnung-01-digital.pdf': { nr: 'WW-2026-1187', brutto: 761.60 },\n  'rechnung-02-digital.pdf': { nr: 'BRS-55231',    brutto: 188.90 },\n  'beleg-04-bild.png':       { nr: '4471',         brutto: 53.60 }\n};\nconst SCAN = 'rechnung-03-scan.pdf';\nconst zahl = v => {\n  let s = String(v ?? '').replace(/[^0-9,.\\-]/g, '');\n  if (s.includes(',') && s.includes('.')) s = s.replace(/\\./g, '').replace(',', '.');\n  else s = s.replace(',', '.');\n  const n = parseFloat(s);\n  return isNaN(n) ? null : n;\n};\nconst norm = v => String(v ?? '').toUpperCase().replace(/\\s+/g, '');\nconst hinweise = [];\nconst teilnehmer = String($('AUFGABE 0 – Namen eintragen').first().json.name || '').trim();\nif (!teilnehmer) hinweise.push('AUFGABE 0: Euer Name fehlt. Tragt ihn im ersten Node nach dem Trigger ein, sonst landet nichts im Scoreboard.');\n\nconst items = $input.all().map(i => i.json);\nconst ergebnisse = items.filter(j => j.dateiname);\nconst gestoppt = items.filter(j => j.error && !j.dateiname).length;\n\nfor (const [datei, s] of Object.entries(soll)) {\n  const r = ergebnisse.find(j => j.dateiname === datei);\n  if (!r) { hinweise.push(`${datei}: kein Ergebnis hochgeladen. Läuft die Datei durch bis AUFGABE 08?`); continue; }\n  if (!norm(r.rechnungsnummer).includes(norm(s.nr))) hinweise.push(`${datei}: Rechnungsnummer ist '${r.rechnungsnummer}', erwartet '${s.nr}'.`);\n  const b = zahl(r.betrag_brutto);\n  if (b === null || Math.abs(b - s.brutto) > 0.01) hinweise.push(`${datei}: betrag_brutto ist '${r.betrag_brutto}', erwartet ${s.brutto.toFixed(2)}.`);\n}\nif (ergebnisse.some(j => j.dateiname === SCAN)) hinweise.push(`${SCAN}: Der Scan wurde hochgeladen. Er soll in AUFGABE 05 erkannt und in 06b gestoppt werden.`);\nelse if (gestoppt === 0) hinweise.push(`${SCAN}: Kein gestopptes PDF gefunden. Hängt AUFGABE 06b am false-Ausgang von 05 und steht On Error auf Continue Regular Output?`);\nconst andere = ergebnisse.map(j => j.dateiname).filter(d => !(d in soll) && d !== SCAN);\nif (andere.length) hinweise.push(`Nicht gewertet (unbekannte Dateien): ${andere.join(', ')}`);\n\nconst korrekt = hinweise.filter(h => !h.startsWith('Nicht gewertet')).length === 0;\nreturn [{ json: {\n  timestamp: new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin' }),\n  korrekt: korrekt ? '✅ Ja' : '❌ Nein',\n  hinweise: hinweise.length ? hinweise.join(' | ') : 'Alles richtig: drei Rechnungen hochgeladen, der Scan gestoppt.',\n  hochgeladen: ergebnisse.length,\n  gestoppt\n} }];"
+      },
+      "id": "e38b4f18-a213-5cc9-ab8a-7a6ffd4665ba",
+      "name": "Ergebnis prüfen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5904,
+        832
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://script.google.com/macros/s/AKfycby0WFUYmjXxhIE8tthYDbRlSxwIVUS17YI3BNQe0YvbteiQBmpT53vYSPnwx39QLKqf/exec",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ name: $('AUFGABE 0 – Namen eintragen').first().json.name, modul: 6, korrekt: String($json.korrekt).includes('Ja') ? 'ja' : 'nein', details: $json.hinweise }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "b8c747b6-b719-5313-86e0-72e8bafe79b7",
+      "name": "Scoreboard – Ergebnis eintragen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6128,
+        832
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Rechnungen aus Azure Blob Storage\n\nEingang: Container `n8n-workshop-ingest` (die vier Testrechnungen)\nAusgang: Container `n8n-workshop-export`, pro Person ein Ordner `<name>/`\n\n**BEREITS FERTIG:** Token holen, Dateien auflisten, Namen parsen. Anmeldung über die Managed Identity der n8n-Instanz, keine Credential nötig.\n\nAm Ende des Loops prüft `Ergebnis prüfen` alle Rechnungen und trägt euch ins Scoreboard ein.",
+        "height": 300,
+        "width": 1000,
+        "color": 4
+      },
+      "id": "78bd5c0b-023a-5785-b8e2-0b9f0d55635b",
+      "name": "Anleitung – Blob Storage",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4528,
+        592
+      ]
     }
   ],
   "connections": {
@@ -1128,168 +1039,6 @@
             "node": "Merge",
             "type": "main",
             "index": 1
-          }
-        ]
-      ]
-    },
-    "Schedule Trigger": {
-      "main": [
-        [
-          {
-            "node": "AUFGABE 6– Namen eintragen",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "MI-Token (Storage) holen": {
-      "main": [
-        [
-          {
-            "node": "Blobs auflisten (Ingest)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Blobs auflisten (Ingest)": {
-      "main": [
-        [
-          {
-            "node": "Blob-Namen parsen",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Blob-Namen parsen": {
-      "main": [
-        [
-          {
-            "node": "Loop Over Items2",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Blob herunterladen": {
-      "main": [
-        [
-          {
-            "node": "Switch",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Extract from File3": {
-      "main": [
-        [
-          {
-            "node": "IF – Digital oder Scan?1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "IF – Digital oder Scan?1": {
-      "main": [
-        [
-          {
-            "node": "Information Extractor4",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Stop and Error",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Information Extractor4": {
-      "main": [
-        [
-          {
-            "node": "Edit Fields",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Parse Image JSON1": {
-      "main": [
-        [
-          {
-            "node": "Edit Fields",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Ergebnis hochladen (Export)": {
-      "main": [
-        [
-          {
-            "node": "Loop Over Items2",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Loop Over Items2": {
-      "main": [
-        [],
-        [
-          {
-            "node": "Blob herunterladen",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Edit Fields": {
-      "main": [
-        [
-          {
-            "node": "Ergebnis hochladen (Export)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Bild analysieren": {
-      "main": [
-        [
-          {
-            "node": "Parse Image JSON1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Azure AI Foundry Chat Model": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "Information Extractor4",
-            "type": "ai_languageModel",
-            "index": 0
           }
         ]
       ]
@@ -1398,17 +1147,6 @@
         ]
       ]
     },
-    "Azure AI Foundry Chat Model5": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "Bild analysieren",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Azure AI Foundry Chat Model7": {
       "ai_languageModel": [
         [
@@ -1431,7 +1169,18 @@
         ]
       ]
     },
-    "AUFGABE 6– Namen eintragen": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "AUFGABE 0 – Namen eintragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AUFGABE 0 – Namen eintragen": {
       "main": [
         [
           {
@@ -1442,28 +1191,228 @@
         ]
       ]
     },
-    "Switch": {
+    "MI-Token (Storage) holen": {
       "main": [
         [
           {
-            "node": "Extract from File3",
+            "node": "Blobs auflisten (Ingest)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Blobs auflisten (Ingest)": {
+      "main": [
+        [
+          {
+            "node": "Blob-Namen parsen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Blob-Namen parsen": {
+      "main": [
+        [
+          {
+            "node": "AUFGABE 01 – Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AUFGABE 01 – Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Ergebnis prüfen",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Bild analysieren",
+            "node": "AUFGABE 02 – HTTP Request: Blob herunterladen",
             "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AUFGABE 02 – HTTP Request: Blob herunterladen": {
+      "main": [
+        [
+          {
+            "node": "AUFGABE 03 – Switch: PDF oder Bild?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AUFGABE 03 – Switch: PDF oder Bild?": {
+      "main": [
+        [
+          {
+            "node": "AUFGABE 04 – Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AUFGABE 06c – Bild analysieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AUFGABE 04 – Extract from File": {
+      "main": [
+        [
+          {
+            "node": "AUFGABE 05 – IF: Digital oder Scan?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AUFGABE 05 – IF: Digital oder Scan?": {
+      "main": [
+        [
+          {
+            "node": "AUFGABE 06a – Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AUFGABE 06b – Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AUFGABE 06a – Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "AUFGABE 07 – Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AUFGABE 06b – Stop and Error": {
+      "main": [
+        [
+          {
+            "node": "AUFGABE 01 – Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AUFGABE 06c – Bild analysieren": {
+      "main": [
+        [
+          {
+            "node": "AUFGABE 06d – Code: JSON parsen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AUFGABE 06d – Code: JSON parsen": {
+      "main": [
+        [
+          {
+            "node": "AUFGABE 07 – Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AUFGABE 07 – Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AUFGABE 08 – HTTP Request: Ergebnis hochladen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AUFGABE 08 – HTTP Request: Ergebnis hochladen": {
+      "main": [
+        [
+          {
+            "node": "Ergebnis merken",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ergebnis merken": {
+      "main": [
+        [
+          {
+            "node": "AUFGABE 01 – Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ergebnis prüfen": {
+      "main": [
+        [
+          {
+            "node": "Scoreboard – Ergebnis eintragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AUFGABE 06a – Azure AI Foundry Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AUFGABE 06a – Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AUFGABE 06c – Azure AI Foundry Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AUFGABE 06c – Bild analysieren",
+            "type": "ai_languageModel",
             "index": 0
           }
         ]
       ]
     }
   },
-  "pinData": {},
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "62e67f112e41a53243506af924f555d3c99962e89a31918749276d3b841f2877"
-  }
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
 }
