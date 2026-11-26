@@ -6,7 +6,10 @@
 
 ## Ziel des Workshops
 
-Am Ende des Tages baut ihr eigene Workflows in n8n: Daten holen, prüfen, umbauen, weitergeben, mit KI anreichern. Und ihr könnt einschätzen, welcher Prozess bei euch ein guter erster Kandidat für Automatisierung ist.
+- **Grundverständnis für n8n:** Ihr wisst, was n8n kann und wo seine Grenzen liegen.
+- **Nodes einsetzen:** Ihr baut eigene Workflows, die Daten holen, prüfen, umbauen, weitergeben und mit KI anreichern.
+- **Prozesse optimieren:** Ihr erkennt, welche Abläufe sich für Automatisierung eignen und wo ein guter erster Kandidat bei euch steckt.
+- **Spielerisch und hands-on:** Wenig Folien, viel selbst bauen, mit Challenges und Scoreboard.
 
 ## Warum n8n?
 
