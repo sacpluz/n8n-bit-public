@@ -82,18 +82,18 @@ Ihr arbeitet heute auf der **n8n-Enterprise-Plattform von bridgingIT**: selbst b
 | Zeit | Was | Wer |
 |---|---|---|
 | 09:00 | Intro | Sascha |
-| 09:10 | Modul 0 – UI, JSON & Data Mapping | Sascha |
-| 09:35 | Modul 1 – Data 1 | Sascha |
+| 09:10 | [Modul 0](modul-00-grundlagen/README.md) – UI, JSON & Data Mapping | Sascha |
+| 09:35 | [Modul 1](modul-01-data-1/README.md) – Data 1 | Sascha |
 | 10:20 | ☕ Pause | |
-| 10:35 | Modul 2 – Data 2 | Timo |
-| 11:00 | Modul 3 – Workflows steuern | Timo |
-| 11:30 | Modul 4 – Triggers | Sascha |
+| 10:35 | [Modul 2](modul-02-data-2/README.md) – Data 2 | Timo |
+| 11:00 | [Modul 3](modul-03-workflows-steuern/README.md) – Workflows steuern | Timo |
+| 11:30 | [Modul 4](modul-04-triggers/README.md) – Triggers | Sascha |
 | 12:00 | 🍽 Mittagspause | |
-| 12:45 | Modul 5 – Error Handling (Demo) | Sascha |
-| 13:00 | Modul 6 – Files | Timo |
+| 12:45 | [Modul 5](modul-05-error-handling/README.md) – Error Handling (Demo) | Sascha |
+| 13:00 | [Modul 6](modul-06-files/README.md) – Files | Timo |
 | 13:40 | ☕ Pause | |
-| 13:55 | Modul 7 – AI + Model | Sascha |
-| 14:35 | Modul 8 – AI + Structured Data (Demo) | Sascha |
+| 13:55 | [Modul 7](modul-07-ai-model/README.md) – AI + Model | Sascha |
+| 14:35 | [Modul 8](modul-08-ai-structured-data/README.md) – AI + Structured Data (Demo) | Sascha |
 | 14:45 | Feedback | Sascha |
 | 14:50 | Offene Zeit: Beispiele anschauen oder selbst bauen | beide |
 | 15:00 | Ende (früher fertig ist auch gut) | |
@@ -136,7 +136,7 @@ Ihr arbeitet heute auf der **n8n-Enterprise-Plattform von bridgingIT**: selbst b
 1. n8n öffnen und den eigenen Ordner finden.
 2. Workflow **Modul 0** öffnen.
 3. Im Node `AUFGABE 0 – Namen eintragen` steht euer Name.
-4. Handout von Modul 0 im zweiten Tab öffnen.
+4. Handout von [Modul 0](modul-00-grundlagen/README.md) im zweiten Tab öffnen.
 
 Klappt etwas nicht: ✋ Hand heben.
 
