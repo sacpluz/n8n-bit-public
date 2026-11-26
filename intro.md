@@ -110,13 +110,12 @@ Die erste Runde lief im Mai 2026. Aus eurem Feedback und dem Umzug auf die eigen
 | 11:00 | [Modul 3](modul-03-workflows-steuern/README.md) – Workflows steuern | Timo |
 | 11:30 | [Modul 4](modul-04-triggers/README.md) – Triggers | Sascha |
 | 12:00 | 🍽 Mittagspause | |
-| 12:45 | [Modul 5](modul-05-error-handling/README.md) – Error Handling (Demo) | Sascha |
-| 13:00 | [Modul 6](modul-06-files/README.md) – Files | Timo |
-| 13:40 | ☕ Pause | |
-| 13:55 | [Modul 7](modul-07-ai-model/README.md) – AI + Model | Sascha |
-| 14:35 | [Modul 8](modul-08-ai-structured-data/README.md) – AI + Structured Data (Demo) | Sascha |
-| 14:45 | Feedback | Sascha |
-| 14:50 | Offene Zeit: Beispiele anschauen oder selbst bauen | beide |
+| 13:00 | [Modul 5](modul-05-error-handling/README.md) – Error Handling (Demo) | Sascha |
+| 13:15 | [Modul 6](modul-06-files/README.md) – Files | Timo |
+| 13:55 | ☕ Pause | |
+| 14:05 | [Modul 7](modul-07-ai-model/README.md) – AI + Model | Sascha |
+| 14:45 | [Modul 8](modul-08-ai-structured-data/README.md) – AI + Structured Data (Demo) | Sascha |
+| 14:55 | Feedback | Sascha |
 | 15:00 | Ende (früher fertig ist auch gut) | |
 
 ---
