@@ -50,17 +50,17 @@ Den [Enterprise-Ausblick](enterprise-ausblick.md) gibt es zum Nachlesen.
 
 ## Module
 
-| # | Modul | Handout |
-|---|---|---|
-| 0 | Grundlagen: UI, JSON & Data Mapping | [modul-00-grundlagen](modul-00-grundlagen/README.md) |
-| 1 | Data 1: Lead Qualification | [modul-01-data-1](modul-01-data-1/README.md) |
-| 2 | Data 2: Datenqualität | [modul-02-data-2](modul-02-data-2/README.md) |
-| 3 | Workflows steuern | [modul-03-workflows-steuern](modul-03-workflows-steuern/README.md) |
-| 4 | Triggers | [modul-04-triggers](modul-04-triggers/README.md) |
-| 5 | Error Handling | [modul-05-error-handling](modul-05-error-handling/README.md) |
-| 6 | Files | [modul-06-files](modul-06-files/README.md) |
-| 7 | AI + Model | [modul-07-ai-model](modul-07-ai-model/README.md) |
-| 8 | AI + Structured Data | [modul-08-ai-structured-data](modul-08-ai-structured-data/README.md) |
+| # | Modul | Handout | Wer |
+|---|---|---|---|
+| 0 | Grundlagen: UI, JSON & Data Mapping | [modul-00-grundlagen](modul-00-grundlagen/README.md) | Sascha |
+| 1 | Data 1: Lead Qualification | [modul-01-data-1](modul-01-data-1/README.md) | Sascha |
+| 2 | Data 2: Datenqualität | [modul-02-data-2](modul-02-data-2/README.md) | Timo |
+| 3 | Workflows steuern | [modul-03-workflows-steuern](modul-03-workflows-steuern/README.md) | Timo |
+| 4 | Triggers | [modul-04-triggers](modul-04-triggers/README.md) | Sascha |
+| 5 | Error Handling | [modul-05-error-handling](modul-05-error-handling/README.md) | Sascha |
+| 6 | Files | [modul-06-files](modul-06-files/README.md) | Timo |
+| 7 | AI + Model | [modul-07-ai-model](modul-07-ai-model/README.md) | Sascha |
+| 8 | AI + Structured Data | [modul-08-ai-structured-data](modul-08-ai-structured-data/README.md) | Sascha |
 
 ## Weiterlesen
 

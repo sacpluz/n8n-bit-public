@@ -20,17 +20,21 @@
 
 ## n8n oder Claude Code?
 
-Beides automatisiert mit KI, aber für unterschiedliche Aufgaben.
+Beide können KI-Agenten laufen lassen. Der Unterschied liegt darin, **wer den Ablauf festlegt**: In n8n legt ihr ihn fest, und die KI entscheidet nur in einzelnen Nodes. In Claude Code plant der Agent den Weg selbst.
 
-| | **n8n** | **Claude Code (Agent)** |
+| | **n8n** | **Claude Code** |
 |---|---|---|
-| **Was es ist** | Workflow-Plattform: Ablauf aus Nodes, läuft dauerhaft auf einem Server | KI-Agent, der im Dialog arbeitet: liest, plant, schreibt Code, führt Befehle aus |
-| **Ablauf** | fest vorgegeben, jedes Mal gleich | entscheidet selbst, welche Schritte nötig sind |
-| **Start** | Trigger: Formular, Webhook, Zeitplan, E-Mail, Chat | jemand gibt eine Aufgabe |
-| **Stärke** | wiederkehrende Prozesse, viele Systeme verbinden, Betrieb und Überwachung | einmalige oder offene Aufgaben: Code, Analyse, Recherche, Dokumente |
-| **Kontrolle** | jeder Schritt sichtbar, Ergebnis vorhersagbar | flexibel, das Ergebnis prüft ein Mensch |
+| **Was es ist** | Workflow-Plattform: ihr baut den Ablauf aus Nodes, die Instanz führt ihn aus | KI-Agent von Anthropic („agentic coding tool“): liest Dateien, schreibt Code, führt Befehle aus. Läuft im Terminal, in der IDE, in der Desktop-App, im Browser |
+| **Wer steuert** | der Workflow. Ein AI-Agent-Node darf innerhalb seines Schritts selbst Tools wählen, aber nur die, die ihr ihm gebt | das Modell. Es entscheidet bei jeder Aufgabe neu, welche Schritte und Werkzeuge es braucht |
+| **Start** | Trigger: Formular, Webhook, Zeitplan, E-Mail, Chat | meist eine Aufgabe im Dialog. Geht auch ohne Dialog: per Kommandozeile (`claude -p`), in GitHub Actions oder als geplante Aufgabe (noch Vorschau) |
+| **Systeme anbinden** | über 1.000 Integrationen als fertige Nodes, Credentials zentral | über MCP-Server und Kommandozeilen-Werkzeuge, meist pro Arbeitsplatz eingerichtet |
+| **Nachvollziehen** | jede Ausführung mit Ein- und Ausgabe pro Node, Error-Workflow, Freigabe-Schritt vor heiklen KI-Aktionen (Human in the Loop) | Gesprächsverlauf und Änderungen (z. B. im Git-Diff). Jeder Lauf kann anders ausfallen, das Ergebnis prüft ein Mensch |
+| **Betrieb im Unternehmen** | Rollen und Projekte, SSO, Git-Umgebungen, externe Secrets, Log-Streaming (Enterprise) | Rechte-Modi und Hooks begrenzen, was der Agent darf. Gedacht für Arbeit mit Mensch im Blick, nicht als Prozess-Engine |
+| **Gut für** | wiederkehrende Prozesse mit klaren Regeln, die unbeaufsichtigt laufen sollen | Software entwickeln, Analysen, Recherche, Dokumente, einmalige oder offene Aufgaben |
 
-**Faustregel:** Läuft es oft und immer gleich → n8n. Ist jede Aufgabe anders und braucht Nachdenken → Claude Code. Beides geht auch zusammen: Claude Code hilft beim Bauen von Workflows und Code-Nodes, n8n betreibt sie.
+**Faustregel:** Gleicher Ablauf, oft, unbeaufsichtigt → n8n. Jede Aufgabe anders, braucht Nachdenken, ein Mensch schaut drauf → Claude Code.
+
+**Zusammen:** Über MCP sprechen beide miteinander. Claude kann freigegebene n8n-Workflows als Werkzeug aufrufen und (ab n8n 2.13) Workflows bauen oder ändern. Umgekehrt kann ein n8n-Agent die Tools eines MCP-Servers nutzen. Ein typischer Weg: mit Claude Code den Workflow oder einen Code-Node entwerfen, in n8n betreiben.
 
 ## Unsere Plattform
 
