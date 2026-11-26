@@ -40,6 +40,27 @@ Beide können KI-Agenten laufen lassen. Der Unterschied liegt darin, **wer den A
 
 Ihr arbeitet heute auf der **n8n-Enterprise-Plattform von bridgingIT**: selbst betrieben in Azure (Region Schweden), die KI-Modelle kommen aus Azure AI Foundry, Dateien aus Azure Blob Storage. Die Daten bleiben in unserer eigenen Umgebung. Was es für den produktiven Einsatz darüber hinaus braucht, steht im [Enterprise-Ausblick](enterprise-ausblick.md).
 
+## Training v2.0: Was ist neu?
+
+Die erste Runde lief im Mai 2026. Aus eurem Feedback und dem Umzug auf die eigene Plattform ist diese Fassung entstanden.
+
+**Aus dem Feedback:**
+
+- **Neues Modul 0** für UI, JSON und Data Mapping. Das hat in Modul 1 damals am meisten Zeit gekostet.
+- **Handouts im GitHub-Repo** statt in Sticky Notes: im zweiten Tab offen, Code per Knopf kopieren.
+- **Alles vorverdrahtet:** Ihr füllt nur Einstellungen aus und müsst nichts einrichten. Die Credentials sind schon angelegt.
+- **Node „Ergebnis prüfen“** in jeder Challenge sagt euch, was noch nicht stimmt, dazu eine Fehlertabelle im Handout.
+- **„Schon fertig?“-Aufgaben** für alle, die schneller sind.
+- **Scoreboard** als gemeinsames Google Sheet, die Abgabe geht automatisch dorthin.
+- **Ein ganzer Tag** mit festem Ablauf pro Modul (Erklärung, Aufgabe, Besprechung) und zwei Trainern.
+- **Enterprise-Ausblick:** Was es für den produktiven Einsatz braucht.
+
+**Eigene Plattform:**
+
+- Die Instanz läuft auf der **bridgingIT-n8n-Enterprise-Plattform** in Azure statt in der n8n-Cloud.
+- KI-Modelle kommen aus **Azure AI Foundry** (`gpt-5-mini`) statt von Google Gemini.
+- Dateien in Modul 6 liest n8n direkt aus **Azure Blob Storage**, ohne eigene Zugangsdaten.
+
 ---
 
 ## Das Setting
