@@ -4,6 +4,37 @@
 
 ---
 
+## Ziel des Workshops
+
+Am Ende des Tages baut ihr eigene Workflows in n8n: Daten holen, prüfen, umbauen, weitergeben, mit KI anreichern. Und ihr könnt einschätzen, welcher Prozess bei euch ein guter erster Kandidat für Automatisierung ist.
+
+## Warum n8n?
+
+- **Prozesse statt Einzelaufgaben:** n8n verbindet Systeme (E-Mail, Formulare, APIs, Dateien, KI-Modelle) zu einem Ablauf, der von selbst startet und jedes Mal gleich läuft.
+- **Sichtbar und nachvollziehbar:** Jeder Schritt ist ein Node, jede Ausführung lässt sich mit Ein- und Ausgaben nachlesen. Auch wer nicht programmiert, versteht den Ablauf.
+- **KI kontrolliert einsetzen:** Das Modell erledigt einen klar abgegrenzten Schritt (Rechnung lesen, Anfrage sortieren), der Rest bleibt feste Logik.
+- **Betreibbar:** Workflows laufen auf einer eigenen Instanz, mit Rechten, Credentials und Fehlerbehandlung. So wird aus einem Experiment ein Prozess im Unternehmen.
+
+## n8n oder Claude Code?
+
+Beides automatisiert mit KI, aber für unterschiedliche Aufgaben.
+
+| | **n8n** | **Claude Code (Agent)** |
+|---|---|---|
+| **Was es ist** | Workflow-Plattform: Ablauf aus Nodes, läuft dauerhaft auf einem Server | KI-Agent, der im Dialog arbeitet: liest, plant, schreibt Code, führt Befehle aus |
+| **Ablauf** | fest vorgegeben, jedes Mal gleich | entscheidet selbst, welche Schritte nötig sind |
+| **Start** | Trigger: Formular, Webhook, Zeitplan, E-Mail, Chat | jemand gibt eine Aufgabe |
+| **Stärke** | wiederkehrende Prozesse, viele Systeme verbinden, Betrieb und Überwachung | einmalige oder offene Aufgaben: Code, Analyse, Recherche, Dokumente |
+| **Kontrolle** | jeder Schritt sichtbar, Ergebnis vorhersagbar | flexibel, das Ergebnis prüft ein Mensch |
+
+**Faustregel:** Läuft es oft und immer gleich → n8n. Ist jede Aufgabe anders und braucht Nachdenken → Claude Code. Beides geht auch zusammen: Claude Code hilft beim Bauen von Workflows und Code-Nodes, n8n betreibt sie.
+
+## Unsere Plattform
+
+Ihr arbeitet heute auf der **n8n-Enterprise-Plattform von bridgingIT**: selbst betrieben in Azure (Region Schweden), die KI-Modelle kommen aus Azure AI Foundry, Dateien aus Azure Blob Storage. Die Daten bleiben in unserer eigenen Umgebung. Was es für den produktiven Einsatz darüber hinaus braucht, steht im [Enterprise-Ausblick](enterprise-ausblick.md).
+
+---
+
 ## Das Setting
 
 | Was | Wie |
@@ -11,7 +42,7 @@
 | **Format** | Online in Microsoft Teams, ein Tag, alles hands-on |
 | **Gruppe** | höchstens 12 Teilnehmende, **jede Person arbeitet für sich** an ihrem eigenen Workflow |
 | **Trainer** | Timo und Sascha, einer erklärt, einer hilft in den Breakout-Räumen |
-| **Werkzeug** | eine gemeinsame n8n-Cloud-Instanz, jede Person hat einen eigenen Ordner |
+| **Werkzeug** | eine gemeinsame Instanz der bridgingIT-n8n-Enterprise-Plattform, jede Person hat einen eigenen Ordner |
 | **Material** | Handouts und Vorlagen im öffentlichen GitHub-Repo, zum Mitnehmen nach dem Workshop |
 | **Wettbewerb** | Scoreboard pro Modul, aber ohne Siegerehrung: Es geht ums Lernen |
 | **Tipp** | Eine Maus macht das Verbinden von Nodes viel leichter |
@@ -41,24 +72,24 @@
 
 ## Der Tag
 
-| Zeit | Was |
-|---|---|
-| 09:00 | Intro |
-| 09:10 | Modul 0 – UI, JSON & Data Mapping |
-| 09:35 | Modul 1 – Data 1 |
-| 10:20 | ☕ Pause |
-| 10:35 | Modul 2 – Data 2 |
-| 11:00 | Modul 3 – Workflows steuern |
-| 11:30 | Modul 4 – Triggers |
-| 12:00 | 🍽 Mittagspause |
-| 12:45 | Modul 5 – Error Handling (Demo) |
-| 13:00 | Modul 6 – Files |
-| 13:40 | ☕ Pause |
-| 13:55 | Modul 7 – AI + Model |
-| 14:35 | Modul 8 – AI + Structured Data (Demo) |
-| 14:45 | Feedback |
-| 14:50 | Offene Zeit: Beispiele anschauen oder selbst bauen |
-| 15:00 | Ende (früher fertig ist auch gut) |
+| Zeit | Was | Wer |
+|---|---|---|
+| 09:00 | Intro | Sascha |
+| 09:10 | Modul 0 – UI, JSON & Data Mapping | Sascha |
+| 09:35 | Modul 1 – Data 1 | Sascha |
+| 10:20 | ☕ Pause | |
+| 10:35 | Modul 2 – Data 2 | Timo |
+| 11:00 | Modul 3 – Workflows steuern | Timo |
+| 11:30 | Modul 4 – Triggers | Sascha |
+| 12:00 | 🍽 Mittagspause | |
+| 12:45 | Modul 5 – Error Handling (Demo) | Sascha |
+| 13:00 | Modul 6 – Files | Timo |
+| 13:40 | ☕ Pause | |
+| 13:55 | Modul 7 – AI + Model | Sascha |
+| 14:35 | Modul 8 – AI + Structured Data (Demo) | Sascha |
+| 14:45 | Feedback | Sascha |
+| 14:50 | Offene Zeit: Beispiele anschauen oder selbst bauen | beide |
+| 15:00 | Ende (früher fertig ist auch gut) | |
 
 ---
 
