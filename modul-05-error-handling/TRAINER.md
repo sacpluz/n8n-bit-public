@@ -19,6 +19,7 @@ Das Modul ist keine Pipeline, sondern mehrere unabhängige Demo-Blöcke auf dem 
 | 5 | **Error Trigger Workflow** | `Error Trigger` → `Log Error` und `Gmail – Admin benachrichtigen` |
 | 6 | **AI Agent** | `AI Agent` mit `Azure AI Foundry Chat Model – Primär` und `Azure AI Foundry Chat Model – Fallback`; `AI Agent – Tool Fehlerbehandlung` mit `Gmail – Send Email Tool (Deaktiviert)` |
 | 7 | **Debug Helper und Execution Log** | `DebugHelper – throwError` |
+| 8 | **Stille Fehler** (grün, aber falsch) | Block unten: `Stille Fehler – …`, `IF – Empfänger leer?`, `Code – Pflichtfelder prüfen`, `Filter – Nur Kunden aus München …` |
 
 ---
 
@@ -81,7 +82,18 @@ Wirft absichtlich einen Fehler mit eigener, lesbarer Meldung. Im Workflow: Kunde
 
 Ein **eigener** Workflow, der startet, wenn ein anderer Workflow scheitert. Einrichten: im fehleranfälligen Workflow **⋯ → Settings → Error Workflow** diesen Workflow auswählen. Der Error Workflow selbst muss nicht aktiv sein.
 
-Im Workflow: `Error Trigger` → `Log Error` (Google Sheets: Zeit, Workflow, Link, Node, Meldung) und `Gmail – Admin benachrichtigen`.
+Fertiger Error Workflow zum Importieren: [`modul-05-error-workflow.json`](modul-05-error-workflow.json) (`Error Trigger` → `Fehler aufbereiten` → `Gmail – Admin benachrichtigen`). `Fehler aufbereiten` hat Fallbacks für beide Datenformen (Lauf gescheitert / Trigger gescheitert), am `Error Trigger` hängen Beispieldaten, damit *Execute workflow* ohne echten Fehler etwas zeigt.
+
+**Einstellungen:**
+
+| Wo | Einstellung | Wert |
+|---|---|---|
+| Error Workflow | importieren, speichern | muss **nicht** aktiv sein |
+| Error Workflow, `Gmail – Admin benachrichtigen` | To | eigene Adresse (`vorname.nachname@bridging-it.de`) |
+| Überwachter Workflow, ⋯ → **Settings** | Error Workflow | `VORLAGE – Modul 05 – Error Workflow` |
+| Überwachter Workflow | aktiv | ja (Webhook, Schedule, Formular …) |
+
+Im Modul-Workflow steht zusätzlich der alte Block: `Error Trigger` → `Log Error` (Google Sheets) und `Gmail – Admin benachrichtigen`.
 
 **Felder im Error Trigger:**
 
@@ -131,6 +143,33 @@ Ein Agent kann an drei Stellen scheitern: Der Modell-Anbieter fällt aus, ein To
 Danach den Debug Helper entfernen oder deaktivieren. Er wirft bei jedem Lauf einen Fehler.
 
 **Execution Log:** Unter **Executions** lässt sich jeder vergangene Lauf öffnen. **Debug in Editor** lädt die Daten eines gescheiterten Laufs in den Editor. So lassen sich Fehler aus dem Betrieb nachstellen, die lokal schwer zu reproduzieren sind. Läufe aus dem Editor sind als Test markiert, produktive Läufe nicht.
+
+## 8 · Stille Fehler: grün, aber falsch
+
+Das häufigste Problem im Betrieb: Der Workflow läuft grün durch, das Ergebnis ist aber falsch. Ein Mapping auf ein Feld, das es nicht gibt, ist für n8n **kein Fehler**: Die Expression ergibt `null` bzw. leer, der Node läuft weiter. Ein Filter ohne Treffer liefert 0 Items, der Zweig endet einfach. Kein Error Workflow, keine Meldung.
+
+**Lösung:** Festlegen, was „falsch“ ist, und daraus einen echten Fehler machen. Erst dann greift der Error Workflow.
+
+| Schritt | Node | Was man sieht |
+|---|---|---|
+| 1 | `Stille Fehler – Mapping mit Tippfehler` | grün, aber `empfaenger` = `null` (`$json.emial` statt `$json.email`) |
+| 2 | `IF – Empfänger leer?` → `Stop and Error – Mapping unvollständig` | rot, mit lesbarer Meldung |
+| 3 | `Code – Pflichtfelder prüfen` | prüft mehrere Felder und das E-Mail-Format auf einmal, wirft einen Fehler mit Liste |
+| 4 | `Stille Fehler – Folgenode (läuft NICHT)` | Filter liefert 0 Items, Folgenode läuft nie, trotzdem grün |
+| 5 | `Filter – Nur Kunden aus München (Always Output Data)` → `IF – Treffer vorhanden?` → `Stop and Error – Keine Daten` | Always Output Data gibt ein leeres Item aus, das IF fängt es ab |
+
+Am 26.11.2026 auf der Instanz getestet (Testkopien mit Webhook): Schritt 1–5 verhalten sich wie beschrieben, korrektes Mapping läuft in `Stille Fehler – Mail senden (Platzhalter)`.
+
+**Weitere Stellen, an denen Fehler still bleiben:**
+- **On Error = Continue** schluckt echte Fehler. Nur bewusst einsetzen, roten Ausgang anschließen.
+- **HTTP Request**: API antwortet `200` mit `{"success": false}`. Das Feld explizit prüfen.
+- **KI-Nodes**: Structured Output Parser mit Schema, dann gibt es bei falschem Format einen echten Fehler.
+- **Nachvollziehen**: `$execution.customData.set('kunde', $json.id)` in einer Code-Node, dann lassen sich Läufe unter *Executions* filtern.
+
+**Frage:** Warum merkt n8n das nicht selbst?
+**Antwort:** n8n weiß nicht, was fachlich richtig ist. Ein leeres Feld kann gewollt sein. Die Regel muss man selbst bauen.
+
+**Merksatz:** Grün heißt nur „technisch gelaufen“, nicht „fachlich richtig“.
 
 ---
 

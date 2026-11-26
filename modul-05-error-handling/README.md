@@ -2,28 +2,40 @@
 
 > 💡 Handout im **zweiten Browser-Tab** offen lassen.
 
-**Workflow-Datei:** [`modul-05-error-handling.json`](modul-05-error-handling.json)
+**Workflow-Dateien:**
+
+| Datei | Was |
+|---|---|
+| [`modul-05-error-handling.json`](modul-05-error-handling.json) | Demo-Blöcke: On Error, Retry, Stop and Error, AI Agent, Debug Helper, **Stille Fehler** |
+| [`modul-05-error-workflow.json`](modul-05-error-workflow.json) | Eigener Error Workflow (Error Trigger → Fehler aufbereiten → Gmail) |
 
 **Erklärungen zum Modul** (was der Trainer per Bildschirmfreigabe in Teams zeigt, zum Nachlesen): [TRAINER.md](TRAINER.md)
 
 ---
 
-# 🛠️ Setup Guide  
-**Author:** [Nate Herk](https://www.youtube.com/@nateherk)
+# Error Workflow einrichten
 
----
-### 1️⃣ Link This as Your Error Workflow  
-- Go to **Settings** → **Error Workflow** → Select this workflow as your global error handler.
-- The parent workflow must be active.
----
+1. `modul-05-error-workflow.json` importieren und speichern. Er muss **nicht** aktiv sein.
+2. Im Node `Gmail – Admin benachrichtigen` die eigene Adresse eintragen.
+3. Im Workflow, der überwacht werden soll: ⋯ (oben rechts) → **Settings** → **Error Workflow** → `VORLAGE – Modul 05 – Error Workflow` → **Save**.
 
-#### 2️⃣ Error Logger (Google Sheets)  
-🔗 **[Make a copy of the template](https://docs.google.com/spreadsheets/d/1Aiz1cpv1k6Qlmp1Cjmj0ZtNuG6fC_cG24O_XaiP8NOs/edit?usp=sharing)**  
-- Set up your Google Sheets credentials  
-- Connect your Google credential  
-- Customize the sheet as needed (optional)
----
+| Einstellung | Wert |
+|---|---|
+| Error Workflow (im überwachten Workflow) | `VORLAGE – Modul 05 – Error Workflow` |
+| To (`Gmail – Admin benachrichtigen`) | `vorname.nachname@bridging-it.de` |
 
-#### 3️⃣ Slack Notifications (Optional)  
-- Connect your Slack credential in the Slack node  
-- Choose a channel or user to send error alerts to
+**Wichtig:** Der Error Workflow startet nur bei **produktiven** Läufen (aktiver Workflow mit Webhook, Schedule, Formular …), nicht bei *Execute workflow* im Editor. Zum Ausprobieren ohne echten Fehler: Im Error Workflow hat der `Error Trigger` Beispieldaten, also einfach *Execute workflow*.
+
+# Stille Fehler: grün, aber falsch
+
+Ein Mapping auf ein Feld, das es nicht gibt (`$json.emial` statt `$json.email`), oder ein Filter ohne Treffer ist für n8n **kein Fehler**. Der Workflow läuft grün durch, und niemand merkt etwas. Der Error Workflow startet nur bei echten Fehlern.
+
+**Deshalb:** Vor dem wichtigen Schritt (Mail senden, CRM schreiben) selbst prüfen und daraus einen echten Fehler machen.
+
+| Muster | Nodes im Workflow |
+|---|---|
+| Feld leer → Fehler | `IF – Empfänger leer?` → `Stop and Error – Mapping unvollständig` |
+| Mehrere Felder auf einmal prüfen | `Code – Pflichtfelder prüfen` |
+| 0 Items abfangen | Filter mit **Settings → Always Output Data** → `IF – Treffer vorhanden?` → `Stop and Error – Keine Daten` |
+
+> **Grün heißt nur „technisch gelaufen“, nicht „fachlich richtig“.**

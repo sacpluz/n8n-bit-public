@@ -1,0 +1,171 @@
+{
+  "name": "VORLAGE – Modul 05 – Error Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "color": 4,
+        "width": 520,
+        "height": 620,
+        "content": "## Error Workflow – Einrichten\n\n**1. Diesen Workflow importieren und speichern.**\nEr muss **nicht** aktiv sein.\n\n**2. Im Workflow, der überwacht werden soll:**\n⋯ (oben rechts) → **Settings** → **Error Workflow** → diesen Workflow auswählen → **Save**.\n\n**3. Empfänger** im Node `Gmail – Admin benachrichtigen` eintragen.\n\n**Wichtig:**\n- Startet nur bei **produktiven** Läufen (aktiver Workflow: Webhook, Schedule, Formular …), **nicht** bei *Execute workflow* im Editor.\n- Stille Fehler (leeres Mapping, 0 Items) lösen ihn nur aus, wenn ihr sie vorher mit **Stop and Error** oder einer **Code-Node** in echte Fehler verwandelt.\n- Zum Ausprobieren ohne echten Fehler: `Error Trigger` hat Beispieldaten angeheftet → *Execute workflow*.\n\nHandout: https://github.com/sacpluz/n8n-bit-public/blob/main/modul-05-error-handling/README.md"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -320
+      ],
+      "id": "22d5e333-8934-4ed2-ac3a-cb1062688492",
+      "name": "Hinweis – Einrichten"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6c49e3b8-fe45-4517-a9a5-278156367553",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aa6b6411-29bc-4aea-9d34-4277c0002751",
+              "name": "workflow_name",
+              "value": "={{ $json.workflow?.name || 'unbekannt' }}",
+              "type": "string"
+            },
+            {
+              "id": "f535ecf8-1cd9-4d67-ba2c-343a596d8e17",
+              "name": "workflow_id",
+              "value": "={{ $json.workflow?.id || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "70e76a53-1132-4f37-b0a0-c16ecb87b803",
+              "name": "node",
+              "value": "={{ $json.execution?.lastNodeExecuted || $json.execution?.error?.node?.name || $json.trigger?.error?.node?.name || 'unbekannt' }}",
+              "type": "string"
+            },
+            {
+              "id": "2848b490-3471-4dc8-af75-a2f4d871e9d0",
+              "name": "fehler",
+              "value": "={{ $json.execution?.error?.message || $json.trigger?.error?.message || 'keine Meldung' }}",
+              "type": "string"
+            },
+            {
+              "id": "37804c95-539c-4dcf-b453-a747a0d2a97d",
+              "name": "modus",
+              "value": "={{ $json.execution?.mode || ($json.trigger ? 'trigger' : 'unbekannt') }}",
+              "type": "string"
+            },
+            {
+              "id": "25f668c7-280a-44de-ba51-11d4375c5ce1",
+              "name": "link",
+              "value": "={{ $json.execution?.url || 'kein Link (Trigger gescheitert)' }}",
+              "type": "string"
+            },
+            {
+              "id": "3afeddcd-b154-4ac2-bbe5-a4ce9b97720b",
+              "name": "zeit",
+              "value": "={{ $now.setZone('Europe/Berlin').toFormat('dd.MM.yyyy HH:mm:ss') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ],
+      "id": "3492432a-78c0-40f1-bdf3-4c208485f63e",
+      "name": "Fehler aufbereiten",
+      "notes": "Fallbacks, weil die Daten anders aussehen, wenn schon der Trigger scheitert ($json.trigger statt $json.execution).",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "sendTo": "vorname.nachname@bridging-it.de",
+        "subject": "=⚠️ n8n-Fehler in „{{ $json.workflow_name }}“",
+        "emailType": "text",
+        "message": "=Ein Workflow ist fehlgeschlagen.\n\nWorkflow: {{ $json.workflow_name }}\nNode: {{ $json.node }}\nFehler: {{ $json.fehler }}\nZeit: {{ $json.zeit }}\nModus: {{ $json.modus }}\n\nLauf öffnen:\n{{ $json.link }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        480,
+        0
+      ],
+      "id": "4bf77261-7953-4cd4-8371-1f8caa7d5d17",
+      "name": "Gmail – Admin benachrichtigen",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "8lfonAtWfQkxGw6L",
+          "name": "Gmail account BIT"
+        }
+      },
+      "webhookId": "de8165fa-e293-4c30-9491-f0441c31d430",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fehler aufbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fehler aufbereiten": {
+      "main": [
+        [
+          {
+            "node": "Gmail – Admin benachrichtigen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {
+    "Error Trigger": [
+      {
+        "json": {
+          "execution": {
+            "id": "1234",
+            "url": "https://n8n.example/workflow/AbCdEf123/executions/1234",
+            "retryOf": null,
+            "error": {
+              "message": "Mapping unvollständig: Feld \"empfaenger\" ist leer (Kontakt: Erika Musterfrau). Expression in \"Stille Fehler – Mapping mit Tippfehler\" prüfen.",
+              "stack": "NodeOperationError: …"
+            },
+            "lastNodeExecuted": "Stop and Error – Mapping unvollständig",
+            "mode": "webhook"
+          },
+          "workflow": {
+            "id": "AbCdEf123",
+            "name": "Modul 05 – Error Handling (Beispiel)"
+          }
+        }
+      }
+    ]
+  }
+}

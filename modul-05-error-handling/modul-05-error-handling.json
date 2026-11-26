@@ -866,6 +866,329 @@
       ],
       "id": "100a43be-7594-4fe2-8c91-66fea7d425f2",
       "name": "Hinweis – Aufgaben"
+    },
+    {
+      "parameters": {
+        "content": "# STILLE FEHLER – grün, aber falsch\n\n#### Ein Mapping auf ein Feld, das es nicht gibt, ist für n8n **kein Fehler**: Die Expression wird leer, der Node läuft durch, die Ausführung ist grün. Dasselbe gilt für einen Filter ohne Treffer (0 Items). **Lösung:** selbst festlegen, was falsch ist, und daraus mit **IF + Stop and Error** oder einer **Code-Node** einen echten Fehler machen. Erst dann greift der Error Workflow.",
+        "width": 1700,
+        "height": 200,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4096,
+        1440
+      ],
+      "id": "d6dc6024-0384-478d-9dfe-939a027c0948",
+      "name": "Header – Stille Fehler"
+    },
+    {
+      "parameters": {
+        "content": "**So zeigen**\n\n1. `Stille Fehler – Mapping mit Tippfehler` ausführen: grün, aber `empfaenger` ist leer (`$json.emial` statt `$json.email`).\n2. `IF – Empfänger leer?` ausführen: geht in **true** → `Stop and Error – Mapping unvollständig` wird rot.\n3. `Code – Pflichtfelder prüfen`: prüft alle Felder auf einmal.\n4. `Stille Fehler – Folgenode (läuft NICHT)`: Filter liefert 0 Items, der Zweig endet still.\n5. Variante mit **Always Output Data** → `IF – Treffer vorhanden?` → Stop and Error.\n\n**Merksatz:** Grün heißt nur „technisch gelaufen“, nicht „fachlich richtig“.",
+        "width": 380,
+        "height": 560,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4128,
+        1680
+      ],
+      "id": "ea7566b9-f8a0-4bd6-b147-2c2f2b08107c",
+      "name": "Sticky – Stille Fehler Ablauf"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0c84742f-55ec-4f50-afba-48b20e497dc0",
+              "name": "name",
+              "value": "Erika Musterfrau",
+              "type": "string"
+            },
+            {
+              "id": "9205c2ee-16c3-4a9d-a68d-fa4dda986557",
+              "name": "email",
+              "value": "erika.musterfrau@example.com",
+              "type": "string"
+            },
+            {
+              "id": "9edf446f-fa5c-4dd8-bc08-4a14e1ad0ec1",
+              "name": "firma",
+              "value": "Beispiel GmbH",
+              "type": "string"
+            },
+            {
+              "id": "a4108617-791c-48bd-b277-284c39172bd9",
+              "name": "stadt",
+              "value": "Stuttgart",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4576,
+        1720
+      ],
+      "id": "8b796c20-86b3-4033-bac0-a21e89423145",
+      "name": "Stille Fehler – Kontakt laden"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aea7dfc6-95d0-46fc-a137-62a510f8a8b1",
+              "name": "empfaenger",
+              "value": "={{ $json.emial }}",
+              "type": "string"
+            },
+            {
+              "id": "3de9fc4a-5566-4e24-9833-98d75e0fcea2",
+              "name": "name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "52cd727b-67b4-4fc6-ab8d-2b13ce569e08",
+              "name": "betreff",
+              "value": "=Angebot für {{ $json.firma }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4800,
+        1720
+      ],
+      "id": "38ca6d24-e099-4b12-9729-c5c858bc70b9",
+      "name": "Stille Fehler – Mapping mit Tippfehler",
+      "notes": "Absichtlicher Tippfehler: $json.emial statt $json.email. Läuft grün durch, empfaenger ist leer.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "740469c4-6727-4df6-bfac-5c595f76f77c",
+              "leftValue": "={{ $json.empfaenger }}",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5040,
+        1720
+      ],
+      "id": "c9b236a1-a4b5-4a81-b167-0171f898ccb1",
+      "name": "IF – Empfänger leer?"
+    },
+    {
+      "parameters": {
+        "errorMessage": "=Mapping unvollständig: Feld \"empfaenger\" ist leer (Kontakt: {{ $json.name || 'unbekannt' }}). Expression in \"Stille Fehler – Mapping mit Tippfehler\" prüfen."
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        5280,
+        1640
+      ],
+      "id": "b483b369-4a1d-43e5-a062-ce57068670df",
+      "name": "Stop and Error – Mapping unvollständig"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        5280,
+        1800
+      ],
+      "id": "19ba22ca-8ac6-4a59-9829-998a4a81831e",
+      "name": "Stille Fehler – Mail senden (Platzhalter)",
+      "notes": "Hier stünde der Gmail- oder CRM-Node.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pflichtfelder prüfen: macht aus einem stillen Fehler einen echten.\nconst pflicht = ['empfaenger', 'name', 'betreff'];\nconst fehler = [];\n\nfor (const [i, item] of $input.all().entries()) {\n  const j = item.json;\n  for (const feld of pflicht) {\n    if (j[feld] === undefined || j[feld] === null || String(j[feld]).trim() === '') {\n      fehler.push(`Item ${i}: \"${feld}\" ist leer`);\n    }\n  }\n  if (j.empfaenger && !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(j.empfaenger)) {\n    fehler.push(`Item ${i}: \"${j.empfaenger}\" ist keine E-Mail-Adresse`);\n  }\n}\n\nif (fehler.length) {\n  throw new Error('Mapping unvollständig – ' + fehler.join('; '));\n}\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5040,
+        1960
+      ],
+      "id": "f6fc535c-718e-4071-825f-6de537388660",
+      "name": "Code – Pflichtfelder prüfen"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fc869a49-ab57-44a3-bc0c-5d3f0f8be158",
+              "leftValue": "={{ $json.stadt }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "München"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        4800,
+        2200
+      ],
+      "id": "a8fb8980-9854-4fe9-bbbe-587fa47a74fb",
+      "name": "Filter – Nur Kunden aus München"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        5040,
+        2200
+      ],
+      "id": "daae7a7e-9df1-4fdc-a3c6-96c6e2c433d4",
+      "name": "Stille Fehler – Folgenode (läuft NICHT)",
+      "notes": "Filter liefert 0 Items → dieser Node läuft nie, die Ausführung ist trotzdem grün.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e63ac354-fc45-4ac2-8db3-8033298bcbe5",
+              "leftValue": "={{ $json.stadt }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "München"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        4800,
+        2400
+      ],
+      "id": "648fdfe1-c0f3-42b6-9331-d6541ab3281d",
+      "name": "Filter – Nur Kunden aus München (Always Output Data)",
+      "alwaysOutputData": true,
+      "notes": "Settings → Always Output Data ist an: gibt ein leeres Item aus statt 0 Items.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "76badf62-5400-4546-9074-f740faeed5d5",
+              "leftValue": "={{ $json.name }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "rightValue": ""
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5040,
+        2400
+      ],
+      "id": "4a9d0619-3c3b-46e6-a096-27c4e39473fc",
+      "name": "IF – Treffer vorhanden?"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        5280,
+        2320
+      ],
+      "id": "abc3e9d1-7dfa-4151-98d5-7eef12b4ccb4",
+      "name": "Stille Fehler – Weiterverarbeiten"
+    },
+    {
+      "parameters": {
+        "errorMessage": "=Keine Daten: Der Filter hat 0 Treffer geliefert. Eingabe oder Filterbedingung prüfen."
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        5280,
+        2480
+      ],
+      "id": "8304c464-b705-4126-936b-32692e7b0540",
+      "name": "Stop and Error – Keine Daten"
     }
   ],
   "connections": {
@@ -1024,6 +1347,101 @@
           {
             "node": "AI Agent – Tool Fehlerbehandlung",
             "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stille Fehler – Kontakt laden": {
+      "main": [
+        [
+          {
+            "node": "Stille Fehler – Mapping mit Tippfehler",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Filter – Nur Kunden aus München",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Filter – Nur Kunden aus München (Always Output Data)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stille Fehler – Mapping mit Tippfehler": {
+      "main": [
+        [
+          {
+            "node": "IF – Empfänger leer?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code – Pflichtfelder prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF – Empfänger leer?": {
+      "main": [
+        [
+          {
+            "node": "Stop and Error – Mapping unvollständig",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stille Fehler – Mail senden (Platzhalter)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter – Nur Kunden aus München": {
+      "main": [
+        [
+          {
+            "node": "Stille Fehler – Folgenode (läuft NICHT)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter – Nur Kunden aus München (Always Output Data)": {
+      "main": [
+        [
+          {
+            "node": "IF – Treffer vorhanden?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF – Treffer vorhanden?": {
+      "main": [
+        [
+          {
+            "node": "Stille Fehler – Weiterverarbeiten",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop and Error – Keine Daten",
+            "type": "main",
             "index": 0
           }
         ]
