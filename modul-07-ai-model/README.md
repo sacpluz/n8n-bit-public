@@ -10,7 +10,7 @@
 
 Automatisierter Support mit AI
 
-| ⏱ Dauer | ca. 20 Minuten | 10 Nodes | 👤 Einzelarbeit |
+| ⏱ Dauer | ca. 20 Minuten | 8 Nodes | 👤 Einzelarbeit |
 
 ---
 
@@ -30,7 +30,7 @@ Chat-Nachricht
       → [negativ]  Stop and Error
       → [sonst]    Text Classifier
                      → Rechnung          → Information Extractor → GetCustomer → Invoice Answer
-                     → Tech. Problem     → Evaluate Problem → Technical Support Answer
+                     → Tech. Problem     → Technical Support Answer
                      → Feedback          → Answer Feedback
 ```
 
@@ -49,7 +49,7 @@ Chat-Nachricht
 
 ### 2. Text Classifier – Text und Beschreibungen (`Text Classifier`)
 
-Die drei Kategorien sind schon angelegt und ihre Ausgänge verbunden: `Rechnung` → `Information Extractor`, `technisches Problem` → `Evaluate Problem`, `Feedback` → `Answer Feedback`.
+Die drei Kategorien sind schon angelegt und ihre Ausgänge verbunden: `Rechnung` → `Information Extractor`, `technisches Problem` → `Technical Support Answer`, `Feedback` → `Answer Feedback`.
 
 - [ ] Setze das **Text to Classify**-Feld auf: `{{ $('When chat message received').item.json.chatInput }}`
 - [ ] Ergänze bei jeder Kategorie die **Description**:
@@ -111,29 +111,25 @@ Unter **Chat Messages (if Using a Chat Model)** eine Nachricht anlegen:
 
 ---
 
-### 4. Evaluate Problem LLM Chain
-
-Unter **Chat Messages (if Using a Chat Model)** eine Nachricht anlegen:
-
-| Type Name or ID | Message |
-|---|---|
-| System | `Sie sind ein technischer Experte. Ermitteln Sie auf Basis der Benutzereingabe die wahrscheinlichsten technischen Probleme sowie entsprechende Lösungsansätze. Liefern Sie eine tiefgreifende technische Analyse für Ihren Kollegen im First-Level-Support. Antworten Sie nicht direkt an den Benutzer, sondern konzentrieren Sie sich ausschließlich auf das technische Problem.` |
-
-#### 4.1 Technical Support Answer LLM Chain
-Referenziert die Antwort des Nodes Evaluate Problem:
+### 4. Technical Support Answer LLM Chain
+Beantwortet technische Probleme in einem Schritt: Das Modell überlegt die Ursache und antwortet dem Kunden direkt, kurz und mit konkreten Schritten.
 
 | Einstellung | Wert |
 |---|---|
 | Source for Prompt (User Message) | `Define below` |
 | Prompt (User Message) | `{{ $('When chat message received').item.json.chatInput }}` |
 
-Unter **Chat Messages (if Using a Chat Model)**:
+Unter **Chat Messages (if Using a Chat Model)** eine Nachricht anlegen:
 
 | Type Name or ID | Message |
 |---|---|
-| System | `Sie sind Mitarbeiter im First-Level-Support. Sie sind dafür verantwortlich, dem Benutzer zu antworten. Ihr Mitarbeiter aus dem Third-Level-Deep-Tech-Support hat das Problem bereits eingehend analysiert. Hier sind seine Vorschläge zur Anfrage des Benutzers: {{ $json.text }}` |
+| System | `Du arbeitest im technischen Support von bIT. Überlege zuerst für dich, welche Ursache am wahrscheinlichsten ist. Antworte dann direkt dem Kunden: höchstens 5 kurze Stichpunkte mit konkreten Schritten zum Ausprobieren, ohne lange Einleitung. Fehlt dir eine wichtige Information, stelle am Ende genau eine Rückfrage.` |
 
-### 5 Answer Feedback LLM Chain
+> 💡 **Warum so kurz?** Der Chat wartet, bis der ganze Workflow fertig ist. Dauert das länger als etwa 30 Sekunden, bricht die Anmeldung vor unserer n8n-Instanz die Verbindung ab und im Chat erscheint eine HTML-Fehlerseite (`502`). Jeder KI-Aufruf kostet Zeit, lange Antworten auch. Deshalb ein Aufruf statt zwei und eine Längengrenze im Prompt.
+
+---
+
+### 5. Answer Feedback LLM Chain
 Unter **Chat Messages (if Using a Chat Model)**:
 
 | Type Name or ID | Message |
@@ -150,7 +146,8 @@ Unter **Chat Messages (if Using a Chat Model)**:
 ## 💡 Tipps
 
 - **Sentiment Analysis testen**: Schickt zuerst eine neutrale Nachricht — so seht ihr den Output-Aufbau bevor ihr weiter konfiguriert. Manchmal sind technische Probleme negativ :D
-- **Execute Step**: Jeden Node einzeln ausführen bevor ihr weiterbaut. So seht ihr sofort ob die Konfiguration stimmt.
+- **HTML-Code oder `502` im Chat**: Der Workflow hat länger als etwa 30 Sekunden gebraucht. Unter *Executions* nachsehen: Meist ist er trotzdem durchgelaufen, nur die Antwort kam zu spät. Prompts kürzer halten, Antworten begrenzen.
+- **Execute Step**: Jeden Node einzeln einzeln ausführen bevor ihr weiterbaut. So seht ihr sofort ob die Konfiguration stimmt.
 - **Information Extractor Output**: Schaut euch den Output genau an — `$json.output.Name`, `$json.output.Kundennummer` und `$json.output.Rechnungsnummer` müssen exakt so referenziert werden.
 - **Kein passender Datensatz?**: Liefert GetCustomer `gefunden: false`, prüft im Output des Information Extractors, ob Name, Kundennummer oder Rechnungsnummer so ankommen wie in der Tabelle unten (Groß-/Kleinschreibung egal).
 

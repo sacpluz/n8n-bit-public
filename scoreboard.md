@@ -11,7 +11,7 @@ Jeder Challenge-Workflow schickt sein Ergebnis am Ende an ein gemeinsames **Goog
 1. Nur **korrekte** Abgaben kommen in die Wertung.
 2. Unter den korrekten gewinnt die **früheste**.
 3. Pro Name zählt die **früheste korrekte** Abgabe. Mehrfach abgeben schadet nicht und bringt keine zusätzlichen Plätze.
-4. Modul 4: Es gewinnt, wer zuerst **alle vier Trigger** (Formular, Webhook, Schedule, Chat) ausgelöst hat.
+4. Modul 4: Es gewinnt, wer zuerst **alle drei Trigger** (Webhook, Schedule, Chat) ausgelöst hat.
 
 Ein schneller, falscher Workflow bringt nichts. Erst richtig, dann schnell.
 
@@ -30,9 +30,9 @@ Teilnehmer-Workflow
 | **Rangliste** | Tab im Sheet, rechnet aus den Abgaben die Plätze aus |
 
 - Der **Name** steht in Modul 0–3 und 6 im Node `AUFGABE 0 – Namen eintragen` (Feld `name`). Das Setup-Skript füllt ihn vor, sonst tragen ihn die Teilnehmer selbst ein. Fehlt er, meldet `Ergebnis prüfen` das, und das Skript lehnt die Abgabe ab.
-- **Modul 4** hat vier Trigger und keinen gemeinsamen ersten Node. Dort kommt der Name aus dem Workflow-Namen (alles vor dem ersten ` – `). Umbenennen ist die erste Anweisung im Workflow.
+- **Modul 4** hat drei Trigger und keinen gemeinsamen ersten Node. Dort kommt der Name aus dem Workflow-Namen (alles vor dem ersten ` – `). Umbenennen ist die erste Anweisung im Workflow.
 - Die **Zeit** setzt das Apps Script beim Eintragen, also für alle auf derselben Uhr.
-- In Modul 4 schreibt jeder Trigger eine eigene Zeile (`Scoreboard – Formular eintragen` usw.).
+- In Modul 4 schreibt jeder Trigger eine eigene Zeile (`Scoreboard – Webhook eintragen` usw.).
 
 ## Was gewertet wird
 
@@ -42,7 +42,7 @@ Teilnehmer-Workflow
 | 1 | genau die drei richtigen Leads `Qualifiziert` / `Hoch` und die zwei anderen `Abgelehnt` / `Niedrig` sind |
 | 2 | genau die fünf erwarteten Abonnenten in der richtigen Reihenfolge ankommen |
 | 3 | ein bekannter Lieferant und ein Preis größer 0 ankommen. Der Kurs ändert sich täglich, deshalb wird der Betrag nicht fest geprüft |
-| 4 | jeder der vier Trigger einmal ausgelöst hat. Erst dann erscheint der Name in der Rangliste, Platz nach dem Zeitpunkt des vierten Triggers |
+| 4 | jeder der drei Trigger einmal ausgelöst hat. Erst dann erscheint der Name in der Rangliste, Platz nach dem Zeitpunkt des dritten Triggers |
 | 6 | PDF und Bild aus dem Ingest-Container mit richtiger Rechnungsnummer und richtigem Bruttobetrag im Export-Container liegen |
 
 Ob eine Abgabe korrekt ist, entscheidet der Node `Ergebnis prüfen` im Workflow. Er steht als „BEREITS FERTIG – nicht verändern" im Workflow.

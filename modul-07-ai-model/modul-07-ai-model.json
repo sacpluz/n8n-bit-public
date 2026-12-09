@@ -179,24 +179,8 @@
         272
       ],
       "id": "98086d86-f559-44d6-8b80-c8f1f8947499",
-      "name": "Technical Support Answer"
-    },
-    {
-      "parameters": {
-        "messages": {
-          "messageValues": []
-        },
-        "batching": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.chainLlm",
-      "typeVersion": 1.9,
-      "position": [
-        2640,
-        272
-      ],
-      "id": "0303bc67-7705-449e-99cd-1ab095ed0b11",
-      "name": "Evaluate Problem",
-      "alwaysOutputData": true
+      "name": "Technical Support Answer",
+      "notes": "Beantwortet technische Probleme in einem Schritt: Ursache überlegen und kurz antworten. Früher zwei Nodes (Evaluate Problem + Answer), das dauerte im Chat zu lange."
     },
     {
       "parameters": {
@@ -235,18 +219,6 @@
           "name": "Microsoft Foundry (API Key) account 2"
         }
       }
-    },
-    {
-      "parameters": {},
-      "type": "n8n-nodes-base.wait",
-      "typeVersion": 1.1,
-      "position": [
-        2032,
-        272
-      ],
-      "id": "e2e85367-9e0d-470b-8017-7570e60dce73",
-      "name": "Wait",
-      "webhookId": "379ec311-e083-400a-9cfc-d2710fcab40a"
     },
     {
       "parameters": {
@@ -310,27 +282,6 @@
       ],
       "id": "eaa8f4ac-863a-4626-b48e-4bbe3c9b66ec",
       "name": "Azure AI Foundry Chat Model11",
-      "credentials": {
-        "azureOpenAiApi": {
-          "id": "5jZUeTOTpuSSG4FY",
-          "name": "Microsoft Foundry (API Key) account 2"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "model": "gpt-5-mini",
-        "project": "proj-ailz",
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
-      "typeVersion": 1,
-      "position": [
-        2640,
-        448
-      ],
-      "id": "2bbdb300-3416-4e13-82c2-fec9c055c8c2",
-      "name": "Azure AI Foundry Chat Model12",
       "credentials": {
         "azureOpenAiApi": {
           "id": "5jZUeTOTpuSSG4FY",
@@ -493,14 +444,14 @@
       "main": [
         [
           {
-            "node": "Wait",
+            "node": "Text Classifier",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Wait",
+            "node": "Text Classifier",
             "type": "main",
             "index": 0
           }
@@ -508,17 +459,6 @@
         [
           {
             "node": "Stop and Error",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Evaluate Problem": {
-      "main": [
-        [
-          {
-            "node": "Technical Support Answer",
             "type": "main",
             "index": 0
           }
@@ -547,17 +487,6 @@
         ]
       ]
     },
-    "Wait": {
-      "main": [
-        [
-          {
-            "node": "Text Classifier",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Azure AI Foundry Chat Model10": {
       "ai_languageModel": [
         [
@@ -574,17 +503,6 @@
         [
           {
             "node": "Answer Feedback",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Azure AI Foundry Chat Model12": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "Evaluate Problem",
             "type": "ai_languageModel",
             "index": 0
           }
@@ -646,7 +564,7 @@
         ],
         [
           {
-            "node": "Evaluate Problem",
+            "node": "Technical Support Answer",
             "type": "main",
             "index": 0
           }

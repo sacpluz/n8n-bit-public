@@ -10,10 +10,10 @@ Alle Nodes in **Zone 1 – Node Playground** (Notiz *Playground – Übersicht*)
 |---|---|---|
 | 1 | **Schedule Trigger (Playground)** | Zeit-basiert: Intervall und Cron. Läuft von selbst erst, wenn der Workflow aktiv ist |
 | 2 | **Webhook (Playground)** | Push: Test-URL und Production-URL, Methode. *Execute step* wartet auf einen Aufruf |
-| 3 | **On form submission (Playground)** | Push: n8n baut das Formular selbst, Test-URL im Browser öffnen |
+| 3 | **On form submission (Playground)** | Push: n8n baut das Formular selbst. Nur zeigen: Auf der Workshop-Instanz liegt das Formular hinter der Microsoft-Anmeldung und lief am 26.11.2026 nicht, deshalb ist es keine Aufgabe mehr |
 | 4 | **Workflow Input Trigger (Playground)** | Push von innen: ein anderer Workflow ruft diesen auf |
 | 5 | **Gmail Trigger (Playground)**, **Google Drive Trigger (Playground)**, **Google Sheets Trigger (Playground)** | Polling: n8n fragt regelmäßig nach. Deshalb immer mit Verzögerung |
-| 6 | (kein Node) | Chat Trigger gibt es nur einmal pro Workflow, er kommt in Aufgabe 4 |
+| 6 | (kein Node) | Chat Trigger gibt es nur einmal pro Workflow, er kommt in Aufgabe 3 |
 
 Faustregel zum Mitnehmen: **Push reagiert sofort, Polling mit Verzögerung.**
 
@@ -33,7 +33,7 @@ Trigger verändern keine Daten. Sie **starten** einen Workflow, haben keinen Ein
 |---|---|---|---|
 | ⏱️ **Zeit-basiert** | die Uhr | jeden Morgen um 8 ein Report, stündlich eine API abfragen | Schedule Trigger |
 | 🖱️ **Manuell** | ein Mensch per Klick in n8n | Testen, Workflows auf Abruf | Manual Trigger (*Execute workflow*). Nur einer pro Workflow, deshalb nicht im Playground. Ihr kennt ihn aus Modul 0 bis 3 |
-| 🌐 **Event-basiert (Push)** | ein System oder Mensch schickt etwas an n8n | Formular abgeschickt, Kauf in einem Shop, Chat-Nachricht | Webhook, On form submission, Chat Trigger (Aufgabe 4), Workflow Input Trigger, App-Trigger wie Stripe oder Calendly |
+| 🌐 **Event-basiert (Push)** | ein System oder Mensch schickt etwas an n8n | Formular abgeschickt, Kauf in einem Shop, Chat-Nachricht | Webhook, On form submission, Chat Trigger (Aufgabe 3), Workflow Input Trigger, App-Trigger wie Stripe oder Calendly |
 | 🔄 **Polling (Pull)** | n8n fragt selbst regelmäßig nach | jede Minute das Postfach prüfen, neue Zeilen im Sheet | Gmail Trigger, Google Sheets Trigger, Google Drive Trigger, viele weitere App-Trigger |
 
 💡 **Faustregel:** Push reagiert sofort. Polling hat immer eine Verzögerung, höchstens so lang wie das Prüfintervall.
