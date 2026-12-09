@@ -38,103 +38,62 @@ Chat-Nachricht
 
 ## Aufgaben
 
-### 1. Sentiment Analysis – Eingabe konfigurieren (`Sentiment Analysis`)
-- [ ] Setze das **Input**-Feld auf: `{{ $json.chatInput }}`
-- [ ] Technisches Feedback wertet die KI als Negativ, weshalb ein **System Prompt Template** gesetzt werden muss: `Analyze the sentiment based on the tone and language of the message, not the topic. A neutral description of a technical problem should be classified as neutral, even if the topic is negative. Only classify a message as negative if the user is rude, insulting or clearly angry.`
-- [ ] Optional: Aktiviere unter **Add Option** die Einstellung **Include Detailed Results**.
+Prompts, Kategorien und System Messages stehen schon in den Nodes. Ihr sagt jedem Node, mit welchen Daten er arbeitet. Expressions müsst ihr nicht abtippen: Feld links im Input-Panel suchen und ins Eingabefeld **ziehen**. Steht die Chat-Nachricht nicht im Input, oben im Input-Panel den Node `When chat message received` auswählen.
 
-> 💡 **Hinweis:** Der Node hat drei Ausgänge: positiv, neutral, negativ. Der negative Ausgang führt direkt zu *Stop and Error* — unhöfliche Nachrichten brechen den Workflow ab.
-
----
-
-### 2. Text Classifier – Text und Beschreibungen (`Text Classifier`)
-
-Die drei Kategorien sind schon angelegt und ihre Ausgänge verbunden: `Rechnung` → `Information Extractor`, `technisches Problem` → `Technical Support Answer`, `Feedback` → `Answer Feedback`.
-
-- [ ] Setze das **Text to Classify**-Feld auf: `{{ $('When chat message received').item.json.chatInput }}`
-- [ ] Ergänze bei jeder Kategorie die **Description**:
-
-  | Category | Description |
-  |---|---|
-  | `Rechnung` | `Fragen zu einer Rechnung, zum Bezahlstatus oder zu einem gekauften Produkt.` |
-  | `technisches Problem` | `Ein technisches Problem, das gelöst werden muss.` |
-  | `Feedback` | `Positives, neutrales oder negatives Feedback.` |
-
-> 💡 **Hinweis:** Ohne Beschreibung entscheidet das Modell nur nach dem Namen der Kategorie. Die Beschreibung macht die Zuordnung genauer, gerade bei Grenzfällen wie „Mein gekauftes Produkt startet nicht“. Die Ausgänge folgen der Reihenfolge der Kategorien: Ausgang 0 = Rechnung, 1 = technisches Problem, 2 = Feedback. Kategorien also nicht umsortieren.
-
----
-
-### 3. Information Extractor LLM Chain – Felder definieren (`Information Extractor`)
-- [ ] Füge folgende **Attributes** hinzu:
-
-  | Name | Description |
-  |---|---|
-  | `Name` | Name des Kunden im Format Vorname Nachname — kann fehlen |
-  | `Kundennummer` | Kundennummer im Format CUST-001 — kann fehlen |
-  | `Rechnungsnummer` | Rechnungsnummer im Format INV-001 — kann fehlen |
-
-> 💡 **Hinweis:** Alle drei Felder sind optional — Kunden nennen manchmal nur ihren Namen, manchmal nur eine Nummer. Der Output landet unter `$json.output.Name`, `$json.output.Kundennummer` und `$json.output.Rechnungsnummer`.
-
----
-
-#### 3.1 GetCustomer – fertig
-
-`GetCustomer` ist ein fertiger Code-Node mit den 10 Testkunden (Tabelle unten). Er sucht den Kunden zu `Name`, `Kundennummer` oder `Rechnungsnummer` aus Aufgabe 3; ein Treffer reicht. Nichts einzustellen.
-
-> 💡 Im echten Betrieb steht hier eine Datenbank-Abfrage (Data Table, Postgres, CRM). Findet `GetCustomer` niemanden, liefert er `gefunden: false`, und die Invoice Answer Chain fragt höflich nach.
-
----
-
-#### 3.2 Invoice Answer Chain
+### 1. Sentiment Analysis – Eingabe (`Sentiment Analysis`)
 
 | Einstellung | Wert |
 |---|---|
-| Source for Prompt (User Message) | `Define below` |
-| Prompt (User Message) | siehe unten |
+| Text to Analyze | `{{ $json.chatInput }}` |
 
-````
-Folgende Rechnungsdaten sind in der Datenbank bekannt:    
-Kundennummer: {{ $json.nr }}
-Rechnungsdatum: {{ $json.date }}
-Bezahlstatus: {{ $json.status }}
-Betrag: {{ $json.amount }} Euro
-Produkt: {{ $json.product }}    
-Beantworte seine ursprüngliche Frage:    
-{{ $('When chat message received').item.json.chatInput }}
-````
-
-Unter **Chat Messages (if Using a Chat Model)** eine Nachricht anlegen:
-
-| Type Name or ID | Message |
-|---|---|
-| System | `Du bist ein freundlicher Support-Mitarbeiter. Du beantwortest Rechnungsfragen ausschließlich auf Basis der Kundendaten die dir übergeben werden. Erfinde keine Daten. Wenn kein passender Datensatz gefunden wurde, bitte den Kunden höflich um mehr Informationen.` |
+> 💡 System Prompt (Stimmung nach Ton, nicht nach Thema) und *Include Detailed Results* sind schon eingestellt. Der Node hat drei Ausgänge: positiv, neutral, negativ. Negativ führt zu *Stop and Error*, unhöfliche Nachrichten brechen ab.
 
 ---
 
-### 4. Technical Support Answer LLM Chain
-Beantwortet technische Probleme in einem Schritt: Das Modell überlegt die Ursache und antwortet dem Kunden direkt, kurz und mit konkreten Schritten.
+### 2. Text Classifier – Eingabe (`Text Classifier`)
 
 | Einstellung | Wert |
 |---|---|
-| Source for Prompt (User Message) | `Define below` |
+| Text to Classify | `{{ $('When chat message received').item.json.chatInput }}` |
+
+> 💡 Die drei Kategorien mit Beschreibung sind schon angelegt und verbunden: `Rechnung` → `Information Extractor`, `technisches Problem` → `Technical Support Answer`, `Feedback` → `Answer Feedback`. Schaut euch die Beschreibungen an: Ohne sie entscheidet das Modell nur nach dem Namen der Kategorie. Kategorien nicht umsortieren, die Ausgänge folgen der Reihenfolge.
+
+---
+
+### 3. Information Extractor – Felder definieren (`Information Extractor`)
+
+Unter **Attributes** drei Felder anlegen:
+
+| Name | Description |
+|---|---|
+| `Name` | `Name des Kunden im Format Vorname Nachname — kann fehlen` |
+| `Kundennummer` | `Kundennummer im Format CUST-001 — kann fehlen` |
+| `Rechnungsnummer` | `Rechnungsnummer im Format INV-001 — kann fehlen` |
+
+> 💡 Alle drei sind optional: Kunden nennen mal den Namen, mal nur eine Nummer. Der Output landet unter `$json.output.Name` usw. `GetCustomer` danach ist fertig: ein Code-Node mit 10 Testkunden statt einer Datenbank. Findet er niemanden, liefert er `gefunden: false`.
+
+---
+
+### 4. Invoice Answer Chain – Kundendaten in den Prompt (`Invoice Answer Chain`)
+
+Der Prompt steht schon, bei zwei Zeilen fehlt der Wert. Die Felder aus dem Input (`GetCustomer`) hinter den Doppelpunkt ziehen:
+
+| Zeile im Prompt | Wert |
+|---|---|
+| `Bezahlstatus:` | `{{ $json.status }}` |
+| `Betrag:` | `{{ $json.amount }}` |
+
+---
+
+### 5. Technical Support Answer – Eingabe (`Technical Support Answer`)
+
+| Einstellung | Wert |
+|---|---|
 | Prompt (User Message) | `{{ $('When chat message received').item.json.chatInput }}` |
 
-Unter **Chat Messages (if Using a Chat Model)** eine Nachricht anlegen:
+> 💡 **Warum ein Schritt und eine Längengrenze in der System Message?** Der Chat wartet, bis der ganze Workflow fertig ist. Dauert das länger als etwa 30 Sekunden, bricht die Anmeldung vor unserer n8n-Instanz die Verbindung ab und im Chat erscheint eine HTML-Fehlerseite (`502`). Jeder KI-Aufruf kostet Zeit, lange Antworten auch.
 
-| Type Name or ID | Message |
-|---|---|
-| System | `Du arbeitest im technischen Support von bIT. Überlege zuerst für dich, welche Ursache am wahrscheinlichsten ist. Antworte dann direkt dem Kunden: höchstens 5 kurze Stichpunkte mit konkreten Schritten zum Ausprobieren, ohne lange Einleitung. Fehlt dir eine wichtige Information, stelle am Ende genau eine Rückfrage.` |
-
-> 💡 **Warum so kurz?** Der Chat wartet, bis der ganze Workflow fertig ist. Dauert das länger als etwa 30 Sekunden, bricht die Anmeldung vor unserer n8n-Instanz die Verbindung ab und im Chat erscheint eine HTML-Fehlerseite (`502`). Jeder KI-Aufruf kostet Zeit, lange Antworten auch. Deshalb ein Aufruf statt zwei und eine Längengrenze im Prompt.
-
----
-
-### 5. Answer Feedback LLM Chain
-Unter **Chat Messages (if Using a Chat Model)**:
-
-| Type Name or ID | Message |
-|---|---|
-| System | `Du bist Support-Mitarbeiter bei bIT. Du weißt, dass Feedback wichtig ist, und würdigst es mit einer kurzen Rückmeldung. Bei bIT sind wir alle eine Familie. Antworte zügig – einfach, um den Leuten zu zeigen, dass du dankbar bist.` |
+`Answer Feedback` ist fertig: Er nimmt die Chat-Nachricht automatisch und bedankt sich kurz.
 
 ---
 

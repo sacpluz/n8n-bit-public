@@ -350,7 +350,9 @@
         2816,
         -64
       ],
-      "notes": "Aufgabe: Welches Feld soll aufgesplittet werden?"
+      "notes": "Aufgabe: Welches Feld soll aufgesplittet werden?",
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
     },
     {
       "parameters": {
@@ -374,7 +376,8 @@
         3040,
         -64
       ],
-      "notes": "Aufgabe: Nur Leads mit Score >= 60 sollen weiter. Wie lautet die Bedingung?"
+      "notes": "Aufgabe: Nur Leads mit Score >= 60 sollen weiter. Wie lautet die Bedingung?",
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -391,7 +394,8 @@
         3248,
         -192
       ],
-      "notes": "Aufgabe: Füge die Felder 'status' = qualified und 'priority' = high hinzu"
+      "notes": "Aufgabe: Füge die Felder 'status' = qualified und 'priority' = high hinzu",
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -408,7 +412,8 @@
         3248,
         80
       ],
-      "notes": "Aufgabe: Füge die Felder 'status' = rejected und 'priority' = low hinzu"
+      "notes": "Aufgabe: Füge die Felder 'status' = rejected und 'priority' = low hinzu",
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {},
@@ -420,7 +425,9 @@
         3472,
         -64
       ],
-      "notes": "Aufgabe: Verbinde beide Set-Nodes mit diesem Merge (Input 0 und Input 1)"
+      "notes": "Aufgabe: Verbinde beide Set-Nodes mit diesem Merge (Input 0 und Input 1)",
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
     },
     {
       "parameters": {
@@ -436,11 +443,13 @@
         3696,
         -64
       ],
-      "notes": "Aufgabe: Sammle alle Items in einem Feld namens 'processed_leads'"
+      "notes": "Aufgabe: Sammle alle Items in einem Feld namens 'processed_leads'",
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
     },
     {
       "parameters": {
-        "jsCode": "// BEREITS FERTIG – nicht verändern\nconst leads = $input.first().json.processed_leads;\nif (!Array.isArray(leads)) {\n  throw new Error(\"Feld 'processed_leads' fehlt. Aufgabe 5 (Aggregate): Das Destination Field muss exakt 'processed_leads' heißen (alles klein, mit Unterstrich).\");\n}\n\nconst hinweise = [];\nconst teilnehmer = String($('AUFGABE 0 – Namen eintragen').first().json.name || '').trim();\nif (!teilnehmer) hinweise.push('AUFGABE 0: Euer Name fehlt. Tragt ihn im ersten Node ein, sonst landet nichts im Scoreboard.');\nif (leads.length !== 5) hinweise.push(`Es kommen ${leads.length} statt 5 Leads an. Aufgabe 1 (Split) und Aufgabe 4 (Merge, Modus Append) prüfen.`);\nif (leads.some(l => l.name === undefined)) hinweise.push(\"Die ursprünglichen Felder (name, score, region) fehlen. Im Set-Node 'Include Other Input Fields' einschalten.\");\nfor (const feld of ['Type', 'Priority']) {\n  if (leads.some(l => l[feld] === undefined)) {\n    const aehnlich = Object.keys(leads[0] || {}).find(k => k.toLowerCase() === feld.toLowerCase());\n    hinweise.push(aehnlich\n      ? `Feld '${feld}' fehlt, es gibt aber '${aehnlich}'. Groß-/Kleinschreibung zählt!`\n      : `Feld '${feld}' fehlt. Aufgabe 3a und 3b prüfen.`);\n  }\n}\n\nconst qualified = leads.filter(l => l.Type === 'Qualifiziert');\nconst rejected  = leads.filter(l => l.Type === 'Abgelehnt');\nif (hinweise.length === 0 && (qualified.length !== 3 || rejected.length !== 2)) {\n  hinweise.push(`Erwartet: 3 x 'Qualifiziert' und 2 x 'Abgelehnt'. Gefunden: ${qualified.length} und ${rejected.length}. Schwelle in Aufgabe 2 (Score >= 60) und Schreibweise der Werte prüfen.`);\n}\n\nreturn [{\n  json: {\n    timestamp:        new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin' }),\n    korrekt:          hinweise.length === 0 ? '✅ Ja' : '❌ Nein',\n    hinweise:         hinweise.length ? hinweise.join(' | ') : 'Alles richtig!',\n    qualified_count:  qualified.length,\n    rejected_count:   rejected.length,\n    qualified_names:  qualified.map(l => l.name).join(', '),\n    rejected_names:   rejected.map(l => l.name).join(', '),\n    high_priority:    qualified.filter(l => l.Priority === 'Hoch').map(l => l.name).join(', '),\n    low_priority:     rejected.filter(l => l.Priority === 'Niedrig').map(l => l.name).join(', ')\n  }\n}];"
+        "jsCode": "// BEREITS FERTIG – nicht verändern\n// Prüft jede Aufgabe einzeln und meldet pro Node, ob er stimmt. Das Ergebnis landet im Scoreboard (Tab \"Status\").\nconst A = {};\nconst gut = (k) => { if (!(k in A)) A[k] = '✅'; };\nconst schlecht = (k, t) => { if (!(k in A) || A[k] === '✅') A[k] = '❌ ' + t; };\nconst lief = (n) => { try { return $(n).isExecuted; } catch (e) { return false; } };\nconst raus = (n, ausgang = 0, lauf) => { try { return $(n).all(ausgang, lauf).map(i => i.json); } catch (e) { return []; } };\nconst rausAlle = (n, ausgang = 0) => { const r = []; for (let l = 0; l < 30; l++) { let x; try { x = $(n).all(ausgang, l); } catch (e) { break; } if (!x || !x.length) { if (l > 0) break; else continue; } r.push(...x.map(i => i.json)); } return r; };\nconst fehlerText = (items) => { const e = items.map(i => i && i.json ? i.json : i).find(j => j && j.error !== undefined && Object.keys(j).length <= 3); if (!e) return null; const m = typeof e.error === 'string' ? e.error : (e.error.message || JSON.stringify(e.error)); return String(m).slice(0, 140); };\nconst kurz = (v) => { const s = typeof v === 'string' ? v : JSON.stringify(v); return s === undefined ? 'leer' : (s.length > 40 ? s.slice(0, 40) + '…' : s); };\n// Lief der Node, und ohne Fehler? Sonst Grund eintragen und false zurück.\nconst leer = (it) => it.length === 0 || it.every(j => !j || Object.keys(j).length === 0);\nconst pruefeLauf = (k, n, leerText) => {\n  if (!lief(n)) { schlecht(k, 'Node lief nicht. Davor ist ein Fehler, oder es kamen keine Daten an.'); return false; }\n  const alle = rausAlle(n).length ? rausAlle(n) : raus(n);\n  const f = fehlerText(alle);\n  if (f) { schlecht(k, 'Fehler im Node: ' + f); return false; }\n  if (leerText !== false && leer(alle)) { schlecht(k, 'Gibt keine Daten aus. ' + (leerText || 'Einstellungen mit dem Handout vergleichen.')); return false; }\n  return true;\n};\nconst feldPruefen = (k, j, feld, soll, typ) => {\n  const v = j ? j[feld] : undefined;\n  if (v === undefined || v === null || v === '') {\n    const aehnlich = Object.keys(j || {}).find(x => x.toLowerCase() === feld.toLowerCase() && x !== feld);\n    schlecht(k, aehnlich ? `Feld '${feld}' fehlt, es gibt '${aehnlich}'. Groß-/Kleinschreibung zählt.` : `Feld '${feld}' fehlt oder ist leer.`);\n    return false;\n  }\n  if (soll !== undefined && String(v) !== String(soll)) { schlecht(k, `'${feld}' ist ${kurz(v)}, erwartet ${kurz(soll)}.`); return false; }\n  if (typ && typeof v !== typ) { schlecht(k, `'${feld}' stimmt, ist aber ${typeof v === 'string' ? 'Text' : typeof v}. Typ auf ${typ === 'number' ? 'Number' : 'Boolean'} stellen.`); return false; }\n  return true;\n};\nconst name = (() => { try { return String($('AUFGABE 0 – Namen eintragen').first().json.name || '').trim(); } catch (e) { return ''; } })();\nif (name) gut('0'); else schlecht('0', 'Euer Name fehlt im ersten Node.');\n\nconst FOLGE = true; // spätere Fehler als Folgefehler kennzeichnen\nconst N = {\n  1: 'AUFGABE 1 – Split: Array aufflachen',\n  2: 'AUFGABE 2 – IF: Score-Schwelle festlegen',\n  '3a': 'AUFGABE 3a – Set: Qualifiziert markieren',\n  '3b': 'AUFGABE 3b – Set: Abgelehnt markieren',\n  4: 'AUFGABE 4 – Merge: Beide Zweige zusammenführen',\n  5: 'AUFGABE 5 – Aggregate: Ergebnis sammeln'\n};\n// 1 Split\nif (pruefeLauf('1', N[1], \"Fields To Split Out: 'leads' (klein geschrieben).\")) {\n  const it = raus(N[1]);\n  if (it.length === 1 && Array.isArray(it[0].leads)) schlecht('1', \"Noch nicht aufgeteilt. Fields To Split Out: 'leads'.\");\n  else if (it.length !== 5 || it.some(j => j.score === undefined)) schlecht('1', `Erwartet 5 Leads mit 'name' und 'score', es sind ${it.length} Items.`);\n  else gut('1');\n}\n// 2 IF\nif (pruefeLauf('2', N[2], false)) {\n  const ja = raus(N[2], 0).map(j => j.name), nein = raus(N[2], 1).map(j => j.name);\n  const sollJa = ['Sarah Johnson', 'Emily Chen', 'Anika Patel'];\n  if (ja.length + nein.length === 0) schlecht('2', 'Kein Lead kam durch den IF.');\n  else if (ja.length === 5 && nein.length === 0) schlecht('2', 'Alle 5 Leads gehen auf true. Bedingung fehlt: score · Number · is greater than or equal to · 60.');\n  else if (ja.length !== 3 || !sollJa.every(n => ja.includes(n))) schlecht('2', `Auf true kommen ${ja.length} statt 3 Leads (${ja.join(', ') || 'keiner'}). Score >= 60, Typ Number?`);\n  else gut('2');\n}\n// 3a / 3b\nfor (const [k, typ, prio] of [['3a', 'Qualifiziert', 'Hoch'], ['3b', 'Abgelehnt', 'Niedrig']]) {\n  if (!pruefeLauf(k, N[k])) continue;\n  const it = raus(N[k]);\n  const j = it[0] || {};\n  if (feldPruefen(k, j, 'Type', typ) && feldPruefen(k, j, 'Priority', prio)) {\n    if (j.name === undefined) schlecht(k, \"Die Felder des Leads (name, score) fehlen. 'Include Other Input Fields' einschalten.\");\n    else gut(k);\n  }\n}\n// 4 Merge\nif (pruefeLauf('4', N[4])) {\n  const it = raus(N[4]);\n  if (it.length !== 5) schlecht('4', `Merge gibt ${it.length} statt 5 Items aus. Mode: Append.`);\n  else gut('4');\n}\n// 5 Aggregate\nlet leads = [];\nif (pruefeLauf('5', N[5])) {\n  const j = raus(N[5])[0] || {};\n  leads = j.processed_leads;\n  if (!Array.isArray(leads)) {\n    const andere = Object.keys(j).find(x => Array.isArray(j[x]));\n    schlecht('5', andere ? `Das Feld heißt '${andere}', erwartet 'processed_leads'.` : \"Feld 'processed_leads' fehlt. Aggregate: All Item Data, Put Output in Field 'processed_leads'.\");\n    leads = [];\n  } else if (leads.length !== 5) schlecht('5', `processed_leads hat ${leads.length} statt 5 Einträge.`);\n  else gut('5');\n}\nconst q = leads.filter(l => l.Type === 'Qualifiziert'), a = leads.filter(l => l.Type === 'Abgelehnt');\nconst EXTRA = {\n  qualified_count: q.length, rejected_count: a.length,\n  qualified_names: q.map(l => l.name).join(', '), rejected_names: a.map(l => l.name).join(', ')\n};\n\n// ── Ergebnis ──\nconst eintraege = Object.entries(A).sort(([a], [b]) => a.localeCompare(b, 'de', { numeric: true }));\n// Folgefehler kennzeichnen: Nach dem ersten Fehler sind spätere Meldungen oft nur die Folge.\nconst erster = eintraege.find(([k, v]) => k !== '0' && v !== '✅');\nif (erster && FOLGE) for (const e of eintraege) {\n  if (e[0] !== '0' && e[0].localeCompare(erster[0], 'de', { numeric: true }) > 0 && e[1] !== '✅' && !e[1].startsWith('❌ Fehler im Node')) e[1] = `⚠️ Erst Aufgabe ${erster[0]} beheben, dann neu prüfen. (${e[1].replace('❌ ', '')})`;\n}\nconst fehler = eintraege.filter(([, v]) => v !== '✅');\nreturn [{ json: {\n  timestamp: new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin' }),\n  korrekt: fehler.length === 0 ? '✅ Ja' : '❌ Nein',\n  hinweise: fehler.length ? fehler.map(([k, v]) => `Aufgabe ${k}: ${v.replace(/^(❌|⚠️) /, '')}`).join(' | ') : 'Alles richtig!',\n  aufgaben: Object.fromEntries(eintraege.map(([k, v]) => ['Aufgabe ' + k, v])),\n  ...EXTRA\n} }];\n"
       },
       "id": "f5302d1c-4eaa-44cd-b611-deb2edc5fdb0",
       "name": "Ergebnis prüfen",
@@ -449,7 +458,8 @@
       "position": [
         3904,
         -64
-      ]
+      ],
+      "alwaysOutputData": true
     },
     {
       "parameters": {
@@ -457,7 +467,7 @@
         "url": "https://script.google.com/macros/s/AKfycby0WFUYmjXxhIE8tthYDbRlSxwIVUS17YI3BNQe0YvbteiQBmpT53vYSPnwx39QLKqf/exec",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ name: $('AUFGABE 0 – Namen eintragen').first().json.name, modul: 1, korrekt: String($json.korrekt).includes('Ja') ? 'ja' : 'nein', details: $json.hinweise }) }}",
+        "jsonBody": "={{ JSON.stringify({ name: $('AUFGABE 0 – Namen eintragen').first().json.name, modul: 1, korrekt: String($json.korrekt).includes('Ja') ? 'ja' : 'nein', details: $json.hinweise, aufgaben: $json.aufgaben }) }}",
         "options": {
           "timeout": 15000
         }

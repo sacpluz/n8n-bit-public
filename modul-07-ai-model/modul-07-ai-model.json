@@ -133,9 +133,10 @@
     },
     {
       "parameters": {
-        "inputText": "=",
+        "inputText": "",
         "options": {
-          "includeDetailedResults": false
+          "systemPromptTemplate": "Analyze the sentiment based on the tone and language of the message, not the topic. A neutral description of a technical problem should be classified as neutral, even if the topic is negative. Only classify a message as negative if the user is rude, insulting or clearly angry.",
+          "includeDetailedResults": true
         }
       },
       "type": "@n8n/n8n-nodes-langchain.sentimentAnalysis",
@@ -145,12 +146,17 @@
         272
       ],
       "id": "7460288f-4ebb-4005-b72d-f9b07f964693",
-      "name": "Sentiment Analysis"
+      "name": "Sentiment Analysis",
+      "notes": "System Prompt und Detailed Results sind fertig. Aufgabe: Input auf die Chat-Nachricht setzen."
     },
     {
       "parameters": {
         "messages": {
-          "messageValues": []
+          "messageValues": [
+            {
+              "message": "Du bist Support-Mitarbeiter bei bIT. Du weißt, dass Feedback wichtig ist, und würdigst es mit einer kurzen Rückmeldung. Bei bIT sind wir alle eine Familie. Antworte zügig – einfach, um den Leuten zu zeigen, dass du dankbar bist."
+            }
+          ]
         },
         "batching": {}
       },
@@ -161,14 +167,19 @@
         656
       ],
       "id": "77085581-8d90-4017-9d0b-b6116b602395",
-      "name": "Answer Feedback"
+      "name": "Answer Feedback",
+      "notes": "BEREITS FERTIG – nimmt die Chat-Nachricht automatisch und bedankt sich kurz."
     },
     {
       "parameters": {
         "promptType": "define",
         "text": "=",
         "messages": {
-          "messageValues": []
+          "messageValues": [
+            {
+              "message": "Du arbeitest im technischen Support von bIT. Überlege zuerst für dich, welche Ursache am wahrscheinlichsten ist. Antworte dann direkt dem Kunden: höchstens 5 kurze Stichpunkte mit konkreten Schritten zum Ausprobieren, ohne lange Einleitung. Fehlt dir eine wichtige Information, stelle am Ende genau eine Rückfrage."
+            }
+          ]
         },
         "batching": {}
       },
@@ -180,7 +191,7 @@
       ],
       "id": "98086d86-f559-44d6-8b80-c8f1f8947499",
       "name": "Technical Support Answer",
-      "notes": "Beantwortet technische Probleme in einem Schritt: Ursache überlegen und kurz antworten. Früher zwei Nodes (Evaluate Problem + Answer), das dauerte im Chat zu lange."
+      "notes": "System Message ist fertig. Aufgabe: Prompt (User Message) auf die Chat-Nachricht setzen."
     },
     {
       "parameters": {
@@ -222,17 +233,20 @@
     },
     {
       "parameters": {
-        "inputText": "=",
+        "inputText": "",
         "categories": {
           "categories": [
             {
-              "category": "Rechnung"
+              "category": "Rechnung",
+              "description": "Fragen zu einer Rechnung, zum Bezahlstatus oder zu einem gekauften Produkt."
             },
             {
-              "category": "technisches Problem"
+              "category": "technisches Problem",
+              "description": "Ein technisches Problem, das gelöst werden muss."
             },
             {
-              "category": "Feedback"
+              "category": "Feedback",
+              "description": "Positives, neutrales oder negatives Feedback."
             }
           ]
         },
@@ -245,7 +259,8 @@
         272
       ],
       "id": "336d358a-649a-4e87-bf76-2a03a284097b",
-      "name": "Text Classifier"
+      "name": "Text Classifier",
+      "notes": "Kategorien und Beschreibungen sind fertig. Aufgabe: Text to Classify setzen."
     },
     {
       "parameters": {
@@ -334,9 +349,13 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=",
+        "text": "=Folgende Rechnungsdaten sind in der Datenbank bekannt:    \nKundennummer: {{ $json.nr }}\nRechnungsdatum: {{ $json.date }}\nBezahlstatus: \nBetrag: \nProdukt: {{ $json.product }}    \nBeantworte seine ursprüngliche Frage:    \n{{ $('When chat message received').item.json.chatInput }}",
         "messages": {
-          "messageValues": []
+          "messageValues": [
+            {
+              "message": "Du bist ein freundlicher Support-Mitarbeiter. Du beantwortest Rechnungsfragen ausschließlich auf Basis der Kundendaten die dir übergeben werden. Erfinde keine Daten. Wenn kein passender Datensatz gefunden wurde, bitte den Kunden höflich um mehr Informationen."
+            }
+          ]
         },
         "batching": {}
       },
@@ -347,7 +366,8 @@
         -144
       ],
       "id": "6c38db51-c485-426c-ab18-3e5b84a9879a",
-      "name": "Invoice Answer Chain"
+      "name": "Invoice Answer Chain",
+      "notes": "Prompt und System Message sind fertig. Aufgabe: Bezahlstatus und Betrag aus GetCustomer ergänzen (Felder reinziehen)."
     },
     {
       "parameters": {

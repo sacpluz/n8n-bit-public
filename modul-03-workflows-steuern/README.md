@@ -76,54 +76,23 @@ Die API ist kostenlos und braucht keinen Key. Antwort für das erste Angebot:
 
 ### 03 · CODE – Lieferant und Kurs zusammenführen
 
-Die API-Antwort kennt den Lieferanten nicht. Dieser Code holt ihn aus dem Loop dazu. Im Code-Node **alles ersetzen** durch:
+Die API-Antwort kennt den Lieferanten nicht. Der Code im Node holt ihn aus dem Loop dazu und steht schon da. Ihr ersetzt nur den Platzhalter:
 
-```javascript
-const rate = $input.first().json;
-const offer = $('Loop Over Items').item.json;
+| Im Code | ersetzen durch |
+|---|---|
+| `$('NAME DES LOOP-NODES')` | den Namen des Loop-Nodes, exakt wie auf der Arbeitsfläche: `$('Loop Over Items')` |
 
-return [{
-  json: {
-    supplier: offer.supplier,
-    amount: rate.amount,
-    base: rate.base,
-    rates: rate.rates
-  }
-}];
-```
+Kontrolle: Output hat `supplier` und `rates.EUR`.
 
 ### 04 · CODE – Entscheidungsvorlage
 
-Im Code-Node **alles ersetzen** durch:
+Der Code steht schon im Node. Es fehlt eine Zeile: Die Angebote müssen nach Preis aufsteigend sortiert werden, sonst ist `cheapestOffer` nicht das günstigste. An der markierten Stelle einfügen:
 
 ```javascript
-const items = $input.all();
-
-const offers = items.map(item => ({
-  supplier: item.json.supplier || 'Unknown',
-  originalPrice: item.json.amount || 0,
-  currency: item.json.base || '',
-  priceEUR: item.json.rates?.EUR || 0
-}));
-
 offers.sort((a, b) => a.priceEUR - b.priceEUR);
-
-const prices = offers.map(a => a.priceEUR);
-const total = prices.reduce((s, p) => s + p, 0);
-const average = prices.length > 0 ? Math.round((total / prices.length) * 100) / 100 : 0;
-
-return [{
-  json: {
-    totalOffers: offers.length,
-    cheapestOffer: offers.length > 0 ? { supplier: offers[0].supplier, priceEUR: offers[0].priceEUR } : null,
-    mostExpensiveOffer: offers.length > 0 ? { supplier: offers[offers.length - 1].supplier, priceEUR: offers[offers.length - 1].priceEUR } : null,
-    averagePriceEUR: average,
-    offers: offers
-  }
-}];
 ```
 
-Kontrolle: Output zeigt **1 item** mit `totalOffers: 5` und einem Objekt `cheapestOffer`.
+Kontrolle: Output zeigt **1 item** mit `totalOffers: 5` und `cheapestOffer` mit dem kleinsten `priceEUR`.
 
 ### 05 · EDIT FIELDS – Ergebnis fürs Scoreboard mappen
 
@@ -139,7 +108,7 @@ Drei Felder anlegen. Die Werte liegen verschachtelt in `cheapestOffer` (siehe Mo
 
 ### Abgabe
 
-**Execute workflow**. `Ergebnis prüfen` bricht mit einer klaren Meldung ab, wenn ein Feld fehlt. Läuft alles durch, steht euer Ergebnis im Scoreboard.
+**Execute workflow**. `Ergebnis prüfen` meldet pro Aufgabe ✅ oder was nicht stimmt, im Node und im Scoreboard (Tab `Status`).
 
 ---
 

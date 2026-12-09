@@ -184,7 +184,9 @@
         3216,
         192
       ],
-      "notes": "Aufgabe: Entferne doppelte Einträge anhand der E-Mail-Adresse.\nModus: Remove items with already seen values · Vergleichsfeld: email"
+      "notes": "Aufgabe: Entferne doppelte Einträge anhand der E-Mail-Adresse.\nModus: Remove items with already seen values · Vergleichsfeld: email",
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
     },
     {
       "parameters": {
@@ -208,7 +210,9 @@
         3440,
         192
       ],
-      "notes": "Aufgabe: Nur Abonnenten mit active = true sollen weiterkommen.\nBedingung: {{ $json.active }} · Typ: Boolean · Operation: is true"
+      "notes": "Aufgabe: Nur Abonnenten mit active = true sollen weiterkommen.\nBedingung: {{ $json.active }} · Typ: Boolean · Operation: is true",
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
     },
     {
       "parameters": {
@@ -225,7 +229,9 @@
         3664,
         192
       ],
-      "notes": "Aufgabe: Sortiere nach signup_date – neueste Abonnenten zuerst (Descending)"
+      "notes": "Aufgabe: Sortiere nach signup_date – neueste Abonnenten zuerst (Descending)",
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
     },
     {
       "parameters": {},
@@ -237,7 +243,9 @@
         3888,
         192
       ],
-      "notes": "Aufgabe: Begrenze die Ausgabe auf maximal 5 Items"
+      "notes": "Aufgabe: Begrenze die Ausgabe auf maximal 5 Items",
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
     },
     {
       "parameters": {
@@ -253,11 +261,12 @@
         4112,
         192
       ],
-      "notes": "BEREITS FERTIG – sammelt alle Items in einem Array 'subscribers'"
+      "notes": "BEREITS FERTIG – sammelt alle Items in einem Array 'subscribers'",
+      "alwaysOutputData": true
     },
     {
       "parameters": {
-        "jsCode": "// BEREITS FERTIG – nicht verändern\nconst subscribers = $input.first().json.subscribers;\nif (!Array.isArray(subscribers)) {\n  throw new Error(\"Feld 'subscribers' fehlt. Der Node 'Ergebnisse sammeln' bekommt keine Daten. Sind alle vier Aufgaben-Nodes konfiguriert?\");\n}\nconst actualNames = subscribers.map(s => s.name);\nconst expectedNames = ['Frank Hoffmann', 'Clara Weber', 'Greta Lange', 'Anna Müller', 'Xenia Herrmann'];\n\nconst hinweise = [];\nconst teilnehmer = String($('AUFGABE 0 – Namen eintragen').first().json.name || '').trim();\nif (!teilnehmer) hinweise.push('AUFGABE 0: Euer Name fehlt. Tragt ihn im ersten Node ein, sonst landet nichts im Scoreboard.');\nif (subscribers.length !== 5) hinweise.push(`Es kommen ${subscribers.length} statt 5 Einträge an. Aufgabe 4 (Limit) prüfen.`);\nif (subscribers.some(s => s.active !== true)) hinweise.push(\"Es sind inaktive Abonnenten dabei. Aufgabe 2 (Filter) prüfen.\");\nif (new Set(subscribers.map(s => s.email)).size !== subscribers.length) hinweise.push(\"Es sind doppelte E-Mail-Adressen dabei. Aufgabe 1 (Remove Duplicates, Feld 'email') prüfen.\");\nif (actualNames[0] !== 'Frank Hoffmann') hinweise.push(\"An erster Stelle steht nicht Frank Hoffmann. Aufgabe 3 (Sort): erst 'opens_per_month', dann 'signup_date', beide Descending.\");\nconst correct = hinweise.length === 0 && expectedNames.every((n, i) => actualNames[i] === n);\nif (hinweise.length === 0 && !correct) hinweise.push(\"Die Reihenfolge stimmt noch nicht. Zweites Sortierfeld 'signup_date' (Descending) prüfen.\");\n\nreturn [{\n  json: {\n    timestamp:       new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin' }),\n    korrekt:         correct ? '✅ Ja' : '❌ Nein',\n    hinweise:        hinweise.length ? hinweise.join(' | ') : 'Alles richtig!',\n    anzahl_ergebnis: subscribers.length,\n    erster_kontakt:  actualNames[0] || '-',\n    alle_namen:      actualNames.join(', ')\n  }\n}];"
+        "jsCode": "// BEREITS FERTIG – nicht verändern\n// Prüft jede Aufgabe einzeln und meldet pro Node, ob er stimmt. Das Ergebnis landet im Scoreboard (Tab \"Status\").\nconst A = {};\nconst gut = (k) => { if (!(k in A)) A[k] = '✅'; };\nconst schlecht = (k, t) => { if (!(k in A) || A[k] === '✅') A[k] = '❌ ' + t; };\nconst lief = (n) => { try { return $(n).isExecuted; } catch (e) { return false; } };\nconst raus = (n, ausgang = 0, lauf) => { try { return $(n).all(ausgang, lauf).map(i => i.json); } catch (e) { return []; } };\nconst rausAlle = (n, ausgang = 0) => { const r = []; for (let l = 0; l < 30; l++) { let x; try { x = $(n).all(ausgang, l); } catch (e) { break; } if (!x || !x.length) { if (l > 0) break; else continue; } r.push(...x.map(i => i.json)); } return r; };\nconst fehlerText = (items) => { const e = items.map(i => i && i.json ? i.json : i).find(j => j && j.error !== undefined && Object.keys(j).length <= 3); if (!e) return null; const m = typeof e.error === 'string' ? e.error : (e.error.message || JSON.stringify(e.error)); return String(m).slice(0, 140); };\nconst kurz = (v) => { const s = typeof v === 'string' ? v : JSON.stringify(v); return s === undefined ? 'leer' : (s.length > 40 ? s.slice(0, 40) + '…' : s); };\n// Lief der Node, und ohne Fehler? Sonst Grund eintragen und false zurück.\nconst leer = (it) => it.length === 0 || it.every(j => !j || Object.keys(j).length === 0);\nconst pruefeLauf = (k, n, leerText) => {\n  if (!lief(n)) { schlecht(k, 'Node lief nicht. Davor ist ein Fehler, oder es kamen keine Daten an.'); return false; }\n  const alle = rausAlle(n).length ? rausAlle(n) : raus(n);\n  const f = fehlerText(alle);\n  if (f) { schlecht(k, 'Fehler im Node: ' + f); return false; }\n  if (leerText !== false && leer(alle)) { schlecht(k, 'Gibt keine Daten aus. ' + (leerText || 'Einstellungen mit dem Handout vergleichen.')); return false; }\n  return true;\n};\nconst feldPruefen = (k, j, feld, soll, typ) => {\n  const v = j ? j[feld] : undefined;\n  if (v === undefined || v === null || v === '') {\n    const aehnlich = Object.keys(j || {}).find(x => x.toLowerCase() === feld.toLowerCase() && x !== feld);\n    schlecht(k, aehnlich ? `Feld '${feld}' fehlt, es gibt '${aehnlich}'. Groß-/Kleinschreibung zählt.` : `Feld '${feld}' fehlt oder ist leer.`);\n    return false;\n  }\n  if (soll !== undefined && String(v) !== String(soll)) { schlecht(k, `'${feld}' ist ${kurz(v)}, erwartet ${kurz(soll)}.`); return false; }\n  if (typ && typeof v !== typ) { schlecht(k, `'${feld}' stimmt, ist aber ${typeof v === 'string' ? 'Text' : typeof v}. Typ auf ${typ === 'number' ? 'Number' : 'Boolean'} stellen.`); return false; }\n  return true;\n};\nconst name = (() => { try { return String($('AUFGABE 0 – Namen eintragen').first().json.name || '').trim(); } catch (e) { return ''; } })();\nif (name) gut('0'); else schlecht('0', 'Euer Name fehlt im ersten Node.');\n\nconst FOLGE = true; // spätere Fehler als Folgefehler kennzeichnen\nconst N = {\n  1: 'AUFGABE 1 – Remove Duplicates: E-Mail-Duplikate entfernen',\n  2: 'AUFGABE 2 – Filter: Nur aktive Abonnenten',\n  3: 'AUFGABE 3 – Sort: Öffnungen, dann Anmeldedatum',\n  4: 'AUFGABE 4 – Limit: Top 5 ausgeben'\n};\nconst quelle = raus('Abonnenten generieren');\nconst eindeutig = new Set(quelle.map(j => j.email)).size;\n// 1\nlet a1 = [];\nif (pruefeLauf('1', N[1], \"Compare: Selected Fields, Fields To Compare: 'email'.\")) {\n  a1 = raus(N[1]);\n  const doppelt = a1.length - new Set(a1.map(j => j.email)).size;\n  if (doppelt > 0) schlecht('1', `Noch ${doppelt} doppelte E-Mail-Adressen. Compare: Selected Fields, Feld 'email'.`);\n  else if (a1.length < eindeutig) schlecht('1', `Zu viel entfernt: ${a1.length} statt ${eindeutig} Einträge. Nur 'email' vergleichen.`);\n  else gut('1');\n}\n// 2\nlet a2 = [];\nif (pruefeLauf('2', N[2], \"Der Filter lässt nichts durch. Feld 'active' (klein) · Boolean · is true.\")) {\n  a2 = raus(N[2]);\n  const sollAnz = a1.filter(j => j.active === true).length;\n  if (a2.some(j => j.active !== true)) schlecht('2', `Es sind noch ${a2.filter(j => j.active !== true).length} inaktive dabei. Bedingung: active · Boolean · is true.`);\n  else if (a1.length && a2.length !== sollAnz) schlecht('2', `${a2.length} statt ${sollAnz} aktive Abonnenten.`);\n  else gut('2');\n}\n// 3\nlet a3 = [];\nif (pruefeLauf('3', N[3])) {\n  a3 = raus(N[3]);\n  const sortiert = [...a3].sort((x, y) => (y.opens_per_month - x.opens_per_month) || String(y.signup_date).localeCompare(String(x.signup_date)));\n  const nurOpens = a3.every((j, i) => i === 0 || a3[i - 1].opens_per_month >= j.opens_per_month);\n  if (a3.length === 0) schlecht('3', 'Keine Daten.');\n  else if (!nurOpens) schlecht('3', \"Erstes Sortierfeld: 'opens_per_month', Order Descending.\");\n  else if (!a3.every((j, i) => j.email === sortiert[i].email)) schlecht('3', \"Bei gleichen Öffnungen stimmt die Reihenfolge nicht. Zweites Feld 'signup_date', Descending.\");\n  else gut('3');\n}\n// 4\nlet a4 = [];\nif (pruefeLauf('4', N[4])) {\n  a4 = raus(N[4]);\n  if (a4.length !== 5) schlecht('4', `${a4.length} statt 5 Einträge. Max Items: 5.`);\n  else gut('4');\n}\nconst namen = a4.map(j => j.name);\nconst sollNamen = ['Frank Hoffmann', 'Clara Weber', 'Greta Lange', 'Anna Müller', 'Xenia Herrmann'];\nif (!Object.values(A).some(v => v !== '✅') && !sollNamen.every((n, i) => namen[i] === n)) schlecht('4', `Ergebnis: ${namen.join(', ')}. Erwartet: ${sollNamen.join(', ')}.`);\nconst EXTRA = { anzahl_ergebnis: a4.length, erster_kontakt: namen[0] || '-', alle_namen: namen.join(', ') };\n\n// ── Ergebnis ──\nconst eintraege = Object.entries(A).sort(([a], [b]) => a.localeCompare(b, 'de', { numeric: true }));\n// Folgefehler kennzeichnen: Nach dem ersten Fehler sind spätere Meldungen oft nur die Folge.\nconst erster = eintraege.find(([k, v]) => k !== '0' && v !== '✅');\nif (erster && FOLGE) for (const e of eintraege) {\n  if (e[0] !== '0' && e[0].localeCompare(erster[0], 'de', { numeric: true }) > 0 && e[1] !== '✅' && !e[1].startsWith('❌ Fehler im Node')) e[1] = `⚠️ Erst Aufgabe ${erster[0]} beheben, dann neu prüfen. (${e[1].replace('❌ ', '')})`;\n}\nconst fehler = eintraege.filter(([, v]) => v !== '✅');\nreturn [{ json: {\n  timestamp: new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin' }),\n  korrekt: fehler.length === 0 ? '✅ Ja' : '❌ Nein',\n  hinweise: fehler.length ? fehler.map(([k, v]) => `Aufgabe ${k}: ${v.replace(/^(❌|⚠️) /, '')}`).join(' | ') : 'Alles richtig!',\n  aufgaben: Object.fromEntries(eintraege.map(([k, v]) => ['Aufgabe ' + k, v])),\n  ...EXTRA\n} }];\n"
       },
       "id": "092a1d6b-e27a-495a-bb91-e1fce33f79bf",
       "name": "Ergebnis prüfen",
@@ -266,7 +275,8 @@
       "position": [
         4336,
         192
-      ]
+      ],
+      "alwaysOutputData": true
     },
     {
       "parameters": {
@@ -274,7 +284,7 @@
         "url": "https://script.google.com/macros/s/AKfycby0WFUYmjXxhIE8tthYDbRlSxwIVUS17YI3BNQe0YvbteiQBmpT53vYSPnwx39QLKqf/exec",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ name: $('AUFGABE 0 – Namen eintragen').first().json.name, modul: 2, korrekt: String($json.korrekt).includes('Ja') ? 'ja' : 'nein', details: $json.hinweise }) }}",
+        "jsonBody": "={{ JSON.stringify({ name: $('AUFGABE 0 – Namen eintragen').first().json.name, modul: 2, korrekt: String($json.korrekt).includes('Ja') ? 'ja' : 'nein', details: $json.hinweise, aufgaben: $json.aufgaben }) }}",
         "options": {
           "timeout": 15000
         }

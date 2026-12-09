@@ -79,7 +79,7 @@ Feld 2 entscheidet bei Gleichstand: neuere Anmeldung zuerst.
 
 ### Abgabe
 
-**Execute workflow**. `Ergebnis prüfen` muss `korrekt: ✅ Ja` zeigen.
+**Execute workflow**. `Ergebnis prüfen` muss `korrekt: ✅ Ja` zeigen. Sonst steht unter `aufgaben` (und im Scoreboard im Tab `Status`) pro Aufgabe, was nicht stimmt.
 
 ---
 

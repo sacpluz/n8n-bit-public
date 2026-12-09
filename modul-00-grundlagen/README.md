@@ -41,7 +41,7 @@ Ihr bekommt eine Bestellung als JSON. Holt mit **Expressions** einzelne Werte he
 2. **Playground** (links im Workflow): `Playground – Bestellung` und `Playground – Expressions` mit **Execute step** ausführen, Input mit Output vergleichen, Expressions ändern.
 3. **Aufgaben** (rechts): Die Nodes sind schon verbunden. Ihr tragt in jedem Node die Felder ein, von links nach rechts.
 4. Einmal **Execute workflow** klicken, dann jeden Aufgaben-Node mit **Execute step** testen, bevor ihr weitergeht.
-5. Der Node **Ergebnis prüfen** zeigt im Feld `hinweise`, was noch nicht stimmt.
+5. Der Node **Ergebnis prüfen** zeigt im Feld `aufgaben` pro Aufgabe ✅ oder was nicht stimmt. Dasselbe steht im Scoreboard im Tab `Status`. ⚠️ heißt: erst die frühere Aufgabe beheben, dann neu ausführen.
 6. Tragt in **AUFGABE 0** euren Namen ein. Daraus liest das Scoreboard, wer abgegeben hat.
 
 ---

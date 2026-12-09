@@ -56,7 +56,7 @@ Schedule Trigger                                   (fertig)
              → AUFGABE 05 IF: Digital oder Scan? (text.length >= 50)
                  true  → AUFGABE 06a Information Extractor → 07
                  false → AUFGABE 06b Stop and Error → zurück zum Loop
-      Bild → AUFGABE 06c Bild analysieren → AUFGABE 06d Code: JSON parsen → 07
+      Bild → AUFGABE 06c Bild analysieren → Code: JSON parsen (fertig) → 07
   → AUFGABE 07 Edit Fields
   → AUFGABE 08 HTTP Request: Ergebnis hochladen (PUT)
   → Ergebnis merken (fertig) → zurück zum Loop
@@ -106,15 +106,11 @@ Kontrolle: Im Output gibt es den Reiter **Binary** mit dem Feld `data`.
 
 ### 03 · SWITCH – PDF oder Bild?
 
-Nach dem Download ist `$json` leer, die Datei steckt im Binary. Den Dateityp holt ihr deshalb aus dem Dateinamen.
+Nach dem Download ist `$json` leer, die Datei steckt im Binary. Den Dateityp holen die Regeln deshalb aus dem Dateinamen. Regel 1 (`PDF`) ist fertig, bei Regel 2 (`Bild`) fehlt nur der Vergleichswert:
 
 | Einstellung | Wert |
 |---|---|
-| Mode | `Rules` |
-| Routing Rule 1 | `{{ $('Blob-Namen parsen').item.json.Name.split('.').pop().toLowerCase() }}` · String · `is equal to` · `pdf` |
-| Routing Rule 1 → Rename Output | an, Output Name `PDF` |
-| Routing Rule 2 | `{{ $('Blob-Namen parsen').item.json.Name.split('.').pop().toLowerCase() }}` · String · `matches regex` · `^(png\|jpe?g)$` |
-| Routing Rule 2 → Rename Output | an, Output Name `Bild` |
+| Routing Rule 2 → Wert rechts (neben `matches regex`) | `^(png\|jpe?g)$` |
 
 Ausgang *PDF* geht in Aufgabe 04, Ausgang *Bild* in Aufgabe 06c.
 
@@ -134,45 +130,34 @@ Kontrolle: `$json.text` enthält den Rechnungstext. Beim Scan bleibt `text` leer
 
 ### 05 · IF – Digital oder Scan?
 
+Links steht schon die Textlänge (`{{ $json.text.trim().length }}`). Ihr stellt den Vergleich ein:
+
 | Einstellung | Wert |
 |---|---|
-| Bedingung | `{{ $json.text.trim().length }}` · Number · `is greater than or equal to` · `50` |
-| Ausgang *true* | Aufgabe 06a |
-| Ausgang *false* | Aufgabe 06b |
+| Operator | `Number` → `is greater than or equal to` |
+| Wert rechts | `50` |
+
+Ausgang *true* geht in 06a, *false* in 06b.
 
 ---
 
 ### 06a · INFORMATION EXTRACTOR – Felder aus dem Text *(digitale PDFs)*
 
-Chat Model ist schon verbunden (`AUFGABE 06a – Azure AI Foundry Chat Model`, `gpt-5-mini`).
-
-| Einstellung | Wert |
-|---|---|
-| Text | `{{ $json.text }}` |
-| Schema Type | `From Attribute Descriptions` |
-
-**Attributes:**
+Text, Chat Model und 8 Attribute sind schon eingetragen. Es fehlen die zwei Felder, die das Scoreboard prüft. Unter **Attributes** → *Add Attribute*:
 
 | Name | Type | Description |
 |---|---|---|
-| `rechnungsnummer` | String | Die Rechnungsnummer |
-| `datum` | String | Rechnungsdatum TT.MM.JJJJ |
-| `faelligkeitsdatum` | String | Fälligkeitsdatum |
-| `lieferant` | String | Name des Lieferanten |
-| `betrag_netto` | Number | Nettobetrag ohne MwSt |
-| `mwst_satz` | Number | MwSt-Satz in Prozent |
-| `betrag_brutto` | Number | Gesamtbetrag inkl. MwSt |
-| `waehrung` | String | Währung z.B. EUR |
-| `kategorie` | String | Kategorie z.B. Software, Reise, Bewirtung etc. |
-| `quelle` | String | Immer: Digitales PDF |
+| `rechnungsnummer` | String | `Die Rechnungsnummer` |
+| `betrag_brutto` | Number | `Gesamtbetrag inkl. MwSt` |
 
 ---
 
 ### 06b · STOP AND ERROR – Scan-PDF abfangen *(false-Zweig)*
 
+Die Fehlermeldung steht schon. Ihr stellt ein, dass der Fehler den Workflow nicht abbricht:
+
 | Einstellung | Wert |
 |---|---|
-| Error Message | `Das PDF ist kein digitales, sondern ein Print. Das Bild muss zu einem Bild konvertiert werden.` |
 | Settings → On Error | `Continue (using regular output)` |
 
 Warum? Ohne diese Einstellung bricht der ganze Workflow beim Scan ab. So läuft der Fehler als normales Item zurück in den Loop (schon verbunden), und der Loop macht mit der nächsten Datei weiter.
@@ -181,105 +166,37 @@ Warum? Ohne diese Einstellung bricht der ganze Workflow beim Scan ab. So läuft 
 
 ### 06c · BASIC LLM CHAIN – Bild analysieren *(Bild-Zweig)*
 
-Chat Model ist schon verbunden (`AUFGABE 06c – Azure AI Foundry Chat Model`, `gpt-5-mini`).
+Prompt und Chat Model sind schon eingetragen. Der Prompt ist aber nur Text: Ohne die nächste Einstellung sieht das Modell das Bild gar nicht und erfindet Werte.
 
 | Einstellung | Wert |
 |---|---|
-| Source for Prompt (User Message) | `Define below` |
-| Prompt (User Message) | siehe unten |
-| Chat Messages → Type Name or ID | `User` |
-| Chat Messages → Message Type | `Image (Binary)` |
-| Chat Messages → Image Data Field Name | `data` |
+| Chat Messages → *Add Prompt* → Type Name or ID | `User` |
+| Message Type | `Image (Binary)` |
+| Image Data Field Name | `data` |
 
-**Prompt:**
-```
-Du bist ein Buchhaltungs-Assistent. Extrahiere alle relevanten Daten aus diesem Bewirtungsbeleg.
-
-Antworte NUR mit validem JSON, kein Text davor oder danach, keine Markdown-Backticks:
-
-{
-  "rechnungsnummer": "",
-  "datum": "",
-  "faelligkeitsdatum": "",
-  "lieferant": "",
-  "betrag_netto": 0,
-  "mwst_satz": 0,
-  "betrag_brutto": 0,
-  "waehrung": "EUR",
-  "kategorie": "",
-  "quelle": "Scan/Bild",
-  "lesbar": true
-}
-
-Die Kategorie bestimmt auf Basis der Rechnung.
-
-Falls ein Wert nicht erkennbar ist, setze null. Falls der Beleg unleserlich ist, setze lesbar: false.
-```
-
----
-
-### 06d · CODE – JSON parsen
-
-| Einstellung | Wert |
-|---|---|
-| Mode | `Run Once for All Items` |
-| Language | `JavaScript` |
-
-```javascript
-const raw = $json.text || $json.content || '';
-const cleaned = raw.replace(/```json\n?/g, '').replace(/```/g, '').trim();
-try {
-  return [{ json: JSON.parse(cleaned) }];
-} catch(e) {
-  return [{ json: { parse_error: true, raw: cleaned } }];
-}
-```
+Danach macht der fertige Node `Code: JSON parsen` aus der Antwort ein JSON-Objekt.
 
 ---
 
 ### 07 · EDIT FIELDS (SET) – Felder vereinheitlichen
 
-Beide Wege liefern unterschiedliche Strukturen:
-- Information Extractor → `$json.output.rechnungsnummer`
-- Bild analysieren + JSON parsen → `$json.rechnungsnummer`
+Beide Wege liefern unterschiedliche Strukturen: der Information Extractor `$json.output.rechnungsnummer`, die Bildanalyse `$json.rechnungsnummer`. Das JSON im Node gleicht das schon aus (`$json.output?.feld ?? $json.feld`). Es fehlt ein Wert:
 
-| Einstellung | Wert |
+| Feld im JSON | Wert |
 |---|---|
-| Mode | `JSON` |
-| JSON | siehe unten |
+| `"dateiname"` | `"{{ $('Blob-Namen parsen').item.json.Name }}"` |
 
-```json
-{
-  "rechnungsnummer":   "{{ $json.output?.rechnungsnummer ?? $json.rechnungsnummer }}",
-  "datum":             "{{ $json.output?.datum ?? $json.datum }}",
-  "faelligkeitsdatum": "{{ $json.output?.faelligkeitsdatum ?? $json.faelligkeitsdatum }}",
-  "lieferant":         "{{ $json.output?.lieferant ?? $json.lieferant }}",
-  "betrag_netto":      "{{ $json.output?.betrag_netto ?? $json.betrag_netto }}",
-  "mwst_satz":         "{{ $json.output?.mwst_satz ?? $json.mwst_satz }}",
-  "betrag_brutto":     "{{ $json.output?.betrag_brutto ?? $json.betrag_brutto }}",
-  "waehrung":          "{{ $json.output?.waehrung ?? $json.waehrung }}",
-  "kategorie":         "{{ $json.output?.kategorie ?? $json.kategorie }}",
-  "quelle":            "{{ $json.output?.quelle ?? $json.quelle }}",
-  "dateiname":         "{{ $('Blob-Namen parsen').item.json.Name }}",
-  "verarbeitet_am":    "{{ $now.format('dd.MM.yyyy HH:mm') }}"
-}
-```
-
-`dateiname` ist Pflicht: Daran erkennt `Ergebnis prüfen`, welche Rechnung es ist.
+`dateiname` ist Pflicht: Daran erkennt `Ergebnis prüfen`, welche Rechnung es ist, und Aufgabe 08 baut daraus den Dateinamen im Export.
 
 ---
 
 ### 08 · HTTP REQUEST – Ergebnis hochladen
 
-URL und Header (`x-ms-version`, `x-ms-blob-type`, `Content-Type`, `Authorization`) sind schon eingetragen. Die URL baut aus eurem Namen und dem Dateinamen den Pfad `n8n-workshop-export/vorname-nachname/beispielrechnung-digital-01.json`.
+URL, Header und Body sind schon eingetragen. Die URL baut aus eurem Namen und dem Dateinamen den Pfad `n8n-workshop-export/vorname-nachname/beispielrechnung-digital-01.json`.
 
 | Einstellung | Wert |
 |---|---|
 | Method | `PUT` |
-| Send Body | an |
-| Body Content Type | `JSON` |
-| Specify Body | `Using JSON` |
-| JSON | `{{ JSON.stringify($json) }}` |
 
 Kontrolle: Der Node läuft grün durch (Azure antwortet mit `201 Created` und leerem Body).
 
@@ -305,14 +222,14 @@ Die schnellste **korrekte** Abgabe gewinnt. Korrekt heißt: PDF und Bild hochgel
 | Symptom | Ursache |
 |---|---|
 | Extract from File: kein Binary-Feld `data` | Aufgabe 02: *Response Format* steht nicht auf `File` |
-| Switch schickt nichts weiter | Regel 2 steht nicht auf `matches regex`, oder Ausgänge vertauscht |
+| Switch schickt das Bild nicht weiter | In Regel 2 fehlt der Wert `^(png\|jpe?g)$` |
 | Der Workflow bricht beim Scan ab | Aufgabe 06b: *On Error* steht nicht auf *Continue (using regular output)* |
 | Bild-Werte sind erfunden | Aufgabe 06c: Chat Message `Image (Binary)` mit Feld `data` fehlt, das Modell sieht nur den Text |
 | Aufgabe 08: `404` oder `405` | Method steht noch auf `GET` statt `PUT` |
 | Aufgabe 08: `403` | Token abgelaufen (gilt rund eine Stunde). Workflow komplett neu starten, nicht nur den Node |
 | `Ergebnis prüfen` meldet „kein Ergebnis hochgeladen“ | `dateiname` fehlt in Aufgabe 07, oder die Datei ist vorher hängen geblieben |
 | `Ergebnis prüfen` läuft gar nicht | Der Loop ist nicht bis zum Ende gekommen. Läuft jede Datei bis „Ergebnis merken“ bzw. 06b? |
-| Workflow grün, aber `korrekt: ❌ Nein` | `hinweise` in `Ergebnis prüfen` lesen |
+| Workflow grün, aber `korrekt: ❌ Nein` | In `Ergebnis prüfen` unter `aufgaben` steht pro Aufgabe ✅ oder der Grund. Dasselbe steht im Scoreboard im Tab `Status`. ⚠️ heißt: erst die frühere Aufgabe beheben |
 
 ---
 

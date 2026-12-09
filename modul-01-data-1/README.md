@@ -34,7 +34,7 @@ Ihr habt eine Liste von Leads mit einem **Score**. Baut einen Workflow, der sie 
 1. **Playground** (links im Workflow): Nodes einzeln mit **Execute step** ausführen und Input mit Output vergleichen.
 2. **Challenge** (rechts): Die Nodes sind schon verbunden. Ihr konfiguriert sie von links nach rechts.
 3. Einmal **Execute workflow** klicken, dann jeden Aufgaben-Node mit **Execute step** testen, bevor ihr weitergeht.
-4. Der Node **Ergebnis prüfen** zeigt im Feld `hinweise`, was noch nicht stimmt.
+4. Der Node **Ergebnis prüfen** zeigt im Feld `aufgaben` pro Aufgabe ✅ oder was nicht stimmt. Dasselbe steht im Scoreboard im Tab `Status`. ⚠️ heißt: erst die frühere Aufgabe beheben, dann neu ausführen.
 5. Tragt in **AUFGABE 0** euren Namen ein. Daraus liest das Scoreboard, wer abgegeben hat.
 
 ---
@@ -139,8 +139,8 @@ Die schnellste **korrekte** Abgabe gewinnt. Korrektheit geht vor Tempo: Falsche 
 |---|---|
 | IF lässt nichts durch | Typ steht auf String statt Number, oder das Feld heißt nicht `score` |
 | Nach dem Set fehlen `name`, `score`, `region` | *Include Other Input Fields* ist aus |
-| `Ergebnis prüfen` meldet „`processed_leads` fehlt" | Feldname in Aufgabe 5 falsch geschrieben oder leer |
-| Workflow ist grün, aber `korrekt: ❌ Nein` | `hinweise` lesen. Meist Groß-/Kleinschreibung |
+| `Ergebnis prüfen` meldet bei Aufgabe 5 „`processed_leads` fehlt" | Feldname in Aufgabe 5 falsch geschrieben oder leer |
+| Workflow ist grün, aber `korrekt: ❌ Nein` | In `Ergebnis prüfen` unter `aufgaben` nachsehen, welche Aufgabe ❌ hat. Meist Groß-/Kleinschreibung |
 | Merge liefert nur 3 oder 2 Items | Mode steht nicht auf Append |
 
 ---

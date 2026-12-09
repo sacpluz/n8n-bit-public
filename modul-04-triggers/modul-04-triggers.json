@@ -409,7 +409,7 @@
         "url": "https://script.google.com/macros/s/AKfycby0WFUYmjXxhIE8tthYDbRlSxwIVUS17YI3BNQe0YvbteiQBmpT53vYSPnwx39QLKqf/exec",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ name: $json.Name, modul: 4, korrekt: ['webhook','schedule','chat'].includes($json.trigger_source) ? 'ja' : 'nein', details: $json.trigger_source }) }}",
+        "jsonBody": "={{ JSON.stringify({ name: $json.Name, modul: 4, korrekt: ['webhook','schedule','chat'].includes($json.trigger_source) ? 'ja' : 'nein', details: $json.trigger_source, aufgaben: { ['Aufgabe ' + ({ webhook: 1, schedule: 2, chat: 3 })[$json.trigger_source]]: '✅' } }) }}",
         "options": {
           "timeout": 15000
         }
@@ -429,7 +429,7 @@
         "url": "https://script.google.com/macros/s/AKfycby0WFUYmjXxhIE8tthYDbRlSxwIVUS17YI3BNQe0YvbteiQBmpT53vYSPnwx39QLKqf/exec",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ name: $json.Name, modul: 4, korrekt: ['webhook','schedule','chat'].includes($json.trigger_source) ? 'ja' : 'nein', details: $json.trigger_source }) }}",
+        "jsonBody": "={{ JSON.stringify({ name: $json.Name, modul: 4, korrekt: ['webhook','schedule','chat'].includes($json.trigger_source) ? 'ja' : 'nein', details: $json.trigger_source, aufgaben: { ['Aufgabe ' + ({ webhook: 1, schedule: 2, chat: 3 })[$json.trigger_source]]: '✅' } }) }}",
         "options": {
           "timeout": 15000
         }
@@ -449,7 +449,7 @@
         "url": "https://script.google.com/macros/s/AKfycby0WFUYmjXxhIE8tthYDbRlSxwIVUS17YI3BNQe0YvbteiQBmpT53vYSPnwx39QLKqf/exec",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ name: $json.Name, modul: 4, korrekt: ['webhook','schedule','chat'].includes($json.trigger_source) ? 'ja' : 'nein', details: $json.trigger_source }) }}",
+        "jsonBody": "={{ JSON.stringify({ name: $json.Name, modul: 4, korrekt: ['webhook','schedule','chat'].includes($json.trigger_source) ? 'ja' : 'nein', details: $json.trigger_source, aufgaben: { ['Aufgabe ' + ({ webhook: 1, schedule: 2, chat: 3 })[$json.trigger_source]]: '✅' } }) }}",
         "options": {
           "timeout": 15000
         }

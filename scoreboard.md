@@ -20,19 +20,21 @@ Ein schneller, falscher Workflow bringt nichts. Erst richtig, dann schnell.
 ```
 Teilnehmer-Workflow
 … → Ergebnis prüfen → Scoreboard – Ergebnis eintragen ──POST──▶ Apps Script ──▶ Tab „Abgaben" ──▶ Tab „Rangliste" (Formeln)
+                                                                              └──▶ Tab „Status" (pro Person und Modul, eine Spalte pro Aufgabe)
 ```
 
 | Schritt | Was |
 |---|---|
-| **Ergebnis prüfen** | Prüft das Ergebnis, setzt `korrekt` und nennt im Feld `hinweise`, was noch nicht stimmt |
-| **Scoreboard – Ergebnis eintragen** | HTTP Request an das Apps Script im Sheet: Name, Modul, Korrekt, Details |
-| **Apps Script** | Setzt die Zeit und hängt eine Zeile an `Abgaben` an |
+| **Ergebnis prüfen** | Prüft jede Aufgabe einzeln am Output ihres Nodes. Feld `aufgaben`: pro Aufgabe `✅`, `❌ Grund` oder `⚠️ Erst Aufgabe X beheben` (Folgefehler nach dem ersten Fehler). Dazu `korrekt` und `hinweise` (alle Gründe in einer Zeile) |
+| **Scoreboard – Ergebnis eintragen** | HTTP Request an das Apps Script im Sheet: Name, Modul, Korrekt, Details, Aufgaben |
+| **Apps Script** | Setzt die Zeit und hängt eine Zeile an `Abgaben` an. Schreibt außerdem den letzten Stand pro Name und Modul in den Tab `Status` (legt ihn beim ersten Mal selbst an, oder per Funktion `statusAnlegen`). In Modul 4 sammelt die Zeile die drei Trigger |
 | **Rangliste** | Tab im Sheet, rechnet aus den Abgaben die Plätze aus |
 
 - Der **Name** steht in Modul 0–3 und 6 im Node `AUFGABE 0 – Namen eintragen` (Feld `name`). Das Setup-Skript füllt ihn vor, sonst tragen ihn die Teilnehmer selbst ein. Fehlt er, meldet `Ergebnis prüfen` das, und das Skript lehnt die Abgabe ab.
 - **Modul 4** hat drei Trigger und keinen gemeinsamen ersten Node. Dort kommt der Name aus dem Workflow-Namen (alles vor dem ersten ` – `). Umbenennen ist die erste Anweisung im Workflow.
 - Die **Zeit** setzt das Apps Script beim Eintragen, also für alle auf derselben Uhr.
 - In Modul 4 schreibt jeder Trigger eine eigene Zeile (`Scoreboard – Webhook eintragen` usw.).
+- **Damit die Prüfung auch bei Fehlern läuft** (seit 09.12.2026): Alle `AUFGABE`-Nodes außer `AUFGABE 0` und `06b` stehen auf *On Error: Continue (using regular output)*, Nodes, die leer ausgehen können, auf *Always Output Data*. So bricht ein falsch eingestellter Node den Lauf nicht ab, `Ergebnis prüfen` findet das Fehler-Item und nennt die Meldung von n8n. Quelle des Prüfcodes: Kopf und Fuß sind in allen Modulen gleich, nur der Teil pro Aufgabe ist modulspezifisch. Am 09.12.2026 auf der Instanz getestet: Lösungen 0–3 alle ✅, absichtlich falsche Varianten (Split-Feld, Filter-Feld, Node-Name im Code, fehlende Sortierung, Typ Text statt Number) werden der richtigen Aufgabe zugeordnet. Modul 6 nur lokal mit Beispieldaten getestet (Azure-Credential ungültig).
 
 ## Was gewertet wird
 
