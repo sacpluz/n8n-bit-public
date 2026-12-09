@@ -11,6 +11,10 @@
 
 ---
 
+## 🎯 Ziel
+
+Am Ende könnt ihr in jedem Node Werte aus den Daten holen, ohne sie abzutippen: aus einem Objekt (`customer.name`), aus einer Liste (`items[0]`), aus einem früheren Node und als Ja/Nein-Wert. Das braucht ihr in jedem weiteren Modul, weil fast jede Einstellung in n8n eine Expression sein kann.
+
 ## 🎯 Szenario
 
 Ihr bekommt eine Bestellung als JSON. Holt mit **Expressions** einzelne Werte heraus und legt sie als neue Felder an: aus verschachtelten Objekten, aus Arrays, aus einem anderen Node und als Ja/Nein-Wert.
@@ -48,7 +52,9 @@ Ihr bekommt eine Bestellung als JSON. Holt mit **Expressions** einzelne Werte he
 
 ## Aufgaben
 
-In jedem Aufgaben-Node: **Add Field** → Name eintragen → Typ wählen → Wert als Expression. *Include Other Input Fields* ist schon eingeschaltet, damit die Felder der Aufgaben davor erhalten bleiben.
+In jedem Aufgaben-Node: **Add Field** → Name eintragen → Typ wählen → Wert als Expression. Den Wert müsst ihr nicht tippen: Feld links im Input-Panel suchen und ins Wert-Feld **ziehen**, n8n schreibt die Expression selbst.
+
+> 💡 **Include Other Input Fields** ist in allen Aufgaben-Nodes schon eingeschaltet. Ohne diese Einstellung gibt ein Edit-Fields-Node **nur** die Felder aus, die ihr darin anlegt, alles andere aus dem Input fällt weg. Mit ihr bleiben die Felder der Bestellung und eurer vorigen Aufgaben erhalten und ihr könnt im nächsten Node darauf zugreifen. Ausprobieren: in einem Node ausschalten, *Execute step*, Output vergleichen, wieder einschalten.
 
 ### 00 · SET – Namen eintragen
 

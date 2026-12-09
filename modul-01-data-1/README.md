@@ -83,7 +83,7 @@ Zwei neue Felder hinzufügen. Die bestehenden Felder müssen erhalten bleiben.
 | `Type` | String | `Qualifiziert` |
 | `Priority` | String | `Hoch` |
 
-**Include Other Input Fields** einschalten.
+**Include Other Input Fields** einschalten. Sonst gibt der Node nur `Type` und `Priority` aus, `name`, `score` und `region` gehen verloren (siehe Modul 0).
 
 ### 03b · SET – Abgelehnte Leads markieren (false-Zweig)
 
