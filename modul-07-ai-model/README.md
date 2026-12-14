@@ -106,7 +106,7 @@ Der Prompt steht schon, bei zwei Zeilen fehlt der Wert. Die Felder aus dem Input
 
 - **Sentiment Analysis testen**: Schickt zuerst eine neutrale Nachricht — so seht ihr den Output-Aufbau bevor ihr weiter konfiguriert. Manchmal sind technische Probleme negativ :D
 - **HTML-Code oder `502` im Chat**: Der Workflow hat länger als etwa 30 Sekunden gebraucht. Unter *Executions* nachsehen: Meist ist er trotzdem durchgelaufen, nur die Antwort kam zu spät. Prompts kürzer halten, Antworten begrenzen.
-- **Execute Step**: Jeden Node einzeln einzeln ausführen bevor ihr weiterbaut. So seht ihr sofort ob die Konfiguration stimmt.
+- **Execute Step**: Jeden Node einzeln ausführen bevor ihr weiterbaut. So seht ihr sofort ob die Konfiguration stimmt.
 - **Information Extractor Output**: Schaut euch den Output genau an — `$json.output.Name`, `$json.output.Kundennummer` und `$json.output.Rechnungsnummer` müssen exakt so referenziert werden.
 - **Kein passender Datensatz?**: Liefert GetCustomer `gefunden: false`, prüft im Output des Information Extractors, ob Name, Kundennummer oder Rechnungsnummer so ankommen wie in der Tabelle unten (Groß-/Kleinschreibung egal).
 
