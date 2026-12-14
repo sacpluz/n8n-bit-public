@@ -57,7 +57,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=You are a professional AI and technology news analyst.\n\nTask:\nAnalyze the following list of news items and identify the most important AI-related technology and IT news.\n\nFocus exclusively on:\n- Artificial Intelligence (AI), Machine Learning, and Generative AI\n- New or upcoming AI models, platforms, or systems\n- New AI tools, products, or developer platforms\n- Significant AI technology trends or industry shifts\n- Major technical breakthroughs in AI with real-world impact\n\nExplicitly exclude:\n- Non-AI political or general technology news\n- Business or company news without a clear AI technology focus\n- Opinion pieces, speculation, or hype without concrete announcements\n- Duplicate or very similar stories\n\nSelection criteria:\n- High relevance for the AI, technology, or IT community\n- Clear technological innovation or capability change\n- Practical or strategic impact (developers, enterprises, products)\n- Current and time-sensitive topics\n\nInstructions:\n- Select a maximum of 5 top AI technology news stories.\n- Base your selection only on the provided content.\n- Do not invent or assume information not present in the text.\n\nFor each selected news story, provide:\n- title: a short, clear headline\n- summary: 1–2 concise sentences describing the core AI-related development\n- category: one of the following (choose the best match)\n  - AI Model & Platform Launch\n  - AI Tools & Products\n  - AI Industry Trends\n  - AI Research & Breakthroughs\n  - Other\n\nInput news items:\n{{ $json.data }}\n",
+        "text": "=You are a professional AI and technology news analyst.\n\nTask:\nAnalyze the following list of news items and identify the most important AI-related technology and IT news.\n\nFocus exclusively on:\n- Artificial Intelligence (AI), Machine Learning, and Generative AI\n- New or upcoming AI models, platforms, or systems\n- New AI tools, products, or developer platforms\n- Significant AI technology trends or industry shifts\n- Major technical breakthroughs in AI with real-world impact\n\nExplicitly exclude:\n- Non-AI political or general technology news\n- Business or company news without a clear AI technology focus\n- Opinion pieces, speculation, or hype without concrete announcements\n- Duplicate or very similar stories\n\nSelection criteria:\n- High relevance for the AI, technology, or IT community\n- Clear technological innovation or capability change\n- Practical or strategic impact (developers, enterprises, products)\n- Current and time-sensitive topics\n\nInstructions:\n- Select a maximum of 5 top AI technology news stories.\n- Base your selection only on the provided content.\n- Do not invent or assume information not present in the text.\n\nFor each selected news story, provide:\n- title: a short, clear headline\n- summary: 1–2 concise sentences describing the core AI-related development\n- category: one of the following (choose the best match)\n  - AI Model & Platform Launch\n  - AI Tools & Products\n  - AI Industry Trends\n  - AI Research & Breakthroughs\n  - Other\n\nInput news items:\n{{ $json.cleaned }}\n",
         "hasOutputParser": true,
         "batching": {}
       },
@@ -86,7 +86,7 @@
       "name": "Azure AI Foundry Chat Model1",
       "credentials": {
         "azureOpenAiApi": {
-          "id": "5jZUeTOTpuSSG4FY",
+          "id": "BQ2Co2wtymsYeiad",
           "name": "Microsoft Foundry (API Key) account 2"
         }
       }
