@@ -32,7 +32,7 @@ n8n macht das nicht von allein. Fehlt ein Feld oder kommt eine Mahnung statt ein
 | 2 | Was kommt **alles** rein? | Nicht nur die schöne Rechnung. Auch Mahnungen, Fotos, Doppeltes, Leeres |
 | 3 | Was kann **fachlich** falsch sein? Woran merke ich das? | Pflichtfeld leer, keine Rechnung, Betrag zu hoch ➜ Korb Rückfrage |
 | 4 | Was passiert, wenn dasselbe **zweimal** kommt? | Schon gebucht ➜ Korb Weg damit |
-| 5 | Was kann **technisch** schiefgehen? | Buchhaltung nicht erreichbar ➜ Retry On Fail, Error Workflow (Modul 5) |
+| 5 | Was kann **technisch** schiefgehen? | Buchhaltung nicht erreichbar ➜ Retry On Fail, dann Korb Technik / Error Workflow (Modul 5) |
 | 6 | Woran merke ich, dass **das Ganze** kaputt ist? | Zu viele Rückfragen ➜ alles anhalten |
 
 Aus den Antworten auf 2–4 und 6 wird eine Tabelle. Jede Zeile wird ein Zweig im Workflow und ein Testfall. Beispiel Rechnungseingang:
@@ -75,7 +75,9 @@ Sechs Dateien kommen rein, so wie sie nach dem Auslesen durch die KI aus Modul 6
 Trigger → Regeln → Poststapel laden → Post anschauen
   → IF – Zu viele Rückfragen?  ── ja ──→ Stop and Error – Alles anhalten
   → Switch – Welcher Korb?
-      Erledigen  → Buchungssatz bauen → Korb Erledigen
+      Erledigen  → Buchungssatz bauen → Buchhaltung – Buchung senden
+                                          ├─ ok ──→ Korb Erledigen
+                                          └─ Fehler → Korb Technik
       Rückfrage  → Korb Rückfrage
       Weg damit  → Korb Weg damit
 ```
@@ -88,6 +90,9 @@ Trigger → Regeln → Poststapel laden → Post anschauen
 | `IF – Zu viele Rückfragen?` | Ist zu viel vom Stapel komisch, wird nichts gebucht |
 | `Stop and Error – Alles anhalten` | „Chef anrufen“: lesbare Meldung, der Error Workflow aus Modul 5 springt an |
 | `Switch – Welcher Korb?` | Jeder Korb hat einen eigenen Ausgang. Unbekanntes geht auch in den Korb Rückfrage |
+| `Buchhaltung – Buchung senden` | Steht für die echte Buchhaltung (Test-URL wie in Modul 5). Retry On Fail 3×, On Error: *Continue (using error output)* |
+| `Korb Erledigen – Gebucht` | Nur saubere, neue Rechnungen, die die Buchhaltung angenommen hat |
+| `Korb Technik – Später nochmal (Platzhalter)` | Buchhaltung nicht erreichbar: später nochmal senden oder Error Workflow (Modul 5). Nicht an den Fachbereich |
 | `Korb Rückfrage – An Fachbereich (Platzhalter)` | In echt: Zeile in einer Tabelle „Rückfragen“ und Mail an den Fachbereich, oder *Send and Wait for Response* |
 | `Korb Weg damit – Nur notieren (Platzhalter)` | Doppeltes wird nicht nochmal gebucht |
 
@@ -97,7 +102,7 @@ Trigger → Regeln → Poststapel laden → Post anschauen
 |---|---|---|
 | Beispiel | Betrag fehlt, Mahnung | API weg, Zugang abgelaufen |
 | Hilft nochmal versuchen? | nein | ja |
-| Wohin? | Korb Rückfrage, an einen Menschen | Retry On Fail, dann Error Workflow (Modul 5) |
+| Wohin? | Korb Rückfrage, an einen Menschen | Retry On Fail, dann Korb Technik / Error Workflow (Modul 5) |
 | Wird n8n rot? | nein, ihr müsst ihn erkennen | ja |
 
 ## Drei Regeln zum Mitnehmen
@@ -126,5 +131,5 @@ Die Körbe sind bekannte Muster aus Automatisierung und Systemintegration. Mehr 
 1. `modul-06-1-architektur.json` importieren und *Execute workflow*.
 2. `Ohne Körbe – In Buchhaltung schreiben (Platzhalter)` mit den drei `Korb …`-Nodes vergleichen.
 3. In `Regeln` den Wert `max_anteil_rueckfrage` von `0.7` auf `0.5` setzen und erneut ausführen: 67 % des Stapels sind Rückfragen, `Stop and Error – Alles anhalten` wird rot.
-4. `Korb Erledigen – In Buchhaltung schreiben (Platzhalter)` öffnen, Reiter **Settings**: Retry On Fail ist an. Nur hier, denn nur technische Fehler gehen vom Wiederholen weg.
+4. In `Regeln` den Wert `buchhaltung_erreichbar` auf `false` setzen und erneut ausführen: Die Rückfragen bleiben grün, `Buchhaltung – Buchung senden` versucht es dreimal und gibt `rechnung-01.pdf` an `Korb Technik – Später nochmal (Platzhalter)`. In den **Settings** des Nodes stehen Retry On Fail und On Error. Danach wieder `true`.
 5. In `Poststapel laden (Testdaten)` einen eigenen schlechten Brief ergänzen und schauen, in welchem Korb er landet.

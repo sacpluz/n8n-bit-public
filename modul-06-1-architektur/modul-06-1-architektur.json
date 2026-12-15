@@ -5,7 +5,7 @@
       "parameters": {
         "content": "# WORKFLOWS RICHTIG BAUEN: DIE POSTSTELLE\n\n#### Eine Sachbearbeiterin bucht nicht blind jeden Brief. Sie schaut jeden an und legt ihn in einen von **drei Körben**: Erledigen, Rückfrage, Weg damit. Ist der ganze Stapel komisch, ruft sie den Chef an.\n\n#### **n8n ist eine Sachbearbeiterin ohne gesunden Menschenverstand. Die Körbe müsst ihr ihr hinstellen.** Welche Körbe, sagen euch **sechs Fragen** vor dem ersten Node. Oben: ohne Körbe. Unten: mit Körben. Einmal **Execute workflow** und vergleichen.",
         "height": 300,
-        "width": 3220,
+        "width": 3480,
         "color": 7
       },
       "type": "n8n-nodes-base.stickyNote",
@@ -51,9 +51,9 @@
     },
     {
       "parameters": {
-        "content": "## 3 · Mit Körben\n\n| Node | Was er tut |\n|---|---|\n| `Regeln` | Pflichtfelder und Grenzen an **einer** Stelle. Ändert sich eine Regel, ändert ihr nur diesen Node |\n| `Post anschauen` | Schaut jeden Brief an und schreibt `korb` und `grund` dazu |\n| `IF – Zu viele Rückfragen?` | Ist der halbe Stapel komisch, ist nicht der Brief kaputt, sondern etwas Grundsätzliches (KI liest falsch, neues Layout): **alles anhalten** |\n| `Switch – Welcher Korb?` | Jeder Korb hat einen eigenen Ausgang, keiner bleibt offen |\n| `Korb Erledigen – …` | Nur saubere, neue Rechnungen |\n| `Korb Rückfrage – …` | Geht an einen Menschen, mit Grund. Nichts verschwindet still |\n| `Korb Weg damit – …` | Doppeltes wird nur notiert, nicht nochmal gebucht |",
+        "content": "## 3 · Mit Körben\n\n| Node | Was er tut |\n|---|---|\n| `Regeln` | Pflichtfelder und Grenzen an **einer** Stelle. Ändert sich eine Regel, ändert ihr nur diesen Node |\n| `Post anschauen` | Schaut jeden Brief an und schreibt `korb` und `grund` dazu |\n| `IF – Zu viele Rückfragen?` | Ist der halbe Stapel komisch, ist nicht der Brief kaputt, sondern etwas Grundsätzliches (KI liest falsch, neues Layout): **alles anhalten** |\n| `Switch – Welcher Korb?` | Jeder Korb hat einen eigenen Ausgang, keiner bleibt offen |\n| `Buchhaltung – Buchung senden` | Steht für die echte Buchhaltung. Retry On Fail, roter Ausgang für technische Fehler |\n| `Korb Erledigen – …` | Nur saubere, neue Rechnungen |\n| `Korb Technik – …` | Buchhaltung war nicht erreichbar: später nochmal, nicht an den Fachbereich |\n| `Korb Rückfrage – …` | Geht an einen Menschen, mit Grund. Nichts verschwindet still |\n| `Korb Weg damit – …` | Doppeltes wird nur notiert, nicht nochmal gebucht |",
         "height": 380,
-        "width": 1500,
+        "width": 1760,
         "color": 5
       },
       "type": "n8n-nodes-base.stickyNote",
@@ -67,15 +67,15 @@
     },
     {
       "parameters": {
-        "content": "## 4 · Fachlich oder technisch?\n\n| | Fachlicher Fehler | Technischer Fehler |\n|---|---|---|\n| Beispiel | Betrag fehlt, Mahnung | API weg, Zugang abgelaufen |\n| Hilft nochmal versuchen? | **nein** | **ja** |\n| Wohin? | Korb Rückfrage, an einen Menschen | Retry On Fail, dann Error Workflow (Modul 5) |\n| Rot in n8n? | nein, ihr müsst ihn **erkennen** | ja |\n\n➜ `Korb Erledigen – …` öffnen, **Settings**: Retry On Fail ist an.\n\n## 5 · Drei Regeln zum Mitnehmen\n\n**1. Jeder Ausgang hat einen Korb.**\nEin offener false-Zweig ist ein Brief, der still im Papierkorb landet.\n\n**2. Einzelnen Brief zurückfragen, komischen Stapel anhalten.**\nEine schlechte Rechnung darf nicht die anderen 99 aufhalten. Ist aber die Hälfte kaputt, lieber alles stoppen.\n\n**3. Mit schlechter Post testen.**\nJede Zeile aus der Tabelle ist ein Testfall. Testdaten mit Fehlern in einen Code-Node oder als Pin Data.",
-        "height": 1180,
+        "content": "## 4 · Fachlich oder technisch?\n\n| | Fachlicher Fehler | Technischer Fehler |\n|---|---|---|\n| Beispiel | Betrag fehlt, Mahnung | API weg, Zugang abgelaufen |\n| Hilft nochmal versuchen? | **nein** | **ja** |\n| Wohin? | Korb Rückfrage, an einen Menschen | Retry On Fail, dann Korb Technik / Error Workflow (Modul 5) |\n| Rot in n8n? | nein, ihr müsst ihn **erkennen** | ja |\n\n➜ **Technischen Fehler zeigen:** In `Regeln` den Wert `buchhaltung_erreichbar` auf `false` setzen und erneut ausführen. Die Rückfragen bleiben grün, `Buchhaltung – Buchung senden` versucht es 3× und gibt die Rechnung an `Korb Technik – …`. Danach wieder `true`.\n\n## 5 · Drei Regeln zum Mitnehmen\n\n**1. Jeder Ausgang hat einen Korb.**\nEin offener false-Zweig ist ein Brief, der still im Papierkorb landet.\n\n**2. Einzelnen Brief zurückfragen, komischen Stapel anhalten.**\nEine schlechte Rechnung darf nicht die anderen 99 aufhalten. Ist aber die Hälfte kaputt, lieber alles stoppen.\n\n**3. Mit schlechter Post testen.**\nJede Zeile aus der Tabelle ist ein Testfall. Testdaten mit Fehlern in einen Code-Node oder als Pin Data.",
+        "height": 1260,
         "width": 620,
         "color": 7
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2140,
+        2400,
         -420
       ],
       "id": "f147283e-0f53-5717-9312-e3064b878031",
@@ -113,6 +113,12 @@
               "name": "max_anteil_rueckfrage",
               "value": 0.7,
               "type": "number"
+            },
+            {
+              "id": "dccfbf57-a513-42dd-9700-8016fc5d2f28",
+              "name": "buchhaltung_erreichbar",
+              "value": true,
+              "type": "boolean"
             }
           ]
         },
@@ -340,22 +346,6 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        1840,
-        360
-      ],
-      "id": "9872c890-81e4-5119-8075-ae2be5fb6a9b",
-      "name": "Korb Erledigen – In Buchhaltung schreiben (Platzhalter)",
-      "notes": "Nur saubere, neue Rechnungen. In echt ein HTTP Request an die Buchhaltung: Settings → Retry On Fail (hier schon an) für technische Fehler, danach Error Workflow (Modul 5).",
-      "notesInFlow": true,
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000
-    },
-    {
-      "parameters": {},
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
-      "position": [
         1580,
         580
       ],
@@ -379,7 +369,7 @@
     },
     {
       "parameters": {
-        "content": "## 1 · Bevor ihr baut: sechs Fragen\n\n| # | Frage | Im Workflow |\n|---|---|---|\n| 1 | Was ist **ein Vorgang**, wann ist er **fertig**? | 1 Item = 1 Brief, fertig = gebucht |\n| 2 | Was kommt **alles** rein? | `Poststapel laden` |\n| 3 | Was kann **fachlich** falsch sein? Woran merke ich das? | `Regeln`, `Post anschauen` ➜ Rückfrage |\n| 4 | Was, wenn dasselbe **zweimal** kommt? | ➜ Weg damit |\n| 5 | Was kann **technisch** schiefgehen? | Retry On Fail, Error Workflow (Modul 5) |\n| 6 | Woran merke ich, dass **das Ganze** kaputt ist? | `IF – Zu viele Rückfragen?` ➜ anhalten |\n\nDie Antworten auf 2–4 und 6 werden eine Tabelle:\n\n| Was | Woran merke ich das? | Korb |\n|---|---|---|\n| Saubere Rechnung | alles da | Erledigen |\n| Betrag fehlt | Feld leer | Rückfrage |\n| Mahnung | Dokumenttyp | Rückfrage |\n| Foto, kein Beleg | Dokumenttyp, Felder leer | Rückfrage |\n| Betrag 130.900 statt 1.309 | über Grenze | Rückfrage |\n| Schon gebucht | Nummer + Lieferant bekannt | Weg damit |\n| Der halbe Stapel ist komisch | zu viele Rückfragen | **Alles anhalten** |\n\nJede Zeile wird ein Zweig im Workflow. Und jede Zeile wird ein Testfall.",
+        "content": "## 1 · Bevor ihr baut: sechs Fragen\n\n| # | Frage | Im Workflow |\n|---|---|---|\n| 1 | Was ist **ein Vorgang**, wann ist er **fertig**? | 1 Item = 1 Brief, fertig = gebucht |\n| 2 | Was kommt **alles** rein? | `Poststapel laden` |\n| 3 | Was kann **fachlich** falsch sein? Woran merke ich das? | `Regeln`, `Post anschauen` ➜ Rückfrage |\n| 4 | Was, wenn dasselbe **zweimal** kommt? | ➜ Weg damit |\n| 5 | Was kann **technisch** schiefgehen? | Retry On Fail ➜ Korb Technik, Error Workflow (Modul 5) |\n| 6 | Woran merke ich, dass **das Ganze** kaputt ist? | `IF – Zu viele Rückfragen?` ➜ anhalten |\n\nDie Antworten auf 2–4 und 6 werden eine Tabelle:\n\n| Was | Woran merke ich das? | Korb |\n|---|---|---|\n| Saubere Rechnung | alles da | Erledigen |\n| Betrag fehlt | Feld leer | Rückfrage |\n| Mahnung | Dokumenttyp | Rückfrage |\n| Foto, kein Beleg | Dokumenttyp, Felder leer | Rückfrage |\n| Betrag 130.900 statt 1.309 | über Grenze | Rückfrage |\n| Schon gebucht | Nummer + Lieferant bekannt | Weg damit |\n| Der halbe Stapel ist komisch | zu viele Rückfragen | **Alles anhalten** |\n\nJede Zeile wird ein Zweig im Workflow. Und jede Zeile wird ein Testfall.",
         "height": 1180,
         "width": 560,
         "color": 4
@@ -392,6 +382,76 @@
       ],
       "id": "97fa0e19-bc34-5c42-b88a-93d79d69e00d",
       "name": "Sticky – Sechs Fragen"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Regeln').first().json.buchhaltung_erreichbar ? 'https://dog.ceo/api/breeds/image/random' : 'https://dog.ceo/api/breeds/image/random7' }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1840,
+        360
+      ],
+      "id": "c0488ab4-6b52-4705-9984-0de60305377a",
+      "name": "Buchhaltung – Buchung senden",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueErrorOutput",
+      "notes": "Steht für die echte Buchhaltung (Test-URL wie in Modul 5). Settings: Retry On Fail 3×, On Error = Continue (using error output). buchhaltung_erreichbar = false in Regeln: URL gibt es nicht, technischer Fehler.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "60918db9-fff4-4497-958b-208b62c28e5e",
+              "name": "datei",
+              "value": "={{ $('Buchungssatz bauen').item.json.datei }}",
+              "type": "string"
+            },
+            {
+              "id": "c3d92e3f-6797-44f4-9796-2937bea6736d",
+              "name": "buchungstext",
+              "value": "={{ $('Buchungssatz bauen').item.json.buchungstext }}",
+              "type": "string"
+            },
+            {
+              "id": "12037fc3-b1fd-4e00-b613-ab84b80cddd3",
+              "name": "betrag",
+              "value": "={{ $('Buchungssatz bauen').item.json.betrag }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2100,
+        280
+      ],
+      "id": "39adea11-8773-4c78-9d60-de93db292716",
+      "name": "Korb Erledigen – Gebucht",
+      "notes": "Nur saubere, neue Rechnungen, die die Buchhaltung angenommen hat.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2100,
+        460
+      ],
+      "id": "a414d461-7284-433b-aaa4-7e10955dad3b",
+      "name": "Korb Technik – Später nochmal (Platzhalter)",
+      "notes": "Technischer Fehler nach 3 Versuchen. In echt: Error Workflow (Modul 5) oder später erneut senden. Nicht an den Fachbereich, der kann nichts tun.",
+      "notesInFlow": true
     }
   ],
   "connections": {
@@ -498,7 +558,25 @@
       "main": [
         [
           {
-            "node": "Korb Erledigen – In Buchhaltung schreiben (Platzhalter)",
+            "node": "Buchhaltung – Buchung senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buchhaltung – Buchung senden": {
+      "main": [
+        [
+          {
+            "node": "Korb Erledigen – Gebucht",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Korb Technik – Später nochmal (Platzhalter)",
             "type": "main",
             "index": 0
           }

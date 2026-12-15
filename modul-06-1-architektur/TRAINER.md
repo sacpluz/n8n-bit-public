@@ -2,7 +2,7 @@
 
 Was der Trainer per Bildschirmfreigabe in Teams zeigt, dazu der fachliche Hintergrund. Das Handout zum Nachlesen ist die [README.md](README.md). Reine Demo, keine Aufgabe.
 
-**Dauer:** 12 min. **Vorbereitung:** Workflow `modul-06-1-architektur.json` importiert und einmal ausgeführt, damit die Outputs schon zu sehen sind. Keine Credentials nötig. Den Abschnitt [Fachlicher Hintergrund](#fachlicher-hintergrund) vorher lesen: Er erklärt, woher die sechs Fragen und die Körbe kommen, und beantwortet die typischen Rückfragen von Entwicklern.
+**Dauer:** 13 min. **Vorbereitung:** Workflow `modul-06-1-architektur.json` importiert und einmal ausgeführt, damit die Outputs schon zu sehen sind. Keine Credentials nötig. Den Abschnitt [Fachlicher Hintergrund](#fachlicher-hintergrund) vorher lesen: Er erklärt, woher die sechs Fragen und die Körbe kommen, und beantwortet die typischen Rückfragen von Entwicklern.
 
 ---
 
@@ -20,7 +20,7 @@ Der Satz, der hängen bleiben soll: **n8n ist eine Sachbearbeiterin ohne gesunde
 | 2 | **Sechs Fragen** | Notiz `Sticky – Sechs Fragen` |
 | 3 | **Mit Körben** | `Regeln`, `Post anschauen`, `Switch – Welcher Korb?`, die drei `Korb …`-Nodes, Notiz `Sticky – Mit Körben` |
 | 4 | **Alles anhalten** | `IF – Zu viele Rückfragen?`, `Stop and Error – Alles anhalten`, Notiz `Sticky – Alles anhalten zeigen` |
-| 5 | **Fachlich oder technisch?** | Settings von `Korb Erledigen – In Buchhaltung schreiben (Platzhalter)`, Notiz `Sticky – Bauregeln` |
+| 5 | **Fachlich oder technisch?** | `Regeln` (`buchhaltung_erreichbar`), `Buchhaltung – Buchung senden`, `Korb Erledigen – Gebucht`, `Korb Technik – Später nochmal (Platzhalter)`, Notiz `Sticky – Bauregeln` |
 | 6 | **Drei Regeln** | Notiz `Sticky – Bauregeln` |
 
 ---
@@ -44,7 +44,7 @@ Notiz `Sticky – Sechs Fragen` zeigen. Wer nur an die schöne Rechnung denkt, b
 | 2 | Was kommt **alles** rein? | Eingangsklassen, Testset | Rechnungen, aber auch Mahnungen, Fotos, Kopien, Leeres |
 | 3 | Was kann **fachlich** falsch sein? Woran merke ich das? | Business Rule Exception | Pflichtfeld leer, falscher Dokumenttyp, Betrag über Grenze ➜ Korb Rückfrage |
 | 4 | Was passiert, wenn dasselbe **zweimal** kommt? | Idempotenz | Rechnungsnummer + Lieferant schon gebucht ➜ Korb Weg damit |
-| 5 | Was kann **technisch** schiefgehen? | System Exception | Buchhaltung nicht erreichbar ➜ Retry On Fail, Error Workflow (Modul 5) |
+| 5 | Was kann **technisch** schiefgehen? | System Exception | Buchhaltung nicht erreichbar ➜ Retry On Fail, dann Korb Technik / Error Workflow (Modul 5) |
 | 6 | Woran merke ich, dass **das Ganze** kaputt ist? | Circuit Breaker | Zu viele Rückfragen ➜ alles anhalten |
 
 Warum diese Reihenfolge: Frage 1 legt fest, was ein Item ist. Ohne sie weiß man nicht, wofür die Körbe gelten. Frage 2 liefert die Liste, aus der Frage 3 und 4 die Zweige machen. Frage 5 trennt bewusst, was **nicht** in einen Korb gehört. Frage 6 schaut erst am Ende auf den ganzen Stapel.
@@ -60,7 +60,8 @@ Den unteren Weg von links nach rechts durchgehen, bei jedem Node den Output zeig
 | `Regeln` | Pflichtfelder und Grenzen stehen an einer Stelle. Neue Regel = nur diesen Node ändern |
 | `Post anschauen` | Jedes Item hat jetzt `korb` und `grund`. Der Code ist kommentiert wie die Sachbearbeiterin denkt: „Fehlt etwas? Ist es eine Rechnung? Ist der Betrag glaubwürdig? Hatten wir die schon?“ |
 | `Switch – Welcher Korb?` | Drei Ausgänge, alle angeschlossen. Unbekanntes geht auch in den Korb Rückfrage, nichts verschwindet |
-| `Korb Erledigen – …` | Nur `rechnung-01.pdf` |
+| `Buchhaltung – Buchung senden` | Steht für die echte Buchhaltung. Hat zwei Ausgänge: ok und Fehler. Kommt gleich in Block 5 |
+| `Korb Erledigen – Gebucht` | Nur `rechnung-01.pdf` |
 | `Korb Rückfrage – …` | 4 Items, jedes mit Grund. Node-Notiz: in echt Tabelle plus Mail, oder *Send and Wait for Response* |
 | `Korb Weg damit – …` | Die Kopie wird nicht zweimal gebucht |
 
@@ -75,18 +76,32 @@ Das ist der Anruf beim Chef: Ist plötzlich die Hälfte komisch, liegt es selten
 
 Danach den Wert wieder auf `0.7` setzen.
 
-## 5 · Fachlich oder technisch? (1 min)
+## 5 · Fachlich oder technisch? (2 min)
 
-`Korb Erledigen – In Buchhaltung schreiben (Platzhalter)` öffnen, Reiter **Settings**: *Retry On Fail* ist an (3 Versuche, 2 s Pause). In echt stünde hier ein HTTP Request an die Buchhaltung.
+`Buchhaltung – Buchung senden` öffnen: ein HTTP Request, der für die echte Buchhaltung steht (Test-URL wie in Modul 5). Reiter **Settings**: *Retry On Fail* (3 Versuche, 1 s Pause) und *On Error: Continue (using error output)*. Darum hat der Node zwei Ausgänge.
 
-**Frage an die Gruppe:** *Warum hat der Korb Erledigen Retry, der Korb Rückfrage aber nicht?*
+In `Regeln` den Wert `buchhaltung_erreichbar` auf `false` setzen, *Execute workflow*. Die URL gibt es dann nicht:
+
+| Node | Was passiert |
+|---|---|
+| `Korb Rückfrage – …` | unverändert 4 Items, grün. Fachliche Fehler hängen nicht an der Technik |
+| `Buchhaltung – Buchung senden` | versucht es dreimal, dann geht das Item über den roten Ausgang |
+| `Korb Technik – Später nochmal (Platzhalter)` | `rechnung-01.pdf`. Die Rechnung ist in Ordnung, nur die Buchhaltung war weg |
+| `Korb Erledigen – Gebucht` | leer |
+
+Danach den Wert wieder auf `true` setzen.
+
+**Frage an die Gruppe:** *Warum geht die Rechnung in den Korb Technik und nicht in den Korb Rückfrage?*
+**Antwort:** Der Fachbereich kann nichts tun, die Rechnung ist richtig. In 10 Minuten nochmal senden löst das Problem. Darum ein eigener Korb, und in echt der Error Workflow aus Modul 5.
+
+**Frage an die Gruppe:** *Warum hat die Buchung Retry, der Korb Rückfrage aber nicht?*
 **Antwort:** Ein fehlender Betrag ist beim dritten Versuch immer noch nicht da. Nochmal versuchen hilft nur bei technischen Fehlern. Fachliche Fehler muss man erkennen und einem Menschen geben, technische Fehler wiederholen und dann melden.
 
 | | Fachlicher Fehler | Technischer Fehler |
 |---|---|---|
 | Beispiel | Betrag fehlt, Mahnung | API weg, Zugang abgelaufen |
 | Hilft nochmal versuchen? | nein | ja |
-| Wohin? | Korb Rückfrage | Retry On Fail, dann Error Workflow (Modul 5) |
+| Wohin? | Korb Rückfrage | Retry On Fail, dann Korb Technik / Error Workflow (Modul 5) |
 | Wird n8n rot? | nein, ihr müsst ihn erkennen | ja |
 
 ## 6 · Drei Regeln (1 min)
@@ -104,7 +119,10 @@ Notiz `Sticky – Bauregeln`:
 - Die Testdaten stehen fest im Code-Node `Poststapel laden (Testdaten)`. In echt kämen sie aus Modul 6. So läuft die Demo ohne Storage, KI und Credentials.
 - `Post anschauen` merkt sich Doppeltes nur innerhalb eines Laufs. In echt braucht es eine dauerhafte Liste (Data Table, Sheet, Datenbank), sonst wird dieselbe Rechnung morgen wieder gebucht.
 - Der Anteil für „Alles anhalten“ zählt nur Rückfragen, kein Doppeltes. Doppeltes ist harmlos.
-- Die Platzhalter-Nodes (`… (Platzhalter)`) tun nichts. Ihre Notizen sagen, was in echt dort stünde. Retry On Fail am `Korb Erledigen` greift bei einem No-Op nie, es ist zum Zeigen da.
+- Die Platzhalter-Nodes (`… (Platzhalter)`) tun nichts. Ihre Notizen sagen, was in echt dort stünde.
+- `Buchhaltung – Buchung senden` ruft eine öffentliche Test-URL auf (wie Modul 5). Ohne Internet landet auch bei `true` alles im Korb Technik.
+- `Korb Erledigen – Gebucht` holt die Rechnungsdaten per `$('Buchungssatz bauen').item` zurück, weil der HTTP Request sie durch seine Antwort ersetzt.
+- Wer `buchhaltung_erreichbar` auf `false` stehen lässt, wundert sich beim nächsten Lauf über einen leeren Korb Erledigen.
 
 ## Wenn Zeit fehlt (5 min)
 
@@ -126,6 +144,8 @@ Das Robotic Enterprise Framework von UiPath ist die verbreitetste Vorlage für A
 | **System Exception** (im Orchestrator: *Application Exception*) | Technik versagt: Anwendung hängt, Datei fehlt, Netz weg | Neuer Versuch nach Einstellung, danach Fehlerstatus und Meldung | Retry On Fail, Error Workflow (Modul 5) |
 | **Successful** | Alles erledigt | | Korb Erledigen |
 
+Im Workflow sind beide Wege nebeneinander: `buchhaltung_erreichbar` = `false` erzeugt eine System Exception (Korb Technik), die Briefe mit Mängeln sind Business Exceptions (Korb Rückfrage).
+
 Der UiPath Orchestrator wiederholt Transaktionen mit Business Exception standardmäßig **nicht**, weil ein neuer Versuch an den Daten nichts ändert. Genau das ist der Kern von Frage 3 und 5: Wer beide Fehlerarten gleich behandelt, wiederholt entweder sinnlos fachliche Fehler oder legt technische Fehler einem Menschen hin, die sich nach 30 Sekunden von selbst erledigt hätten.
 
 In n8n gibt es diese Trennung nicht eingebaut. Technische Fehler werden rot und laufen in Retry On Fail und Error Workflow. Fachliche Fehler laufen grün durch, bis jemand sie mit IF, Switch oder Code erkennt. Darum Block 1: grün ist nicht richtig.
@@ -139,7 +159,7 @@ Hohpe und Woolf haben 2003 in *Enterprise Integration Patterns* die Grundmuster 
 | **Content-Based Router** | Eine Nachricht nach ihrem Inhalt auf genau einen Weg schicken | `Switch – Welcher Korb?` |
 | **Invalid Message Channel** | Nachrichten, die der Empfänger nicht sinnvoll verarbeiten kann, gesondert ablegen statt verwerfen, damit jemand sie prüft | Korb Rückfrage |
 | **Idempotent Receiver** | Dieselbe Nachricht darf mehrfach ankommen, wirkt aber nur einmal | Korb Weg damit (Schlüssel Lieferant + Rechnungsnummer) |
-| **Dead Letter Channel** | Nachrichten, die das System technisch nicht zustellen konnte | Was nach allen Retries noch scheitert: Error Workflow |
+| **Dead Letter Channel** | Nachrichten, die das System technisch nicht zustellen konnte | Korb Technik, was nach allen Retries noch scheitert. In echt: Error Workflow |
 
 Regel 1 („Jeder Ausgang hat einen Korb“) ist die Kurzform davon: Eine Nachricht verschwindet nie still, sie landet immer in einem benannten Kanal.
 
