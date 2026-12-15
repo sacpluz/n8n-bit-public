@@ -4,92 +4,92 @@
     {
       "parameters": {
         "content": "# WORKFLOWS RICHTIG BAUEN: DIE POSTSTELLE\n\n#### Eine Sachbearbeiterin bucht nicht blind jeden Brief. Sie schaut jeden an und legt ihn in einen von **drei Körben**: Erledigen, Rückfrage, Weg damit. Ist der ganze Stapel komisch, ruft sie den Chef an.\n\n#### **n8n ist eine Sachbearbeiterin ohne gesunden Menschenverstand. Die Körbe müsst ihr ihr hinstellen.** Welche Körbe, sagen euch **sechs Fragen** vor dem ersten Node. Oben: ohne Körbe. Unten: mit Körben. Einmal **Execute workflow** und vergleichen.",
-        "height": 300,
+        "height": 156,
         "width": 3480,
         "color": 7
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -460,
-        -760
+        864,
+        1248
       ],
-      "id": "cd59b51a-b8d1-5947-99c5-bdbd2fc3c725",
+      "id": "deaa19fd-61da-4858-b6d3-36f3a358b730",
       "name": "Header – Poststelle"
     },
     {
       "parameters": {
         "content": "## 2 · Ohne Körbe: läuft immer durch\n\nAlle 7 Dateien landen grün in der „Buchhaltung“. Richtig sind davon **zwei**. Niemand merkt etwas.\n\n➜ Output von `Ohne Körbe – In Buchhaltung schreiben (Platzhalter)` öffnen und zählen.\n\n**Grün heißt nur „technisch gelaufen“, nicht „fachlich richtig“.**",
-        "height": 300,
-        "width": 960,
+        "height": 380,
+        "width": 752,
         "color": 3
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        600,
-        -420
+        1712,
+        1488
       ],
-      "id": "066fe3d0-1b0e-56e6-8d6d-9b736ffef716",
+      "id": "fafddc2e-52fc-405d-a548-0e8e1803a575",
       "name": "Sticky – Ohne Körbe"
     },
     {
       "parameters": {
         "content": "**Alles anhalten: wie es funktioniert**\n\n`Post anschauen` zählt, wie viel vom Stapel im Korb Rückfrage landet: 4 von 7 Briefen = **57 %**. In `Regeln` steht `max_rueckfragen_prozent` = **70**. Bis 70 % läuft alles normal, darüber hält der Workflow an und bucht **nichts**.\n\nWarum? Ist mehr als die Hälfte komisch, liegt es fast nie an den Briefen, sondern am Ablauf davor (KI liest falsch, neues Layout).\n\n➜ **Zeigen:** Wert auf **50** setzen, ausführen. 57 % ist mehr als 50 %, `Stop and Error – Alles anhalten` wird rot. Danach wieder 70.",
-        "height": 320,
+        "height": 432,
         "width": 560,
         "color": 6
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1080,
-        -100
+        2560,
+        1776
       ],
-      "id": "c7282cb2-eb2b-5250-a07e-d2a2d569e2c1",
+      "id": "1cde1a4e-7f00-4420-8c8d-9ebf826db45a",
       "name": "Sticky – Alles anhalten zeigen"
     },
     {
       "parameters": {
         "content": "## 3 · Mit Körben\n\n| Node | Was er tut |\n|---|---|\n| `Regeln` | Pflichtfelder und Grenzen an **einer** Stelle. Ändert sich eine Regel, ändert ihr nur diesen Node |\n| `Post anschauen` | Schaut jeden Brief an und schreibt `korb` und `grund` dazu |\n| `IF – Zu viele Rückfragen?` | Ist der halbe Stapel komisch, ist nicht der Brief kaputt, sondern etwas Grundsätzliches (KI liest falsch, neues Layout): **alles anhalten** |\n| `Switch – Welcher Korb?` | Jeder Korb hat einen eigenen Ausgang, keiner bleibt offen |\n| `Buchhaltung – Buchung senden` | Steht für die echte Buchhaltung. Retry On Fail, roter Ausgang für technische Fehler |\n| `Korb Erledigen – …` | Nur saubere, neue Rechnungen |\n| `Korb Technik – …` | Buchhaltung war nicht erreichbar: später nochmal, nicht an den Fachbereich |\n| `Korb Rückfrage – …` | Geht an einen Menschen, mit Grund. Nichts verschwindet still |\n| `Korb Weg damit – …` | Doppeltes wird nur notiert, nicht nochmal gebucht |",
         "height": 380,
-        "width": 1760,
+        "width": 1168,
         "color": 5
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        600,
-        960
+        2208,
+        3024
       ],
-      "id": "3c1a8914-10b7-5553-b909-b618ae0b9270",
+      "id": "18f1aa48-277f-4995-b1fc-91aa7c70c9cc",
       "name": "Sticky – Mit Körben"
     },
     {
       "parameters": {
-        "content": "## 4 · Fachlich oder technisch?\n\n| | Fachlicher Fehler | Technischer Fehler |\n|---|---|---|\n| Beispiel | Betrag fehlt, Mahnung | API weg, Zugang abgelaufen |\n| Hilft nochmal versuchen? | **nein** | **ja** |\n| Wohin? | Korb Rückfrage, an einen Menschen | Retry On Fail, dann Korb Technik / Error Workflow (Modul 5) |\n| Rot in n8n? | nein, ihr müsst ihn **erkennen** | ja |\n\n➜ **Technischen Fehler zeigen:** In `Regeln` den Wert `buchhaltung_erreichbar` auf `false` setzen und erneut ausführen. Die Rückfragen bleiben grün, `Buchhaltung – Buchung senden` versucht es 3× und gibt die Rechnung an `Korb Technik – …`. Danach wieder `true`.\n\n## 5 · Drei Regeln zum Mitnehmen\n\n**1. Jeder Ausgang hat einen Korb.**\nEin offener false-Zweig ist ein Brief, der still im Papierkorb landet.\n\n**2. Einzelnen Brief zurückfragen, komischen Stapel anhalten.**\nEine schlechte Rechnung darf nicht die anderen 99 aufhalten. Ist aber die Hälfte kaputt, lieber alles stoppen.\n\n**3. Mit schlechter Post testen.**\nJede Zeile aus der Tabelle ist ein Testfall. Testdaten mit Fehlern in einen Code-Node oder als Pin Data.",
-        "height": 1260,
+        "content": "## 4 · Fachlich oder technisch?\n\n| | Fachlicher Fehler | Technischer Fehler |\n|---|---|---|\n| Beispiel | Betrag fehlt, Mahnung | API weg, Zugang abgelaufen |\n| Hilft nochmal versuchen? | **nein** | **ja** |\n| Wohin? | Korb Rückfrage, an einen Menschen | Retry On Fail, dann Korb Technik / Error Workflow (Modul 5) |\n| Rot in n8n? | nein, ihr müsst ihn **erkennen** | ja |\n\n➜ **Technischen Fehler zeigen:** In `Regeln` den Wert `buchhaltung_erreichbar` auf `false` setzen und erneut ausführen. Die Rückfragen bleiben grün, `Buchhaltung – Buchung senden` versucht es 3× und gibt die Rechnung an `Korb Technik – …`. Danach wieder `true`.\n",
+        "height": 444,
         "width": 620,
         "color": 7
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        2400,
-        -420
+        3872,
+        1568
       ],
-      "id": "f147283e-0f53-5717-9312-e3064b878031",
-      "name": "Sticky – Bauregeln"
+      "id": "2fba27f7-6eaa-4fa5-8f5a-d3c9eed23b77",
+      "name": "Sticky – Fachlich oder technisch"
     },
     {
       "parameters": {},
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        140,
-        300
+        1472,
+        2304
       ],
-      "id": "234b7901-490d-5198-8aa8-1f92a2def24c",
+      "id": "0219de87-846d-44e2-90cf-8ee9fcf25ec3",
       "name": "When clicking 'Execute workflow'"
     },
     {
@@ -127,10 +127,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        360,
-        300
+        1696,
+        2304
       ],
-      "id": "ac79d3a6-5965-5302-bccf-8ebe26bf8eb2",
+      "id": "1da27016-2d81-4645-8a6f-6963fbf3e983",
       "name": "Regeln"
     },
     {
@@ -140,10 +140,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        580,
-        300
+        1904,
+        2304
       ],
-      "id": "ad86f99b-640e-565d-a93b-c32cf5ead862",
+      "id": "77ce1f92-a192-41a9-ac79-c1542d623c23",
       "name": "Poststapel laden (Testdaten)",
       "notes": "In echt: Modul 6 (Datei holen, KI liest sie aus). Hier fest, damit die Demo ohne Storage und KI läuft."
     },
@@ -152,13 +152,13 @@
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        860,
-        -240
+        2176,
+        1664
       ],
-      "id": "5b3c749c-7811-5203-bedb-403550f372cf",
+      "id": "8b3e8962-8db2-45c4-b354-fd5ec627872e",
       "name": "Ohne Körbe – In Buchhaltung schreiben (Platzhalter)",
-      "notes": "Alles durch, alles grün.",
-      "notesInFlow": true
+      "notesInFlow": true,
+      "notes": "Alles durch, alles grün."
     },
     {
       "parameters": {
@@ -167,10 +167,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        860,
-        440
+        2192,
+        2448
       ],
-      "id": "fa46fc1d-956e-5018-8ab6-a97e87a3e9cf",
+      "id": "4055e781-7c23-4663-9659-1f0967ed1c0a",
       "name": "Post anschauen"
     },
     {
@@ -179,7 +179,7 @@
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "loose",
+            "typeValidation": "strict",
             "version": 2
           },
           "conditions": [
@@ -200,10 +200,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1080,
-        440
+        2416,
+        2448
       ],
-      "id": "aeb685d4-2fd6-5022-ba58-67786c8faddc",
+      "id": "8877fbf9-cb83-40af-b047-ed2c738a60ac",
       "name": "IF – Zu viele Rückfragen?"
     },
     {
@@ -213,10 +213,10 @@
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
       "position": [
-        1320,
-        260
+        2656,
+        2016
       ],
-      "id": "a2a8c927-19c6-5cbe-976b-c64727952d74",
+      "id": "12305b18-0f6c-4e7f-a7eb-eb567bafae0c",
       "name": "Stop and Error – Alles anhalten"
     },
     {
@@ -304,10 +304,10 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        1320,
-        520
+        2656,
+        2528
       ],
-      "id": "f18fe82f-f139-5fde-abc5-c6581f0b43ca",
+      "id": "a03160dd-dff1-4ad0-8151-54d0d3b40721",
       "name": "Switch – Welcher Korb?",
       "notes": "Fallback: Unbekanntes geht auch in den Korb Rückfrage."
     },
@@ -329,16 +329,16 @@
             }
           ]
         },
-        "options": {},
-        "includeOtherFields": true
+        "includeOtherFields": true,
+        "options": {}
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1580,
-        360
+        2912,
+        2368
       ],
-      "id": "06adff0f-1c6d-5e02-8c20-7718a20240a1",
+      "id": "449e04f6-9489-4f82-8264-263cc46b0dea",
       "name": "Buchungssatz bauen"
     },
     {
@@ -364,13 +364,13 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1580,
-        580
+        2912,
+        2592
       ],
-      "id": "c94b7d5e-9cdd-534f-a6ab-750077dd4ecf",
+      "id": "7870be43-da64-4401-8ca7-671efa06ec4e",
       "name": "Korb Rückfrage – An Fachbereich (Platzhalter)",
-      "notes": "In echt: Zeile in Tabelle „Rückfragen“ und Mail an den Fachbereich, oder Send and Wait for Response.",
-      "notesInFlow": true
+      "notesInFlow": true,
+      "notes": "In echt: Zeile in Tabelle „Rückfragen“ und Mail an den Fachbereich, oder Send and Wait for Response."
     },
     {
       "parameters": {
@@ -395,29 +395,29 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1580,
-        800
+        2912,
+        2800
       ],
-      "id": "244c07b6-6c5e-59fc-9a89-0cd3ad740d1d",
+      "id": "d3f431e2-e801-497a-a8fe-5270ef081893",
       "name": "Korb Weg damit – Nur notieren (Platzhalter)",
-      "notes": "In echt: nur ins Protokoll, nicht nochmal buchen.",
-      "notesInFlow": true
+      "notesInFlow": true,
+      "notes": "In echt: nur ins Protokoll, nicht nochmal buchen."
     },
     {
       "parameters": {
-        "content": "## 1 · Bevor ihr baut: sechs Fragen\n\n| # | Frage | Im Workflow |\n|---|---|---|\n| 1 | Was ist **ein Vorgang**, wann ist er **fertig**? | 1 Item = 1 Brief, fertig = gebucht |\n| 2 | Was kommt **alles** rein? | `Poststapel laden` |\n| 3 | Was kann **fachlich** falsch sein? Woran merke ich das? | `Regeln`, `Post anschauen` ➜ Rückfrage |\n| 4 | Was, wenn dasselbe **zweimal** kommt? | ➜ Weg damit |\n| 5 | Was kann **technisch** schiefgehen? | Retry On Fail ➜ Korb Technik, Error Workflow (Modul 5) |\n| 6 | Woran merke ich, dass **das Ganze** kaputt ist? | `IF – Zu viele Rückfragen?` ➜ anhalten |\n\nDie Antworten auf 2–4 und 6 werden eine Tabelle:\n\n| Was | Woran merke ich das? | Korb |\n|---|---|---|\n| Saubere Rechnung | alles da | Erledigen |\n| Betrag fehlt | Feld leer | Rückfrage |\n| Mahnung | Dokumenttyp | Rückfrage |\n| Foto, kein Beleg | Dokumenttyp, Felder leer | Rückfrage |\n| Betrag 130.900 statt 1.309 | über Grenze | Rückfrage |\n| Schon gebucht | Nummer + Lieferant bekannt | Weg damit |\n| Der halbe Stapel ist komisch | zu viele Rückfragen | **Alles anhalten** |\n\nJede Zeile wird ein Zweig im Workflow. Und jede Zeile wird ein Testfall.",
-        "height": 1180,
+        "content": "Die Antworten auf 2–4 und 6 werden eine Tabelle:\n\n| Was | Woran merke ich das? | Korb |\n|---|---|---|\n| Saubere Rechnung | alles da | Erledigen |\n| Betrag fehlt | Feld leer | Rückfrage |\n| Mahnung | Dokumenttyp | Rückfrage |\n| Foto, kein Beleg | Dokumenttyp, Felder leer | Rückfrage |\n| Betrag 130.900 statt 1.309 | über Grenze | Rückfrage |\n| Schon gebucht | Nummer + Lieferant bekannt | Weg damit |\n| Der halbe Stapel ist komisch | zu viele Rückfragen | **Alles anhalten** |\n\nJede Zeile wird ein Zweig im Workflow. Und jede Zeile wird ein Testfall.",
+        "height": 412,
         "width": 560,
         "color": 4
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -460,
-        -420
+        528,
+        1968
       ],
-      "id": "97fa0e19-bc34-5c42-b88a-93d79d69e00d",
-      "name": "Sticky – Sechs Fragen"
+      "id": "63e43b24-70b1-479d-a64c-8b75c2f730cc",
+      "name": "Sticky – Bauplan"
     },
     {
       "parameters": {
@@ -427,17 +427,17 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1840,
-        360
+        3168,
+        2368
       ],
-      "id": "c0488ab4-6b52-4705-9984-0de60305377a",
+      "id": "b7f42906-e4d9-4f1c-86be-faea81f4e64b",
       "name": "Buchhaltung – Buchung senden",
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 1000,
+      "notesInFlow": true,
       "onError": "continueErrorOutput",
-      "notes": "Steht für die echte Buchhaltung (Test-URL wie in Modul 5). Settings: Retry On Fail 3×, On Error = Continue (using error output). rechnung-05.pdf scheitert immer (Demo), mit buchhaltung_erreichbar = false in Regeln scheitern alle.",
-      "notesInFlow": true
+      "notes": "Steht für die echte Buchhaltung (Test-URL wie in Modul 5). Settings: Retry On Fail 3×, On Error = Continue (using error output). rechnung-05.pdf scheitert immer (Demo), mit buchhaltung_erreichbar = false in Regeln scheitern alle."
     },
     {
       "parameters": {
@@ -462,13 +462,13 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        2100,
-        280
+        3424,
+        2288
       ],
-      "id": "39adea11-8773-4c78-9d60-de93db292716",
+      "id": "4e02391e-8c0e-4049-9066-ecd5e404f194",
       "name": "Korb Erledigen – Gebucht",
-      "notes": "Nur saubere, neue Rechnungen, die die Buchhaltung angenommen hat.",
-      "notesInFlow": true
+      "notesInFlow": true,
+      "notes": "Nur saubere, neue Rechnungen, die die Buchhaltung angenommen hat."
     },
     {
       "parameters": {
@@ -493,13 +493,45 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        2100,
-        460
+        3424,
+        2464
       ],
-      "id": "a414d461-7284-433b-aaa4-7e10955dad3b",
+      "id": "5c5ef495-42e3-444b-aba7-49acbc10985d",
       "name": "Korb Technik – Später nochmal (Platzhalter)",
-      "notes": "In echt: später erneut senden oder Error Workflow (Modul 5). Nicht an den Fachbereich, der kann nichts tun.",
-      "notesInFlow": true
+      "notesInFlow": true,
+      "notes": "In echt: später erneut senden oder Error Workflow (Modul 5). Nicht an den Fachbereich, der kann nichts tun."
+    },
+    {
+      "parameters": {
+        "content": "## 1 · Bevor ihr baut: sechs Fragen\n\n| # | Frage | Im Workflow |\n|---|---|---|\n| 1 | Was ist **ein Vorgang**, wann ist er **fertig**? | 1 Item = 1 Brief, fertig = gebucht |\n| 2 | Was kommt **alles** rein? | `Poststapel laden` |\n| 3 | Was kann **fachlich** falsch sein? Woran merke ich das? | `Regeln`, `Post anschauen` ➜ Rückfrage |\n| 4 | Was, wenn dasselbe **zweimal** kommt? | ➜ Weg damit |\n| 5 | Was kann **technisch** schiefgehen? | Retry On Fail ➜ Korb Technik, Error Workflow (Modul 5) |\n| 6 | Woran merke ich, dass **das Ganze** kaputt ist? | `IF – Zu viele Rückfragen?` ➜ anhalten |\n",
+        "height": 460,
+        "width": 560,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        528,
+        1456
+      ],
+      "id": "be37c8fc-7deb-4bb8-a77f-07d98c77a6a6",
+      "name": "Sticky – Sechs Fragen"
+    },
+    {
+      "parameters": {
+        "content": "## 5 · Drei Regeln zum Mitnehmen\n\n**1. Jeder Ausgang hat einen Korb.**\nEin offener false-Zweig ist ein Brief, der still im Papierkorb landet.\n\n**2. Einzelnen Brief zurückfragen, komischen Stapel anhalten.**\nEine schlechte Rechnung darf nicht die anderen 99 aufhalten. Ist aber die Hälfte kaputt, lieber alles stoppen.\n\n**3. Mit schlechter Post testen.**\nJede Zeile aus der Tabelle ist ein Testfall. Testdaten mit Fehlern in einen Code-Node oder als Pin Data.",
+        "height": 252,
+        "width": 620,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3888,
+        2064
+      ],
+      "id": "608f7383-8d50-4160-8494-c27b4b3048d9",
+      "name": "Sticky – Bauregeln"
     }
   ],
   "connections": {
@@ -633,7 +665,8 @@
     }
   },
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "binaryMode": "separate"
   },
   "pinData": {}
 }

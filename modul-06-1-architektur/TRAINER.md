@@ -21,10 +21,10 @@ Der Satz, der hängen bleiben soll: **n8n ist eine Sachbearbeiterin ohne gesunde
 | Schritt | Block | Nodes / Notizen im Workflow |
 |---|---|---|
 | 1 | **Ohne Körbe** | `Poststapel laden (Testdaten)` → `Ohne Körbe – In Buchhaltung schreiben (Platzhalter)`, Notiz `Sticky – Ohne Körbe` |
-| 2 | **Sechs Fragen** | Notiz `Sticky – Sechs Fragen` |
-| 3 | **Mit Körben** | `Regeln`, `Post anschauen`, `Switch – Welcher Korb?`, die drei `Korb …`-Nodes, Notiz `Sticky – Mit Körben` |
+| 2 | **Sechs Fragen** | Notizen `Sticky – Sechs Fragen` und `Sticky – Bauplan` |
+| 3 | **Mit Körben** | `Regeln`, `Post anschauen`, `Switch – Welcher Korb?`, die vier `Korb …`-Nodes, Notiz `Sticky – Mit Körben` |
 | 4 | **Alles anhalten** | `IF – Zu viele Rückfragen?`, `Stop and Error – Alles anhalten`, Notiz `Sticky – Alles anhalten zeigen` |
-| 5 | **Fachlich oder technisch?** | `Regeln` (`buchhaltung_erreichbar`), `Buchhaltung – Buchung senden`, `Korb Erledigen – Gebucht`, `Korb Technik – Später nochmal (Platzhalter)`, Notiz `Sticky – Bauregeln` |
+| 5 | **Fachlich oder technisch?** | `Regeln` (`buchhaltung_erreichbar`), `Buchhaltung – Buchung senden`, `Korb Erledigen – Gebucht`, `Korb Technik – Später nochmal (Platzhalter)`, Notiz `Sticky – Fachlich oder technisch` |
 | 6 | **Drei Regeln** | Notiz `Sticky – Bauregeln` |
 
 ---
@@ -53,7 +53,7 @@ Notiz `Sticky – Sechs Fragen` zeigen. Wer nur an die schöne Rechnung denkt, b
 
 Warum diese Reihenfolge: Frage 1 legt fest, was ein Item ist. Ohne sie weiß man nicht, wofür die Körbe gelten. Frage 2 liefert die Liste, aus der Frage 3 und 4 die Zweige machen. Frage 5 trennt bewusst, was **nicht** in einen Korb gehört. Frage 6 schaut erst am Ende auf den ganzen Stapel.
 
-Die Tabelle in der Notiz ist der Bauplan: **Jede Zeile wird ein Zweig im Workflow und ein Testfall.**
+Die Tabelle in der Notiz `Sticky – Bauplan` ist der Bauplan: **Jede Zeile wird ein Zweig im Workflow und ein Testfall.**
 
 ## 3 · Mit Körben (3 min)
 
