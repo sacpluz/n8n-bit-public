@@ -15,7 +15,7 @@
 
 # Error Workflow einrichten
 
-1. `modul-05-error-workflow.json` importieren und speichern. Er muss **nicht** aktiv sein.
+1. `modul-05-error-workflow.json` importieren, speichern und **aktivieren** (Schalter oben rechts). Nicht aktiv startet er nicht.
 2. Im Node `Gmail – Admin benachrichtigen` die eigene Adresse eintragen.
 3. Im Workflow, der überwacht werden soll: ⋯ (oben rechts) → **Settings** → **Error Workflow** → `VORLAGE – Modul 05 – Error Workflow` → **Save**.
 

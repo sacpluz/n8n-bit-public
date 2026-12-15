@@ -80,7 +80,7 @@ Wirft absichtlich einen Fehler mit eigener, lesbarer Meldung. Im Workflow: Kunde
 
 ## 5 · Error Trigger Workflow
 
-Ein **eigener** Workflow, der startet, wenn ein anderer Workflow scheitert. Einrichten: im fehleranfälligen Workflow **⋯ → Settings → Error Workflow** diesen Workflow auswählen. Der Error Workflow selbst muss nicht aktiv sein.
+Ein **eigener** Workflow, der startet, wenn ein anderer Workflow scheitert. Einrichten: im fehleranfälligen Workflow **⋯ → Settings → Error Workflow** diesen Workflow auswählen. Der Error Workflow selbst muss **aktiv** sein, sonst startet er nicht (auf der Instanz getestet am 14.12.2026).
 
 Fertiger Error Workflow zum Importieren: [`modul-05-error-workflow.json`](modul-05-error-workflow.json) (`Error Trigger` → `Fehler aufbereiten` → `Gmail – Admin benachrichtigen`). `Fehler aufbereiten` hat Fallbacks für beide Datenformen (Lauf gescheitert / Trigger gescheitert), am `Error Trigger` hängen Beispieldaten, damit *Execute workflow* ohne echten Fehler etwas zeigt.
 
@@ -88,7 +88,7 @@ Fertiger Error Workflow zum Importieren: [`modul-05-error-workflow.json`](modul-
 
 | Wo | Einstellung | Wert |
 |---|---|---|
-| Error Workflow | importieren, speichern | muss **nicht** aktiv sein |
+| Error Workflow | importieren, speichern, aktivieren | muss **aktiv** sein |
 | Error Workflow, `Gmail – Admin benachrichtigen` | To | eigene Adresse (`vorname.nachname@bridging-it.de`) |
 | Überwachter Workflow, ⋯ → **Settings** | Error Workflow | `VORLAGE – Modul 05 – Error Workflow` |
 | Überwachter Workflow | aktiv | ja (Webhook, Schedule, Formular …) |
