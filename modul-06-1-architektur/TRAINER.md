@@ -8,6 +8,10 @@ Was der Trainer per Bildschirmfreigabe in Teams zeigt, dazu der fachliche Hinter
 
 ## Einstieg (1 min)
 
+![Die Poststelle: Ein Roboter sortiert Post in die Körbe Erledigen, Rückfrage, Weg damit und Technik, an der Wand ein STOP-Telefon](bilder/poststelle.webp)
+
+Bild zeigen: links der Poststapel (wie `Poststapel laden (Testdaten)`), in der Mitte n8n, das sortiert, auf dem Tisch die vier Körbe, rechts das STOP-Telefon mit Anzeige (`max_anteil_rueckfrage`).
+
 „Ihr habt gerade in Modul 6 einen Rechnungs-Parser gebaut. Was passiert, wenn morgen echte Post kommt?“
 
 Die Geschichte: Eine Sachbearbeiterin bucht nicht blind jeden Brief. Sie schaut jeden an und legt ihn in einen von drei Körben: **Erledigen, Rückfrage, Weg damit**. Ist der halbe Stapel komisch, ruft sie den Chef an.

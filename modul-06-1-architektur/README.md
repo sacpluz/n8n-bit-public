@@ -10,6 +10,8 @@
 
 ## Die Poststelle
 
+![Die Poststelle: Ein Roboter sortiert Post in die Körbe Erledigen, Rückfrage, Weg damit und Technik, an der Wand ein STOP-Telefon](bilder/poststelle.webp)
+
 Eine Sachbearbeiterin bekommt morgens einen Stapel Post. Sie bucht nicht blind alles, sondern schaut jeden Brief an und legt ihn in einen von **drei Körben**:
 
 | Korb | Was reinkommt |
