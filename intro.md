@@ -17,6 +17,7 @@
 - **Sichtbar und nachvollziehbar:** Jeder Schritt ist ein Node, jede Ausführung lässt sich mit Ein- und Ausgaben nachlesen. Auch wer nicht programmiert, versteht den Ablauf.
 - **KI kontrolliert einsetzen:** Das Modell erledigt einen klar abgegrenzten Schritt (Rechnung lesen, Anfrage sortieren), der Rest bleibt feste Logik.
 - **Betreibbar:** Workflows laufen auf einer eigenen Instanz, mit Rechten, Credentials und Fehlerbehandlung. So wird aus einem Experiment ein Prozess im Unternehmen.
+- **Wissen, das mitwandert:** n8n bringt über 500 fertige Nodes mit. Wichtiger ist das Prinzip dahinter: Trigger, Schritte, Daten zuordnen, Bedingungen, Schleifen, Fehlerbehandlung. Make, Zapier, Power Automate und die Agent-Flows in Copilot Studio funktionieren nach derselben Logik. Wer n8n versteht, findet sich dort schnell zurecht, nur Begriffe und Bedienung sind anders.
 
 ## n8n oder Claude Code?
 
@@ -27,7 +28,7 @@ Beide können KI-Agenten laufen lassen. Der Unterschied liegt darin, **wer den A
 | **Was es ist** | Workflow-Plattform: ihr baut den Ablauf aus Nodes, die Instanz führt ihn aus | KI-Agent von Anthropic („agentic coding tool“): liest Dateien, schreibt Code, führt Befehle aus. Läuft im Terminal, in der IDE, in der Desktop-App, im Browser |
 | **Wer steuert** | der Workflow. Ein AI-Agent-Node darf innerhalb seines Schritts selbst Tools wählen, aber nur die, die ihr ihm gebt | das Modell. Es entscheidet bei jeder Aufgabe neu, welche Schritte und Werkzeuge es braucht |
 | **Start** | Trigger: Formular, Webhook, Zeitplan, E-Mail, Chat | meist eine Aufgabe im Dialog. Geht auch ohne Dialog: per Kommandozeile (`claude -p`), in GitHub Actions oder als geplante Aufgabe (noch Vorschau) |
-| **Systeme anbinden** | über 1.000 Integrationen als fertige Nodes, Credentials zentral | über MCP-Server und Kommandozeilen-Werkzeuge, meist pro Arbeitsplatz eingerichtet |
+| **Systeme anbinden** | über 500 fertige Nodes, Credentials zentral | über MCP-Server und Kommandozeilen-Werkzeuge, meist pro Arbeitsplatz eingerichtet |
 | **Nachvollziehen** | jede Ausführung mit Ein- und Ausgabe pro Node, Error-Workflow, Freigabe-Schritt vor heiklen KI-Aktionen (Human in the Loop) | Gesprächsverlauf und Änderungen (z. B. im Git-Diff). Jeder Lauf kann anders ausfallen, das Ergebnis prüft ein Mensch |
 | **Betrieb im Unternehmen** | Rollen und Projekte, SSO, Git-Umgebungen, externe Secrets, Log-Streaming (Enterprise) | Rechte-Modi und Hooks begrenzen, was der Agent darf. Gedacht für Arbeit mit Mensch im Blick, nicht als Prozess-Engine |
 | **Gut für** | wiederkehrende Prozesse mit klaren Regeln, die unbeaufsichtigt laufen sollen | Software entwickeln, Analysen, Recherche, Dokumente, einmalige oder offene Aufgaben |
