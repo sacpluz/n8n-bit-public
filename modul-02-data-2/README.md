@@ -1,5 +1,7 @@
 # Modul 2 – Data 2: Datenqualität
 
+**Was der Workflow macht:** 100 unsaubere Newsletter-Abonnenten kommen rein. Der Workflow wirft Doppelte und Inaktive raus und gibt die fünf aktivsten aus.
+
 | ⏱ Dauer | 20 Minuten | 4 Nodes | 👤 Einzelarbeit |
 |---|---|---|---|
 

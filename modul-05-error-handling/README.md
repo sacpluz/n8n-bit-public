@@ -1,5 +1,7 @@
 # Modul 05 – Error Handling
 
+**Was der Workflow macht:** Keine Aufgabe, sondern Demo-Blöcke: Ihr löst absichtlich Fehler aus und seht, wie n8n reagiert (nochmal versuchen, weiterlaufen, anhalten, jemanden benachrichtigen).
+
 > 💡 Handout im **zweiten Browser-Tab** offen lassen.
 
 **Workflow-Dateien:**

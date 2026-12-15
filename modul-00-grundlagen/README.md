@@ -1,5 +1,7 @@
 # Modul 0 – Grundlagen: UI, JSON & Data Mapping
 
+**Was der Workflow macht:** Eine Bestellung kommt als JSON rein. Ihr holt einzelne Werte heraus (Kundenname, erster Artikel, …) und legt sie als neue Felder an.
+
 | ⏱ Dauer | 30 Minuten (15 min gemeinsam, 15 min Aufgaben) | 5 Nodes | 👥 jede:r für sich | 🏆 Scoreboard |
 |---|---|---|---|---|
 

@@ -1,5 +1,7 @@
 # Modul 06.1 – Workflows richtig bauen
 
+**Was der Workflow macht:** Sechs ausgelesene Rechnungen kommen rein. Der Workflow sortiert sie in Körbe: buchen, beim Fachbereich nachfragen, verwerfen, oder alles anhalten.
+
 > 💡 Handout im **zweiten Browser-Tab** offen lassen.
 
 **Workflow-Datei:** [`modul-06-1-architektur.json`](modul-06-1-architektur.json) (zum Ausprobieren, läuft ohne Credentials)

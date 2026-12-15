@@ -1,5 +1,7 @@
 # Modul 07 – AI + Model
 
+**Was der Workflow macht:** Eine Kundennachricht kommt per Chat rein. Der Workflow erkennt Stimmung und Thema und antwortet passend, bei Rechnungsfragen mit echten Kundendaten.
+
 > 💡 Handout im **zweiten Browser-Tab** offen lassen.
 
 **Workflow-Datei:** [`modul-07-ai-model.json`](modul-07-ai-model.json)

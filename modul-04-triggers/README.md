@@ -1,5 +1,7 @@
 # Modul 04 – Triggers
 
+**Was der Workflow macht:** Keine Daten, nur Starts: Ihr startet denselben Workflow auf drei Wegen (Webhook im Browser, Zeitplan, Chat-Nachricht). Jeder Start trägt euch ins Scoreboard ein.
+
 > 💡 Handout im **zweiten Browser-Tab** offen lassen.
 
 **Workflow-Datei:** [`modul-04-triggers.json`](modul-04-triggers.json)

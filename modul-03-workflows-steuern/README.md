@@ -1,5 +1,7 @@
 # Modul 3 – Workflows steuern: Angebotsvergleich
 
+**Was der Workflow macht:** Fünf Lieferantenangebote in fünf Währungen kommen rein. Der Workflow rechnet jedes in Euro um und zeigt das günstigste, das teuerste und den Durchschnitt.
+
 | ⏱ Dauer | 25 Minuten | 5 Aufgaben | 👤 Einzelarbeit |
 |---|---|---|---|
 

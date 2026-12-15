@@ -1,5 +1,7 @@
 # Modul 1 – Data 1: Lead Qualification Pipeline
 
+**Was der Workflow macht:** Eine Liste von Leads mit Score kommt rein. Der Workflow stuft jeden als qualifiziert oder abgelehnt ein und gibt alle wieder als eine Liste aus.
+
 | ⏱ Dauer | 45 Minuten (10 min Playground, 30 min Challenge, 5 min Auflösung) | 6 Nodes | 👤 Einzelarbeit |
 |---|---|---|---|
 
