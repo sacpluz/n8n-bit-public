@@ -2,6 +2,10 @@
 
 Was der Trainer per Bildschirmfreigabe in Teams erklärt. Die Aufgaben stehen in der [README.md](README.md).
 
+![Aus einem blauen Cloud-Schrank kommen PDF, Bild und Scan aufs Band, der Scan wird an einer roten Schranke gestoppt, eine KI-Kamera liest, der Roboter legt ein JSON-Blatt in den zweiten Schrank](bilder/rechnungen-lesen.webp)
+
+Bild zeigen: links der Eingangs-Container, rechts der Export-Container. Dazwischen entscheidet der Switch nach Dateityp, der Scan wird mit Fehlermeldung gestoppt.
+
 ---
 
 ## Die eine Kernaussage

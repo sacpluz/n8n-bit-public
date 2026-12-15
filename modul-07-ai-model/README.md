@@ -2,6 +2,8 @@
 
 **Was der Workflow macht:** Eine Kundennachricht kommt per Chat rein. Der Workflow erkennt Stimmung und Thema und antwortet passend, bei Rechnungsfragen mit echten Kundendaten.
 
+![Chat-Blasen laufen an einer Stimmungsampel vorbei, eine rote wird zum Stop-Schild umgeleitet, der Roboter sortiert die übrigen in die Körbe Rechnung, Technik und Feedback und schreibt Antworten, daneben ein Karteikasten mit Kundendaten](bilder/kundennachrichten.webp)
+
 > 💡 Handout im **zweiten Browser-Tab** offen lassen.
 
 **Workflow-Datei:** [`modul-07-ai-model.json`](modul-07-ai-model.json)

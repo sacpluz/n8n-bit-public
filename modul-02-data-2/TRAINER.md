@@ -2,6 +2,10 @@
 
 Was der Trainer per Bildschirmfreigabe in Teams erklärt. Die Aufgaben stehen in der [README.md](README.md).
 
+![Ein Haufen von 100 Adresskarten läuft durch Sieb (Duplikate), Trichter (aktiv, inaktive in den Papierkorb), Sortierständer und landet in einer Kiste „Top 5“](bilder/liste-bereinigen.webp)
+
+Bild zeigen: vier Stationen, vier Nodes. Sieb = Remove Duplicates, Trichter = Filter, Ständer = Sort, Kiste mit fünf Plätzen = Limit.
+
 ---
 
 ## Worum es geht

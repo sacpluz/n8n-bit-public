@@ -2,6 +2,10 @@
 
 Was der Trainer per Bildschirmfreigabe in Teams erklärt. Die Aufgaben stehen in der [README.md](README.md).
 
+![Ein Umschlag „leads“ wird aufgeschnitten, fünf Karten mit Scores laufen auf ein Band, eine Schranke bei 60 teilt sie in Qualifiziert und Abgelehnt, am Ende landen alle in der Mappe „Ergebnis“](bilder/leads-einstufen.webp)
+
+Bild zeigen: Split Out schneidet den Umschlag auf, IF ist die Schranke bei 60, die Set-Nodes stempeln, Merge und Aggregate packen alles wieder in eine Mappe.
+
 ---
 
 ## Worum es geht

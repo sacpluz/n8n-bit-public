@@ -2,6 +2,8 @@
 
 **Was der Workflow macht:** 100 unsaubere Newsletter-Abonnenten kommen rein. Der Workflow wirft Doppelte und Inaktive raus und gibt die fünf aktivsten aus.
 
+![Ein Haufen von 100 Adresskarten läuft durch Sieb (Duplikate), Trichter (aktiv, inaktive in den Papierkorb), Sortierständer und landet in einer Kiste „Top 5“](bilder/liste-bereinigen.webp)
+
 | ⏱ Dauer | 20 Minuten | 4 Nodes | 👤 Einzelarbeit |
 |---|---|---|---|
 

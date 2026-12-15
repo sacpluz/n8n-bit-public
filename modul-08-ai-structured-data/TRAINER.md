@@ -2,6 +2,10 @@
 
 Was der Trainer per Bildschirmfreigabe in Teams erklärt. Die Aufgaben stehen in der [README.md](README.md).
 
+![Ein langer, unordentlicher Papierstreifen „RSS“ wird vom Roboter abgebürstet und in eine KI-Maschine gesteckt, heraus kommen gleich aufgebaute Karten in einer Kiste „JSON“](bilder/news-feed.webp)
+
+Bild zeigen: HTTP Request holt den Streifen, der Code-Node bürstet ihn sauber, die KI mit Structured Output Parser macht daraus Karten mit immer denselben Feldern.
+
 ---
 
 ## 🗺️ AI + Strukturierte Daten – Node-Übersicht

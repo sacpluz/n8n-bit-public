@@ -2,6 +2,8 @@
 
 **Was der Workflow macht:** Fünf Lieferantenangebote in fünf Währungen kommen rein. Der Workflow rechnet jedes in Euro um und zeigt das günstigste, das teuerste und den Durchschnitt.
 
+![Preisschilder in Dollar, Kronen, Pfund, Yen und Franken laufen im Kreis zu einem Wechselkurs-Bildschirm und kommen in Euro zurück, an der Tafel stehen teuerstes, günstigstes und Durchschnitt](bilder/angebote-vergleichen.webp)
+
 | ⏱ Dauer | 25 Minuten | 5 Aufgaben | 👤 Einzelarbeit |
 |---|---|---|---|
 

@@ -2,6 +2,10 @@
 
 Was der Trainer per Bildschirmfreigabe in Teams erklärt. Die Aufgaben stehen in der [README.md](README.md).
 
+![Chat-Blasen laufen an einer Stimmungsampel vorbei, eine rote wird zum Stop-Schild umgeleitet, der Roboter sortiert die übrigen in die Körbe Rechnung, Technik und Feedback und schreibt Antworten, daneben ein Karteikasten mit Kundendaten](bilder/kundennachrichten.webp)
+
+Bild zeigen: Ampel = Sentiment Analysis (negativ ➜ Stop and Error), drei Körbe = Text Classifier, Karteikasten = GetCustomer für Rechnungsfragen.
+
 ---
 
 ## Module 07 -  AI + Model - Node Übersicht

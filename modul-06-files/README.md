@@ -2,6 +2,8 @@
 
 **Was der Workflow macht:** Rechnungen (PDF oder Bild) liegen im Azure-Speicher. Der Workflow holt jede Datei, lässt die KI die Rechnungsdaten auslesen und speichert sie als JSON-Datei in eurem Ordner.
 
+![Aus einem blauen Cloud-Schrank kommen PDF, Bild und Scan aufs Band, der Scan wird an einer roten Schranke gestoppt, eine KI-Kamera liest, der Roboter legt ein JSON-Blatt in den zweiten Schrank](bilder/rechnungen-lesen.webp)
+
 > 💡 Handout im **zweiten Browser-Tab** offen lassen.
 
 **Workflow-Datei:** [`modul-06-files.json`](modul-06-files.json)

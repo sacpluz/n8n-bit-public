@@ -2,6 +2,10 @@
 
 Was der Trainer per Bildschirmfreigabe in Teams erklärt. Die Aufgaben stehen in der [README.md](README.md).
 
+![Preisschilder in Dollar, Kronen, Pfund, Yen und Franken laufen im Kreis zu einem Wechselkurs-Bildschirm und kommen in Euro zurück, an der Tafel stehen teuerstes, günstigstes und Durchschnitt](bilder/angebote-vergleichen.webp)
+
+Bild zeigen: Jedes Preisschild geht einzeln zum Wechselkurs (HTTP Request pro Item), am Ende steht die Entscheidungsvorlage an der Tafel.
+
 ---
 
 ## Ablauf in der Bildschirmfreigabe (10 min) – Playground links im Workflow

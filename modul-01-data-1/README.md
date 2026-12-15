@@ -2,6 +2,8 @@
 
 **Was der Workflow macht:** Eine Liste von Leads mit Score kommt rein. Der Workflow stuft jeden als qualifiziert oder abgelehnt ein und gibt alle wieder als eine Liste aus.
 
+![Ein Umschlag „leads“ wird aufgeschnitten, fünf Karten mit Scores laufen auf ein Band, eine Schranke bei 60 teilt sie in Qualifiziert und Abgelehnt, am Ende landen alle in der Mappe „Ergebnis“](bilder/leads-einstufen.webp)
+
 | ⏱ Dauer | 45 Minuten (10 min Playground, 30 min Challenge, 5 min Auflösung) | 6 Nodes | 👤 Einzelarbeit |
 |---|---|---|---|
 
