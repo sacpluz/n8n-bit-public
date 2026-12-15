@@ -1,0 +1,517 @@
+{
+  "name": "VORLAGE – Modul 06.1 – Workflows richtig bauen",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# WORKFLOWS RICHTIG BAUEN\n\n#### Ein n8n-Workflow läuft fast immer durch. **Grün heißt nur: technisch gelaufen.** Ob das Ergebnis fachlich stimmt, entscheidet ihr, indem ihr die Fehlerfälle vorher plant und im Workflow abfangt.\n\n#### Oben: der naive Weg (alles durchreichen). Unten: derselbe Ablauf mit Prüfungen, Weiche und Parkplatz. Einmal **Execute workflow** und beide Wege vergleichen.",
+        "height": 300,
+        "width": 3220,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -760
+      ],
+      "id": "9cdde262-02ee-55e6-b83a-52c15393ded2",
+      "name": "Header – Workflow-Architektur"
+    },
+    {
+      "parameters": {
+        "content": "## 1 · Vor dem ersten Node\n\n**SIPOC auf einen Zettel**\n| | Rechnungseingang |\n|---|---|\n| Supplier | Lieferanten, Postfach |\n| Input | PDF, Scan, Foto |\n| Process | lesen, prüfen, buchen |\n| Output | Buchungssatz |\n| Customer | Buchhaltung |\n\n**Keine Verschwendung automatisieren:** Erst fragen, ob der Schritt nötig ist, dann bauen.\n\n**Fehlerfall-Tabelle** (Pre-Mortem): Was kann bei jedem Schritt schiefgehen?\n| Fall | Erkennen | Reaktion |\n|---|---|---|\n| Betrag fehlt | Pflichtfeld leer | Parkplatz |\n| Mahnung statt Rechnung | Dokumenttyp | Parkplatz |\n| Doppelt geschickt | Nr. + Lieferant schon da | überspringen |\n| Kein Beleg | Typ, alles leer | Parkplatz |\n| Betrag absurd (130900 statt 1309,00) | über Grenzwert | Parkplatz |\n| Extraktion kaputt | Fehlerquote hoch | **Band anhalten** |\n| API weg | Fehler im Node | Retry, dann Error Workflow |",
+        "height": 1180,
+        "width": 560,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -420
+      ],
+      "id": "04d87918-3ba7-5db8-90bd-2812a4cfa3bc",
+      "name": "Sticky – Vor dem Bauen"
+    },
+    {
+      "parameters": {
+        "content": "## 2 · Naiv: läuft immer durch\n\nAlle 6 Dateien landen grün in der „Buchhaltung“. Richtig ist davon **eine**. Niemand bekommt eine Meldung.\n\n➜ Output von `Naiv – In Buchhaltung schreiben (Platzhalter)` öffnen und zählen.",
+        "height": 300,
+        "width": 960,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        600,
+        -420
+      ],
+      "id": "a5cd2d5c-ffa5-597b-adeb-d0374daeed31",
+      "name": "Sticky – Naiv"
+    },
+    {
+      "parameters": {
+        "content": "## 3 · Referenzarchitektur\n\n`Trigger → Konfiguration → Daten holen → Eingang prüfen → Weiche → Verarbeiten → Ausgabe`\n\n| Schritt | Lean | Was es tut |\n|---|---|---|\n| `Konfiguration` | Standard | Grenzwerte und Regeln an **einer** Stelle, nicht in Expressions verstreut |\n| `Eingang prüfen` | Poka-Yoke | Pflichtfelder, Dokumenttyp, Betrag plausibel, Duplikat. Jedes Item bekommt `status` und `gruende` |\n| `IF – Fehlerquote zu hoch?` | Jidoka | Sind viele kaputt, ist der Prozess kaputt, nicht die Rechnung: **ganzen Lauf anhalten** |\n| `Switch – Status` | | Jeder Fall hat einen eigenen Weg. Kein Ausgang bleibt offen |\n| `Parkplatz – …` | Mensch im Prozess | Einzelne Problemfälle gehen zur Prüfung, statt still zu verschwinden oder alles zu stoppen |\n| Error Workflow (Modul 5) | Andon | Technische Fehler melden sich selbst |",
+        "height": 420,
+        "width": 1500,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        600,
+        960
+      ],
+      "id": "7aa1596d-7d7d-5dfe-8523-d5ca5bf26f3b",
+      "name": "Sticky – Referenzarchitektur"
+    },
+    {
+      "parameters": {
+        "content": "**Band anhalten zeigen:** In `Konfiguration` den Wert `max_fehlerquote` von `0.7` auf `0.5` setzen und erneut ausführen. Die Fehlerquote liegt bei `0.67`, `Stop and Error – Band anhalten` wird rot, nichts wird gebucht.",
+        "height": 220,
+        "width": 480,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        -60
+      ],
+      "id": "80ba3413-5dd5-589d-824a-4feb89fe60cd",
+      "name": "Sticky – Jidoka zeigen"
+    },
+    {
+      "parameters": {
+        "content": "## 4 · Bauregeln\n\n**Ein Workflow, eine Aufgabe.** Wiederkehrende Teile (Rechnung prüfen, Mail an Fachbereich) als Sub-Workflow mit *Execute Workflow*.\n\n**Jeder Ausgang ist angeschlossen.** Ein offener false-Zweig ist ein stiller Fehler.\n\n**Einzelfall parken, Systemfehler stoppen.** Eine schlechte Rechnung darf nicht die anderen 99 aufhalten. Ist aber die Hälfte kaputt, lieber anhalten.\n\n**Doppelte Läufe vertragen** (Idempotenz): Vor dem Schreiben prüfen, ob es den Datensatz schon gibt.\n\n**Auch das Ergebnis prüfen**, nicht nur den Eingang: Hat die API wirklich gebucht, stimmt die Summe?\n\n**Konfiguration vorne**, nicht verstreut.\n\n**Sprechende Node-Namen**: `IF – Fehlerquote zu hoch?` statt `If1`.\n\n**Negativfälle als Testdaten** (Pin Data oder Code-Node wie hier), nicht nur die eine schöne Rechnung.\n\n**Error Workflow** in den Settings setzen, bevor der Workflow aktiv geht.\n\n**Grün heißt nur „technisch gelaufen“, nicht „fachlich richtig“.**",
+        "height": 1180,
+        "width": 620,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2140,
+        -420
+      ],
+      "id": "f147283e-0f53-5717-9312-e3064b878031",
+      "name": "Sticky – Bauregeln"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        140,
+        300
+      ],
+      "id": "234b7901-490d-5198-8aa8-1f92a2def24c",
+      "name": "When clicking 'Execute workflow'"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "afb15ba6-9608-5678-9d60-1642a709014f",
+              "name": "pflichtfelder",
+              "value": "rechnungsnummer, lieferant, betrag, datum",
+              "type": "string"
+            },
+            {
+              "id": "1fc31a60-75b0-5bd3-9082-3b97a93be458",
+              "name": "erlaubte_dokumenttypen",
+              "value": "Rechnung",
+              "type": "string"
+            },
+            {
+              "id": "b7700982-f6f4-5b35-a93a-875e2e55ce43",
+              "name": "betrag_max",
+              "value": 10000,
+              "type": "number"
+            },
+            {
+              "id": "df249f06-2bf4-5b9e-876f-2a84e5dbc1c6",
+              "name": "max_fehlerquote",
+              "value": 0.7,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        360,
+        300
+      ],
+      "id": "ce0bf7a2-4dcd-5b41-ad2e-d8831ccd35a7",
+      "name": "Konfiguration"
+    },
+    {
+      "parameters": {
+        "jsCode": "// So sähe das Ergebnis der KI-Extraktion aus Modul 6 aus, wenn echte Post kommt.\n// Sechs Dateien, nur eine davon ist eine saubere, neue Rechnung.\nreturn [\n  { datei: 'rechnung-01.pdf',       dokumenttyp: 'Rechnung',  rechnungsnummer: 'RE-2026-0142', lieferant: 'Muster Bürobedarf GmbH', betrag: 1309.00, datum: '2026-11-20' },\n  { datei: 'rechnung-02.pdf',       dokumenttyp: 'Rechnung',  rechnungsnummer: 'RE-2026-0143', lieferant: 'Muster Bürobedarf GmbH', betrag: null,    datum: '2026-11-21' },\n  { datei: 'mahnung-01.pdf',        dokumenttyp: 'Mahnung',   rechnungsnummer: 'RE-2026-0098', lieferant: 'Beispiel IT AG',         betrag: 450.00,  datum: '2026-11-22' },\n  { datei: 'rechnung-01-kopie.pdf', dokumenttyp: 'Rechnung',  rechnungsnummer: 'RE-2026-0142', lieferant: 'Muster Bürobedarf GmbH', betrag: 1309.00, datum: '2026-11-20' },\n  { datei: 'foto-whiteboard.jpg',   dokumenttyp: 'Sonstiges', rechnungsnummer: null,           lieferant: null,                     betrag: null,    datum: null },\n  { datei: 'rechnung-04.png',       dokumenttyp: 'Rechnung',  rechnungsnummer: 'RE-2026-0144', lieferant: 'Beispiel IT AG',         betrag: 130900,  datum: '2026-11-23' },\n].map(json => ({ json }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        580,
+        300
+      ],
+      "id": "b5592ae1-5738-5f73-8aee-678608867cde",
+      "name": "Rechnungen laden (Testdaten)",
+      "notes": "In echt: Modul 6 (Blob holen, KI-Extraktion). Hier fest, damit die Demo ohne Storage und KI läuft."
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        860,
+        -240
+      ],
+      "id": "a0c35de1-0378-58b0-b337-5c36e6ca9462",
+      "name": "Naiv – In Buchhaltung schreiben (Platzhalter)",
+      "notes": "Alles durch, alles grün.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Poka-Yoke: Jede Rechnung wird geprüft, bevor sie weiterläuft.\n// Pflichtfelder, Dokumenttyp, Plausibilität (Betrag), Duplikat.\n// Ergebnis pro Item: status (ok | pruefen | duplikat) und gruende.\nconst cfg = $('Konfiguration').first().json;\nconst pflicht = cfg.pflichtfelder.split(',').map(s => s.trim());\nconst erlaubt = cfg.erlaubte_dokumenttypen.split(',').map(s => s.trim());\nconst gesehen = new Set();   // in echt: Tabelle der schon verarbeiteten Rechnungen\nconst out = [];\n\nfor (const item of $input.all()) {\n  const r = item.json;\n  const gruende = [];\n\n  for (const feld of pflicht) {\n    if (r[feld] === undefined || r[feld] === null || String(r[feld]).trim() === '') {\n      gruende.push(`Pflichtfeld \"${feld}\" fehlt`);\n    }\n  }\n  if (r.dokumenttyp && !erlaubt.includes(r.dokumenttyp)) {\n    gruende.push(`Dokumenttyp \"${r.dokumenttyp}\" wird hier nicht verarbeitet`);\n  }\n  if (typeof r.betrag === 'number' && r.betrag > cfg.betrag_max) {\n    gruende.push(`Betrag ${r.betrag} € liegt über ${cfg.betrag_max} €, bitte prüfen`);\n  }\n\n  let status = gruende.length ? 'pruefen' : 'ok';\n  const schluessel = `${r.lieferant}|${r.rechnungsnummer}`;\n  if (status === 'ok' && gesehen.has(schluessel)) {\n    status = 'duplikat';\n    gruende.push(`${r.rechnungsnummer} von ${r.lieferant} ist schon verarbeitet`);\n  }\n  if (status === 'ok') gesehen.add(schluessel);\n\n  out.push({ json: { ...r, status, gruende: gruende.join('; ') } });\n}\n\n// Fehlerquote des ganzen Laufs: Grundlage für \"Band anhalten\" (Jidoka)\nconst quote = out.filter(i => i.json.status === 'pruefen').length / out.length;\nreturn out.map(i => ({ json: { ...i.json, fehlerquote: Math.round(quote * 100) / 100 } }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        860,
+        440
+      ],
+      "id": "10d5c04f-2d24-587a-b250-e99e0b54af45",
+      "name": "Eingang prüfen"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ac78b377-2316-5a44-9d28-4f4dc05aa104",
+              "leftValue": "={{ $json.fehlerquote }}",
+              "rightValue": "={{ $('Konfiguration').first().json.max_fehlerquote }}",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1080,
+        440
+      ],
+      "id": "78b665d0-bbf4-526f-986a-a7efeef1b727",
+      "name": "IF – Fehlerquote zu hoch?"
+    },
+    {
+      "parameters": {
+        "errorMessage": "=Band angehalten: {{ Math.round($json.fehlerquote * 100) }} % der Dateien sind fehlerhaft (erlaubt: {{ Math.round($('Konfiguration').first().json.max_fehlerquote * 100) }} %). Vermutlich ist die Extraktion kaputt, nicht die einzelnen Rechnungen."
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        260
+      ],
+      "id": "628deefa-8348-5e28-9558-97b0ef58f525",
+      "name": "Stop and Error – Band anhalten"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "4dc1a53f-4a9c-597b-a3e9-d2f8b5107edb",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "ok",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "OK"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0dd6a87c-3319-5257-a2b3-f2d0b4858f0c",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "pruefen",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Prüfen"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d7422413-8144-5d62-a7b4-89d416c091fd",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "duplikat",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Duplikat"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1320,
+        520
+      ],
+      "id": "9d7c4f6a-1434-5103-82a7-03dfd95b7cb4",
+      "name": "Switch – Status",
+      "notes": "Fallback-Ausgang: unbekannter Status geht auch zum Parkplatz.",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f0aa6110-d1a7-56f2-b988-41deb9f16b38",
+              "name": "buchungstext",
+              "value": "={{ $json.lieferant }} {{ $json.rechnungsnummer }}",
+              "type": "string"
+            },
+            {
+              "id": "d229fff4-e316-57ad-9e66-86cf588a1030",
+              "name": "betrag",
+              "value": "={{ $json.betrag }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1580,
+        360
+      ],
+      "id": "71ffcd6f-113f-5445-b5ec-1318ac9b9d7b",
+      "name": "Verarbeiten – Buchungssatz bauen"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1840,
+        360
+      ],
+      "id": "846e2632-1e57-5772-9c37-53c57efd6aaf",
+      "name": "Ausgabe – In Buchhaltung schreiben (Platzhalter)",
+      "notes": "Nur saubere, neue Rechnungen.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1580,
+        580
+      ],
+      "id": "406a57eb-51ee-56ba-ac51-008f07ed57ed",
+      "name": "Parkplatz – Zur manuellen Prüfung (Platzhalter)",
+      "notes": "In echt: Zeile in Tabelle „Zur Prüfung“ und Mail an den Fachbereich, oder Send and Wait for Response.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1580,
+        800
+      ],
+      "id": "10724369-9627-5263-b081-1c171005876f",
+      "name": "Duplikat – Überspringen (Platzhalter)",
+      "notes": "In echt: nur ins Protokoll, nicht nochmal buchen.",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Konfiguration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Konfiguration": {
+      "main": [
+        [
+          {
+            "node": "Rechnungen laden (Testdaten)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rechnungen laden (Testdaten)": {
+      "main": [
+        [
+          {
+            "node": "Naiv – In Buchhaltung schreiben (Platzhalter)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Eingang prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eingang prüfen": {
+      "main": [
+        [
+          {
+            "node": "IF – Fehlerquote zu hoch?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF – Fehlerquote zu hoch?": {
+      "main": [
+        [
+          {
+            "node": "Stop and Error – Band anhalten",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch – Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch – Status": {
+      "main": [
+        [
+          {
+            "node": "Verarbeiten – Buchungssatz bauen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parkplatz – Zur manuellen Prüfung (Platzhalter)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Duplikat – Überspringen (Platzhalter)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parkplatz – Zur manuellen Prüfung (Platzhalter)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verarbeiten – Buchungssatz bauen": {
+      "main": [
+        [
+          {
+            "node": "Ausgabe – In Buchhaltung schreiben (Platzhalter)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

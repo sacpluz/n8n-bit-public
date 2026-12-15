@@ -32,14 +32,14 @@ Handouts und Workflow-Vorlagen für den hands-on n8n-Workshop.
 | 12:00–13:00 | 🍽 Mittagspause | | | |  |
 | 13:00–13:15 | **[Modul 5](modul-05-error-handling/README.md)** – Error Handling (Demo) | 10 | | 5 | Sascha |
 | 13:15–13:55 | **[Modul 6](modul-06-files/README.md)** – Files | 10 | 25 | 5 | Timo |
-| 13:55–14:05 | ☕ Pause | | | |  |
-| 14:05–14:45 | **[Modul 7](modul-07-ai-model/README.md)** – AI + Model | 10 | 25 | 5 | Sascha |
-| 14:45–14:55 | **[Modul 8](modul-08-ai-structured-data/README.md)** – AI + Structured Data (Demo) | 5 | | 5 | Sascha |
+| 13:55–14:05 | **[Modul 6.1](modul-06-1-architektur/README.md)** – Workflows richtig bauen (Demo) | 10 | | | Sascha |
+| 14:05–14:15 | ☕ Pause | | | |  |
+| 14:15–14:55 | **[Modul 7](modul-07-ai-model/README.md)** – AI + Model | 10 | 25 | 5 | Sascha |
 | 14:55–15:00 | **Abschluss**: Feedback | 5 | | | Sascha |
 
 Alle Angaben in Minuten. Sind wir früher fertig, ist das auch in Ordnung.
 
-Den [Enterprise-Ausblick](enterprise-ausblick.md) gibt es zum Nachlesen.
+Den [Enterprise-Ausblick](enterprise-ausblick.md) und [Modul 8](modul-08-ai-structured-data/README.md) – AI + Structured Data gibt es zum Nachlesen.
 
 ## So arbeitet ihr
 
@@ -58,8 +58,9 @@ Den [Enterprise-Ausblick](enterprise-ausblick.md) gibt es zum Nachlesen.
 | 4 | Triggers | [modul-04-triggers](modul-04-triggers/README.md) | Sascha |
 | 5 | Error Handling | [modul-05-error-handling](modul-05-error-handling/README.md) | Sascha |
 | 6 | Files | [modul-06-files](modul-06-files/README.md) | Timo |
+| 6.1 | Workflows richtig bauen (Demo) | [modul-06-1-architektur](modul-06-1-architektur/README.md) | Sascha |
 | 7 | AI + Model | [modul-07-ai-model](modul-07-ai-model/README.md) | Sascha |
-| 8 | AI + Structured Data | [modul-08-ai-structured-data](modul-08-ai-structured-data/README.md) | Sascha |
+| 8 | AI + Structured Data (zum Nachlesen, nicht im Ablauf) | [modul-08-ai-structured-data](modul-08-ai-structured-data/README.md) | Sascha |
 
 ## Weiterlesen
 

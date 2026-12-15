@@ -112,9 +112,9 @@ Die erste Runde lief im Mai 2026. Aus eurem Feedback und dem Umzug auf die eigen
 | 12:00 | 🍽 Mittagspause | |
 | 13:00 | [Modul 5](modul-05-error-handling/README.md) – Error Handling (Demo) | Sascha |
 | 13:15 | [Modul 6](modul-06-files/README.md) – Files | Timo |
-| 13:55 | ☕ Pause | |
-| 14:05 | [Modul 7](modul-07-ai-model/README.md) – AI + Model | Sascha |
-| 14:45 | [Modul 8](modul-08-ai-structured-data/README.md) – AI + Structured Data (Demo) | Sascha |
+| 13:55 | [Modul 6.1](modul-06-1-architektur/README.md) – Workflows richtig bauen (Demo) | Sascha |
+| 14:05 | ☕ Pause | |
+| 14:15 | [Modul 7](modul-07-ai-model/README.md) – AI + Model | Sascha |
 | 14:55 | Feedback | Sascha |
 | 15:00 | Ende (früher fertig ist auch gut) | |
 
