@@ -148,6 +148,22 @@ Jeder Workflow braucht einen **Trigger**. Das ist immer der erste Node, erkennba
 
 Alle Daten in n8n sind **Items**. Ein Item ist ein JSON-Objekt wie die Bestellung im Playground. Jeder Wert darin hat einen **Datentyp**:
 
+Ein einfaches JSON:
+
+```json
+{
+  "name": "Anna",
+  "alter": 34,
+  "aktiv": true
+}
+```
+
+| Links vom Doppelpunkt | Rechts vom Doppelpunkt |
+|---|---|
+| **Key** (Feldname), z. B. `"name"` | **Value** (Wert), z. B. `"Anna"` |
+| steht immer in Anführungszeichen | hat einen Typ, siehe Tabelle unten |
+| im Edit-Fields-Node das Feld *Name* | im Edit-Fields-Node das Feld *Value* |
+
 | Typ | Was ist das? | Beispiel | Wofür? |
 |---|---|---|---|
 | String | Text | `"offen"` | Namen, Status, E-Mail |
@@ -158,7 +174,7 @@ Alle Daten in n8n sind **Items**. Ein Item ist ein JSON-Objekt wie die Bestellun
 | null | leer, kein Wert | `null` | Feld da, aber nichts drin |
 | Binary | Datei | PDF, Bild, CSV | Dateien (kommt in Modul 6) |
 
-⚠️ **Groß- und Kleinschreibung zählt.** `Status` ist ein anderes Feld als `status`, und `"Offen"` ist nicht gleich `"offen"`.
+⚠️ **Beim Key zählt Groß- und Kleinschreibung.** `Status` ist ein anderes Feld als `status`. In der Bestellung heißt das Feld `Status`, darum findet `{{ $json.status }}` nichts.
 
 💡 Text steht in Anführungszeichen, Zahlen und `true`/`false` nicht. `"100"` ist Text, `100` ist eine Zahl.
 

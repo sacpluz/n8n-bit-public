@@ -45,7 +45,23 @@ Ihr bekommt eine Bestellung als JSON. Holt mit **Expressions** einzelne Werte he
 
 ## Datentypen
 
-Jeder Wert in n8n hat einen Typ. Der Typ bestimmt, was man mit dem Wert machen kann.
+Ein einfaches JSON:
+
+```json
+{
+  "name": "Anna",
+  "alter": 34,
+  "aktiv": true
+}
+```
+
+| Links vom Doppelpunkt | Rechts vom Doppelpunkt |
+|---|---|
+| **Key** (Feldname), z. B. `"name"` | **Value** (Wert), z. B. `"Anna"` |
+| steht immer in Anführungszeichen | hat einen Typ, siehe Tabelle unten |
+| im Edit-Fields-Node das Feld *Name* | im Edit-Fields-Node das Feld *Value* |
+
+Jeder Value hat einen Typ. Der Typ bestimmt, was man damit machen kann.
 
 | Typ | Was ist das? | Beispiel | Wofür? |
 |---|---|---|---|
@@ -57,7 +73,7 @@ Jeder Wert in n8n hat einen Typ. Der Typ bestimmt, was man mit dem Wert machen k
 | null | leer, kein Wert | `null` | Feld da, aber nichts drin |
 | Binary | Datei | PDF, Bild, CSV | Dateien (kommt in Modul 6) |
 
-⚠️ **Groß- und Kleinschreibung zählt.** `Status` ist ein anderes Feld als `status`, und `"Offen"` ist nicht gleich `"offen"`.
+⚠️ **Beim Key zählt Groß- und Kleinschreibung.** `Status` ist ein anderes Feld als `status`. In der Bestellung heißt das Feld `Status`, darum findet `{{ $json.status }}` nichts.
 
 💡 Text steht in Anführungszeichen, Zahlen und `true`/`false` nicht. `"100"` ist Text, `100` ist eine Zahl.
 
