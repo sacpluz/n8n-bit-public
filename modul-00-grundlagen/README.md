@@ -43,6 +43,24 @@ Ihr bekommt eine Bestellung als JSON. Holt mit **Expressions** einzelne Werte he
 }
 ```
 
+## Datentypen
+
+Jeder Wert in n8n hat einen Typ. Der Typ bestimmt, was man mit dem Wert machen kann.
+
+| Typ | Was ist das? | Beispiel | Wofür? |
+|---|---|---|---|
+| String | Text | `"offen"` | Namen, Status, E-Mail |
+| Number | Zahl | `238.8` | rechnen, vergleichen |
+| Boolean | Ja oder Nein | `true` / `false` | Bedingungen, z. B. im IF |
+| Object | Gruppe von Feldern | `{ "name": "Anna" }` | zusammengehörige Daten, z. B. Kunde |
+| Array | Liste | `[ "A", "B" ]` | mehrere Einträge, gezählt ab 0 |
+| null | leer, kein Wert | `null` | Feld da, aber nichts drin |
+| Binary | Datei | PDF, Bild, CSV | Dateien (kommt in Modul 6) |
+
+⚠️ **Groß- und Kleinschreibung zählt.** `Status` ist ein anderes Feld als `status`, und `"Offen"` ist nicht gleich `"offen"`.
+
+💡 Text steht in Anführungszeichen, Zahlen und `true`/`false` nicht. `"100"` ist Text, `100` ist eine Zahl.
+
 ## So arbeitet ihr
 
 1. **Gemeinsam** (15 min per Bildschirmfreigabe): Die Grundlagen aus der [TRAINER.md](TRAINER.md) durchgehen.

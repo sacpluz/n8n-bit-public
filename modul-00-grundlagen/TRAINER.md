@@ -146,15 +146,21 @@ Jeder Workflow braucht einen **Trigger**. Das ist immer der erste Node, erkennba
 
 ## JSON lesen
 
-Alle Daten in n8n sind **Items**. Ein Item ist ein JSON-Objekt wie die Bestellung im Playground.
+Alle Daten in n8n sind **Items**. Ein Item ist ein JSON-Objekt wie die Bestellung im Playground. Jeder Wert darin hat einen **Datentyp**:
 
-| Zeichen | Bedeutung | Beispiel |
-|---|---|---|
-| `{ }` | Objekt: Felder mit Namen | `customer` |
-| `[ ]` | Array: Liste, gezählt ab 0 | `items` |
-| `"text"` | String (Text) | `"offen"` |
-| `282.3` | Number (ohne Anführungszeichen) | `total` |
-| `true` / `false` | Boolean (Ja/Nein, ohne Anführungszeichen) | Ergebnis von `total > 100` |
+| Typ | Was ist das? | Beispiel | Wofür? |
+|---|---|---|---|
+| String | Text | `"offen"` | Namen, Status, E-Mail |
+| Number | Zahl | `238.8` | rechnen, vergleichen |
+| Boolean | Ja oder Nein | `true` / `false` | Bedingungen, z. B. im IF |
+| Object | Gruppe von Feldern | `{ "name": "Anna" }` | zusammengehörige Daten, z. B. Kunde |
+| Array | Liste | `[ "A", "B" ]` | mehrere Einträge, gezählt ab 0 |
+| null | leer, kein Wert | `null` | Feld da, aber nichts drin |
+| Binary | Datei | PDF, Bild, CSV | Dateien (kommt in Modul 6) |
+
+⚠️ **Groß- und Kleinschreibung zählt.** `Status` ist ein anderes Feld als `status`, und `"Offen"` ist nicht gleich `"offen"`.
+
+💡 Text steht in Anführungszeichen, Zahlen und `true`/`false` nicht. `"100"` ist Text, `100` ist eine Zahl.
 
 ## Data Mapping mit Expressions
 
