@@ -6,6 +6,8 @@
 
 **Erklärungen zum Modul** (was der Trainer per Bildschirmfreigabe in Teams zeigt, zum Nachlesen): [TRAINER.md](TRAINER.md)
 
+![Ein Haus mit vier Eingängen, die alle zum selben Schreibtisch führen: Zeit (Wecker), Manuell (Knopf), Push (Brief, Formular und Chat werden eingeworfen) und Polling (der Roboter schaut selbst im Briefkasten nach)](bilder/vier-eingaenge.webp)
+
 ---
 
 # 🏋️ ZONE 2 – CHALLENGE

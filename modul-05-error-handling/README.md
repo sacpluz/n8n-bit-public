@@ -11,6 +11,8 @@
 
 **Erklärungen zum Modul** (was der Trainer per Bildschirmfreigabe in Teams zeigt, zum Nachlesen): [TRAINER.md](TRAINER.md)
 
+![Ein Roboter klopft dreimal an die Tür „API“, danach führt ein roter Weg in den Korb „Error Output“, im Glasraum „Error Workflow“ klingelt eine Glocke. Vorne leuchtet ein grünes Häkchen über einem Brief ohne Adresse](bilder/technische-fehler.webp)
+
 ---
 
 # Error Workflow einrichten

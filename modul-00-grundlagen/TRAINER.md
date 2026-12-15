@@ -54,6 +54,10 @@ Alle Schritte im **Playground**. Die Teilnehmer dürfen mitklicken, die Aufgaben
 
 ### 4 · Expressions (4 min)
 
+![Ein Roboter holt mit einem Greifer die Karte „name“ aus der Box „customer“ im Paket „Bestellung“ und legt sie in ein Formular. Daneben das Fach „items“ mit den Plätzen 0, 1, 2, im Formular ein Schalter ja/nein](bilder/daten-holen.webp)
+
+Bild als Einstieg: Das JSON ist ein Paket mit Fächern. Eine Expression ist der Greifer, der genau einen Wert herausholt: aus einer Box (`customer.name`), aus einem nummerierten Fach (`items[0]`), über die Leitung von einem früheren Node, oder als Schalter ja/nein.
+
 1. **Playground – Expressions** öffnen, **Execute step**.
 2. Die fünf Felder von oben nach unten durchgehen, jeweils Expression und Ergebnis zeigen:
 

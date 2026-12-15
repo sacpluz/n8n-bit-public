@@ -29,6 +29,10 @@ Trigger verändern keine Daten. Sie **starten** einen Workflow, haben keinen Ein
 
 ## Die vier Wege, wie ein Workflow startet
 
+![Ein Haus mit vier Eingängen, die alle zum selben Schreibtisch führen: Zeit (Wecker), Manuell (Knopf), Push (Brief, Formular und Chat werden eingeworfen) und Polling (der Roboter schaut selbst im Briefkasten nach)](bilder/vier-eingaenge.webp)
+
+Vier Eingänge, ein Schreibtisch: Egal wie der Workflow startet, dahinter läuft derselbe Ablauf. Der Unterschied zwischen Push und Polling steckt in Eingang 3 und 4: Bei Push wirft jemand etwas ein, bei Polling geht n8n selbst regelmäßig zum Briefkasten.
+
 | Kategorie | Wer stößt an? | Beispiele aus der Praxis | Nodes |
 |---|---|---|---|
 | ⏱️ **Zeit-basiert** | die Uhr | jeden Morgen um 8 ein Report, stündlich eine API abfragen | Schedule Trigger |

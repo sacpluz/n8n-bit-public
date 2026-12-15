@@ -15,6 +15,8 @@
 
 Am Ende könnt ihr in jedem Node Werte aus den Daten holen, ohne sie abzutippen: aus einem Objekt (`customer.name`), aus einer Liste (`items[0]`), aus einem früheren Node und als Ja/Nein-Wert. Das braucht ihr in jedem weiteren Modul, weil fast jede Einstellung in n8n eine Expression sein kann.
 
+![Ein Roboter holt mit einem Greifer die Karte „name“ aus der Box „customer“ im Paket „Bestellung“ und legt sie in ein Formular. Daneben das Fach „items“ mit den Plätzen 0, 1, 2, im Formular ein Schalter ja/nein](bilder/daten-holen.webp)
+
 ## 🎯 Szenario
 
 Ihr bekommt eine Bestellung als JSON. Holt mit **Expressions** einzelne Werte heraus und legt sie als neue Felder an: aus verschachtelten Objekten, aus Arrays, aus einem anderen Node und als Ja/Nein-Wert.

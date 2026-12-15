@@ -8,6 +8,10 @@ Was der Trainer per Bildschirmfreigabe in Teams erklärt. Die Aufgaben stehen in
 
 „Bis jetzt haben wir Workflows gebaut, die funktionieren. Jetzt schauen wir, was passiert, wenn sie es nicht tun, und wie n8n damit umgeht, statt einfach abzustürzen.“
 
+![Ein Roboter klopft dreimal an die Tür „API“, danach führt ein roter Weg in den Korb „Error Output“, im Glasraum „Error Workflow“ klingelt eine Glocke. Vorne leuchtet ein grünes Häkchen über einem Brief ohne Adresse](bilder/technische-fehler.webp)
+
+Bild zeigen: Retry on Fail (dreimal klopfen), Error Output (roter Weg in den eigenen Korb), Error Workflow (Glocke im Nebenraum, jemand schreibt es auf) und vorne die stillen Fehler: grünes Häkchen, aber der Brief hat keine Adresse.
+
 Das Modul ist keine Pipeline, sondern mehrere unabhängige Demo-Blöcke auf dem Canvas. Der Reihe nach:
 
 | Schritt | Block | Nodes im Workflow |
