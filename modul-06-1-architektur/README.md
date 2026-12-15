@@ -2,113 +2,103 @@
 
 > 💡 Handout im **zweiten Browser-Tab** offen lassen.
 
-**Workflow-Datei:** [`modul-06-1-architektur.json`](modul-06-1-architektur.json) (zum Nachbauen und Ausprobieren, läuft ohne Credentials)
+**Workflow-Datei:** [`modul-06-1-architektur.json`](modul-06-1-architektur.json) (zum Ausprobieren, läuft ohne Credentials)
 
 **Erklärungen zum Modul** (was der Trainer per Bildschirmfreigabe in Teams zeigt, zum Nachlesen): [TRAINER.md](TRAINER.md)
 
 ---
 
-## Worum es geht
+## Die Poststelle
 
-Ein n8n-Workflow läuft fast immer durch. Fehlt ein Feld, kommt eine Mahnung statt einer Rechnung oder dieselbe Rechnung zweimal, ist das für n8n **kein Fehler**. Alles bleibt grün, und der Fehler landet beim Kunden oder in der Buchhaltung.
+Eine Sachbearbeiterin bekommt morgens einen Stapel Post. Sie bucht nicht blind alles, sondern schaut jeden Brief an und legt ihn in einen von **drei Körben**:
 
-> **Grün heißt nur „technisch gelaufen“, nicht „fachlich richtig“.**
-
-Modul 5 hat gezeigt, wie ihr Fehler abfangt. Hier geht es um die Frage davor: **Welche Fehlerfälle gibt es überhaupt, und wie baut ihr den Workflow so, dass jeder davon einen Weg hat?**
-
-## Der Demo-Workflow
-
-Sechs Dateien kommen rein, so wie sie nach der KI-Extraktion aus Modul 6 aussehen würden. Nur eine davon ist eine saubere, neue Rechnung.
-
-| Datei | Problem |
+| Korb | Was reinkommt |
 |---|---|
-| `rechnung-01.pdf` | keins |
-| `rechnung-02.pdf` | Betrag fehlt |
-| `mahnung-01.pdf` | Mahnung statt Rechnung |
-| `rechnung-01-kopie.pdf` | dieselbe Rechnung noch einmal |
-| `foto-whiteboard.jpg` | gar kein Beleg |
-| `rechnung-04.png` | Betrag 130.900 € statt 1.309 € (Komma falsch gelesen) |
+| ✅ **Erledigen** | Saubere, neue Rechnung: wird gebucht |
+| ❓ **Rückfrage** | Betrag fehlt, Mahnung, Betrag komisch: geht an einen Menschen, mit Grund |
+| 🗑 **Weg damit** | Hatten wir schon: wird nur notiert |
 
-| Weg | Ergebnis |
-|---|---|
-| **Naiv** (alles durchreichen) | 6 grüne Items in der Buchhaltung, 1 davon richtig |
-| **Mit Architektur** | 1 in der Buchhaltung, 4 auf dem Parkplatz mit Grund, 1 Duplikat übersprungen |
+Und wenn plötzlich der halbe Stapel komisch ist? Dann legt sie nicht alles in den Rückfrage-Korb, sondern **ruft den Chef an**. Vermutlich stimmt etwas Grundsätzliches nicht.
 
-## Vor dem ersten Node: vom Prozess her denken
+n8n macht das nicht von allein. Fehlt ein Feld oder kommt eine Mahnung statt einer Rechnung, ist das für n8n **kein Fehler**. Der Workflow läuft grün durch.
 
-Werkzeuge aus Lean Management und Prozessanalyse, die beim Bauen helfen:
+> **n8n ist eine Sachbearbeiterin ohne gesunden Menschenverstand. Die Körbe müsst ihr ihr hinstellen.**
 
-| Werkzeug | Frage | In n8n |
+## Bevor ihr baut: drei Fragen
+
+1. **Was kommt rein?** Nicht nur die schöne Rechnung. Auch Mahnungen, Fotos, Doppeltes, Leeres.
+2. **Was kann daran falsch sein?** Und woran merke ich das?
+3. **In welchen Korb kommt es?** Erledigen, Rückfrage, Weg damit, oder alles anhalten.
+
+Aus den Antworten wird eine Tabelle. Jede Zeile wird ein Zweig im Workflow. Beispiel Rechnungseingang:
+
+| Was | Woran merke ich das? | Korb |
 |---|---|---|
-| **SIPOC** | Wer liefert was, was passiert damit, wer braucht das Ergebnis? | Trigger, Eingangsdaten, Ausgabe und Empfänger stehen fest, bevor ihr baut |
-| **Muda** (Verschwendung) | Braucht es den Schritt überhaupt? | Erst den Prozess vereinfachen, dann automatisieren. Sonst ist der Unsinn danach nur schneller |
-| **Pre-Mortem / FMEA light** | Was kann bei jedem Schritt schiefgehen? | Die Fehlerfall-Tabelle (unten) |
-| **Poka-Yoke** (Fehler unmöglich machen) | Wie erkenne ich schlechte Daten am Eingang? | Prüf-Node direkt nach dem Laden: Pflichtfelder, Typ, Plausibilität, Duplikat |
-| **Jidoka** (Band anhalten) | Wann ist nicht die Rechnung kaputt, sondern der Prozess? | Fehlerquote zu hoch → Stop and Error, nichts wird verarbeitet |
-| **Andon** (Signal geben) | Wer erfährt davon? | Error Workflow aus Modul 5, Meldung an den Fachbereich |
-
-### Fehlerfall-Tabelle
-
-Für jeden Schritt: Was kann schiefgehen, woran erkenne ich es, wie reagiert der Workflow? Beispiel Rechnungseingang:
-
-| Fall | Erkennen | Reaktion |
-|---|---|---|
-| Betrag fehlt | Pflichtfeld leer | Parkplatz (manuelle Prüfung) |
-| Mahnung statt Rechnung | Dokumenttyp | Parkplatz |
-| Rechnung doppelt geschickt | Rechnungsnummer + Lieferant schon verarbeitet | überspringen, protokollieren |
-| Kein Beleg | Typ und Felder leer | Parkplatz |
-| Betrag absurd | über Grenzwert | Parkplatz |
-| Extraktion insgesamt kaputt | Fehlerquote über Grenzwert | Band anhalten (Stop and Error) |
-| API nicht erreichbar | Fehler im Node | Retry on Fail, danach Error Workflow |
-
-Es gibt vier Reaktionen: **stoppen**, **nochmal versuchen**, **parken** (Mensch entscheidet), **ignorieren und protokollieren**. Jeder Fall bekommt genau eine davon.
+| Saubere Rechnung | alles da | Erledigen |
+| Betrag fehlt | Feld leer | Rückfrage |
+| Mahnung statt Rechnung | Dokumenttyp | Rückfrage |
+| Foto, kein Beleg | Dokumenttyp, Felder leer | Rückfrage |
+| Betrag 130.900 € statt 1.309 € | über Grenze | Rückfrage |
+| Schon gebucht | Rechnungsnummer + Lieferant bekannt | Weg damit |
+| Der halbe Stapel ist komisch | zu viele Rückfragen | alles anhalten |
 
 Leere Vorlage zum Kopieren:
 
-| Schritt | Fall | Erkennen | Reaktion |
-|---|---|---|---|
-| | | | |
-
-## Referenzarchitektur
-
-```
-Trigger → Konfiguration → Daten holen → Eingang prüfen
-  → IF – Fehlerquote zu hoch?  ── ja ──→ Stop and Error (Band anhalten)
-  → Switch – Status
-      OK        → Verarbeiten → Ausgabe
-      Prüfen    → Parkplatz (Mensch entscheidet)
-      Duplikat  → überspringen, protokollieren
-Global: Error Workflow (Modul 5) für technische Fehler
-```
-
-| Node im Workflow | Lean | Was er tut |
+| Was | Woran merke ich das? | Korb |
 |---|---|---|
-| `Konfiguration` | Standard | Grenzwerte und Regeln an einer Stelle, nicht in Expressions verstreut |
-| `Rechnungen laden (Testdaten)` | | Steht für Modul 6 (Blob holen, KI-Extraktion) |
-| `Eingang prüfen` | Poka-Yoke | Gibt jedem Item `status` (`ok`, `pruefen`, `duplikat`) und `gruende` |
-| `IF – Fehlerquote zu hoch?` | Jidoka | Hält den ganzen Lauf an, wenn zu viele Items kaputt sind |
-| `Stop and Error – Band anhalten` | Jidoka | Lesbare Meldung, der Error Workflow springt an |
-| `Switch – Status` | | Jeder Status hat einen eigenen Ausgang, der Fallback geht auch zum Parkplatz |
-| `Parkplatz – Zur manuellen Prüfung (Platzhalter)` | Mensch im Prozess | In echt: Zeile in einer Tabelle „Zur Prüfung“ und Mail an den Fachbereich, oder *Send and Wait for Response* |
-| `Duplikat – Überspringen (Platzhalter)` | Idempotenz | Doppelte Läufe richten keinen Schaden an |
+| | | |
 
-## Bauregeln (Checkliste)
+## Der Demo-Workflow
+
+Sechs Dateien kommen rein, so wie sie nach dem Auslesen durch die KI aus Modul 6 aussehen würden:
+
+| Datei | Was ist los? | Korb |
+|---|---|---|
+| `rechnung-01.pdf` | nichts | Erledigen |
+| `rechnung-02.pdf` | Betrag fehlt | Rückfrage |
+| `mahnung-01.pdf` | Mahnung statt Rechnung | Rückfrage |
+| `rechnung-01-kopie.pdf` | dieselbe Rechnung noch einmal | Weg damit |
+| `foto-whiteboard.jpg` | gar kein Beleg | Rückfrage |
+| `rechnung-04.png` | 130.900 € statt 1.309 € (Komma falsch gelesen) | Rückfrage |
+
+| Weg | Ergebnis |
+|---|---|
+| **Ohne Körbe** | 6 grüne Items in der Buchhaltung, 1 davon richtig |
+| **Mit Körben** | 1 gebucht, 4 als Rückfrage mit Grund, 1 nur notiert |
+
+```
+Trigger → Regeln → Poststapel laden → Post anschauen
+  → IF – Zu viele Rückfragen?  ── ja ──→ Stop and Error – Alles anhalten
+  → Switch – Welcher Korb?
+      Erledigen  → Buchungssatz bauen → Korb Erledigen
+      Rückfrage  → Korb Rückfrage
+      Weg damit  → Korb Weg damit
+```
+
+| Node | Was er tut |
+|---|---|
+| `Regeln` | Pflichtfelder und Grenzen an einer Stelle. Ändert sich eine Regel, ändert ihr nur diesen Node |
+| `Poststapel laden (Testdaten)` | Steht für Modul 6 (Datei holen, KI liest sie aus) |
+| `Post anschauen` | Schaut jeden Brief an und schreibt `korb` und `grund` dazu |
+| `IF – Zu viele Rückfragen?` | Ist zu viel vom Stapel komisch, wird nichts gebucht |
+| `Stop and Error – Alles anhalten` | „Chef anrufen“: lesbare Meldung, der Error Workflow aus Modul 5 springt an |
+| `Switch – Welcher Korb?` | Jeder Korb hat einen eigenen Ausgang. Unbekanntes geht auch in den Korb Rückfrage |
+| `Korb Rückfrage – An Fachbereich (Platzhalter)` | In echt: Zeile in einer Tabelle „Rückfragen“ und Mail an den Fachbereich, oder *Send and Wait for Response* |
+| `Korb Weg damit – Nur notieren (Platzhalter)` | Doppeltes wird nicht nochmal gebucht |
+
+## Drei Regeln zum Mitnehmen
 
 | Regel | Warum |
 |---|---|
-| Ein Workflow, eine Aufgabe. Wiederkehrende Teile als Sub-Workflow (*Execute Workflow*) | Klein, testbar, wiederverwendbar |
-| Jeder Ausgang ist angeschlossen | Ein offener false-Zweig ist ein stiller Fehler |
-| Einzelfall parken, Systemfehler stoppen | Eine schlechte Rechnung hält nicht die anderen 99 auf. Ist die Hälfte kaputt, lieber anhalten |
-| Doppelte Läufe vertragen | Vor dem Schreiben prüfen, ob es den Datensatz schon gibt |
-| Auch das Ergebnis prüfen | Hat die API wirklich gebucht, stimmt die Summe? |
-| Konfiguration vorne | Grenzwert ändern, ohne fünf Expressions zu suchen |
-| Sprechende Node-Namen | `IF – Fehlerquote zu hoch?` statt `If1`. Im Execution Log sofort lesbar |
-| Negativfälle als Testdaten | Nicht nur die eine schöne Rechnung testen. Pin Data oder ein Code-Node wie hier |
-| Error Workflow setzen, bevor der Workflow aktiv geht | Sonst steht er still, und niemand merkt es |
+| **Jeder Ausgang hat einen Korb** | Ein offener false-Zweig ist ein Brief, der still im Papierkorb landet |
+| **Einzelnen Brief zurückfragen, komischen Stapel anhalten** | Eine schlechte Rechnung darf nicht die anderen 99 aufhalten. Ist die Hälfte kaputt, lieber alles stoppen |
+| **Mit schlechter Post testen** | Nicht nur mit der einen schönen Rechnung. Testdaten mit Fehlern in einen Code-Node oder als Pin Data |
+
+Für **technische** Fehler (API nicht erreichbar, Zugang abgelaufen) gilt Modul 5: Retry on Fail und Error Workflow.
 
 ## Selbst ausprobieren
 
 1. `modul-06-1-architektur.json` importieren und *Execute workflow*.
-2. Output von `Naiv – In Buchhaltung schreiben (Platzhalter)` mit `Ausgabe – …`, `Parkplatz – …` und `Duplikat – …` vergleichen.
-3. In `Konfiguration` den Wert `max_fehlerquote` von `0.7` auf `0.5` setzen und erneut ausführen: Die Fehlerquote liegt bei 67 %, `Stop and Error – Band anhalten` wird rot.
-4. In `Rechnungen laden (Testdaten)` eine eigene schlechte Rechnung ergänzen und schauen, wo sie landet.
+2. `Ohne Körbe – In Buchhaltung schreiben (Platzhalter)` mit den drei `Korb …`-Nodes vergleichen.
+3. In `Regeln` den Wert `max_anteil_rueckfrage` von `0.7` auf `0.5` setzen und erneut ausführen: 67 % des Stapels sind Rückfragen, `Stop and Error – Alles anhalten` wird rot.
+4. In `Poststapel laden (Testdaten)` einen eigenen schlechten Brief ergänzen und schauen, in welchem Korb er landet.
