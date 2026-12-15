@@ -1,6 +1,6 @@
 # Modul 06.1 – Workflows richtig bauen
 
-**Was der Workflow macht:** Sechs ausgelesene Rechnungen kommen rein. Der Workflow sortiert sie in Körbe: buchen, beim Fachbereich nachfragen, verwerfen, oder alles anhalten.
+**Was der Workflow macht:** Sieben ausgelesene Rechnungen kommen rein. Der Workflow sortiert sie in Körbe: buchen, beim Fachbereich nachfragen, verwerfen, oder alles anhalten.
 
 > 💡 Handout im **zweiten Browser-Tab** offen lassen.
 
@@ -59,7 +59,7 @@ Leere Vorlage zum Kopieren:
 
 ## Der Demo-Workflow
 
-Sechs Dateien kommen rein, so wie sie nach dem Auslesen durch die KI aus Modul 6 aussehen würden:
+Sieben Dateien kommen rein, so wie sie nach dem Auslesen durch die KI aus Modul 6 aussehen würden:
 
 | Datei | Was ist los? | Korb |
 |---|---|---|
@@ -69,11 +69,12 @@ Sechs Dateien kommen rein, so wie sie nach dem Auslesen durch die KI aus Modul 6
 | `rechnung-01-kopie.pdf` | dieselbe Rechnung noch einmal | Weg damit |
 | `foto-whiteboard.jpg` | gar kein Beleg | Rückfrage |
 | `rechnung-04.png` | 130.900 € statt 1.309 € (Komma falsch gelesen) | Rückfrage |
+| `rechnung-05.pdf` | nichts, aber die Buchhaltung antwortet beim Buchen nicht | Technik |
 
 | Weg | Ergebnis |
 |---|---|
-| **Ohne Körbe** | 6 grüne Items in der Buchhaltung, 1 davon richtig |
-| **Mit Körben** | 1 gebucht, 4 als Rückfrage mit Grund, 1 nur notiert |
+| **Ohne Körbe** | 7 grüne Items in der Buchhaltung, 2 davon richtig |
+| **Mit Körben** | 1 gebucht, 1 später nochmal (Technik), 4 als Rückfrage mit Grund, 1 nur notiert. Jeder Korb sagt pro Brief im Feld `ergebnis`, was los ist |
 
 ```
 Trigger → Regeln → Poststapel laden → Post anschauen
@@ -91,7 +92,7 @@ Trigger → Regeln → Poststapel laden → Post anschauen
 | `Regeln` | Pflichtfelder und Grenzen an einer Stelle. Ändert sich eine Regel, ändert ihr nur diesen Node |
 | `Poststapel laden (Testdaten)` | Steht für Modul 6 (Datei holen, KI liest sie aus) |
 | `Post anschauen` | Schaut jeden Brief an und schreibt `korb` und `grund` dazu |
-| `IF – Zu viele Rückfragen?` | Ist zu viel vom Stapel komisch, wird nichts gebucht |
+| `IF – Zu viele Rückfragen?` | Sind mehr als `max_rueckfragen_prozent` (70 %) des Stapels Rückfragen, wird nichts gebucht |
 | `Stop and Error – Alles anhalten` | „Chef anrufen“: lesbare Meldung, der Error Workflow aus Modul 5 springt an |
 | `Switch – Welcher Korb?` | Jeder Korb hat einen eigenen Ausgang. Unbekanntes geht auch in den Korb Rückfrage |
 | `Buchhaltung – Buchung senden` | Steht für die echte Buchhaltung (Test-URL wie in Modul 5). Retry On Fail 3×, On Error: *Continue (using error output)* |
@@ -99,6 +100,17 @@ Trigger → Regeln → Poststapel laden → Post anschauen
 | `Korb Technik – Später nochmal (Platzhalter)` | Buchhaltung nicht erreichbar: später nochmal senden oder Error Workflow (Modul 5). Nicht an den Fachbereich |
 | `Korb Rückfrage – An Fachbereich (Platzhalter)` | In echt: Zeile in einer Tabelle „Rückfragen“ und Mail an den Fachbereich, oder *Send and Wait for Response* |
 | `Korb Weg damit – Nur notieren (Platzhalter)` | Doppeltes wird nicht nochmal gebucht |
+
+## Alles anhalten: was heißt 70 %?
+
+`Post anschauen` zählt, wie viel vom Stapel im Korb Rückfrage landet. Im Beispiel sind es 4 von 7 Briefen, also 57 %. In `Regeln` steht `max_rueckfragen_prozent` = `70`:
+
+| Rückfragen | Was passiert |
+|---|---|
+| bis 70 % | normal weiter, jeder Brief kommt in seinen Korb |
+| über 70 % | `Stop and Error – Alles anhalten`, es wird **nichts** gebucht |
+
+Warum? Eine einzelne komische Rechnung ist normal. Ist aber mehr als die Hälfte komisch, liegt es fast nie an den Briefen, sondern am Ablauf davor (KI liest falsch, neues Layout beim Lieferanten). Dann lieber anhalten und nachsehen als 50 Rückfragen mit demselben Grund.
 
 ## Fachlich oder technisch?
 
@@ -134,6 +146,6 @@ Die Körbe sind bekannte Muster aus Automatisierung und Systemintegration. Mehr 
 
 1. `modul-06-1-architektur.json` importieren und *Execute workflow*.
 2. `Ohne Körbe – In Buchhaltung schreiben (Platzhalter)` mit den drei `Korb …`-Nodes vergleichen.
-3. In `Regeln` den Wert `max_anteil_rueckfrage` von `0.7` auf `0.5` setzen und erneut ausführen: 67 % des Stapels sind Rückfragen, `Stop and Error – Alles anhalten` wird rot.
-4. In `Regeln` den Wert `buchhaltung_erreichbar` auf `false` setzen und erneut ausführen: Die Rückfragen bleiben grün, `Buchhaltung – Buchung senden` versucht es dreimal und gibt `rechnung-01.pdf` an `Korb Technik – Später nochmal (Platzhalter)`. In den **Settings** des Nodes stehen Retry On Fail und On Error. Danach wieder `true`.
+3. In `Regeln` den Wert `max_rueckfragen_prozent` von `70` auf `50` setzen und erneut ausführen: 57 % des Stapels sind Rückfragen, `Stop and Error – Alles anhalten` wird rot.
+4. In `Regeln` den Wert `buchhaltung_erreichbar` auf `false` setzen und erneut ausführen: Die Rückfragen bleiben grün, `Buchhaltung – Buchung senden` versucht es dreimal und gibt jetzt auch `rechnung-01.pdf` an `Korb Technik – Später nochmal (Platzhalter)`. In den **Settings** des Nodes stehen Retry On Fail und On Error. Danach wieder `true`.
 5. In `Poststapel laden (Testdaten)` einen eigenen schlechten Brief ergänzen und schauen, in welchem Korb er landet.

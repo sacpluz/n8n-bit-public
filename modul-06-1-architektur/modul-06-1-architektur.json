@@ -19,7 +19,7 @@
     },
     {
       "parameters": {
-        "content": "## 2 · Ohne Körbe: läuft immer durch\n\nAlle 6 Dateien landen grün in der „Buchhaltung“. Richtig ist davon **eine**. Niemand merkt etwas.\n\n➜ Output von `Ohne Körbe – In Buchhaltung schreiben (Platzhalter)` öffnen und zählen.\n\n**Grün heißt nur „technisch gelaufen“, nicht „fachlich richtig“.**",
+        "content": "## 2 · Ohne Körbe: läuft immer durch\n\nAlle 7 Dateien landen grün in der „Buchhaltung“. Richtig sind davon **zwei**. Niemand merkt etwas.\n\n➜ Output von `Ohne Körbe – In Buchhaltung schreiben (Platzhalter)` öffnen und zählen.\n\n**Grün heißt nur „technisch gelaufen“, nicht „fachlich richtig“.**",
         "height": 300,
         "width": 960,
         "color": 3
@@ -35,16 +35,16 @@
     },
     {
       "parameters": {
-        "content": "**Chef anrufen zeigen:** In `Regeln` den Wert `max_anteil_rueckfrage` von `0.7` auf `0.5` setzen und erneut ausführen. 67 % des Stapels sind Rückfragen, `Stop and Error – Alles anhalten` wird rot, nichts wird gebucht.",
-        "height": 220,
-        "width": 480,
+        "content": "**Alles anhalten: wie es funktioniert**\n\n`Post anschauen` zählt, wie viel vom Stapel im Korb Rückfrage landet: 4 von 7 Briefen = **57 %**. In `Regeln` steht `max_rueckfragen_prozent` = **70**. Bis 70 % läuft alles normal, darüber hält der Workflow an und bucht **nichts**.\n\nWarum? Ist mehr als die Hälfte komisch, liegt es fast nie an den Briefen, sondern am Ablauf davor (KI liest falsch, neues Layout).\n\n➜ **Zeigen:** Wert auf **50** setzen, ausführen. 57 % ist mehr als 50 %, `Stop and Error – Alles anhalten` wird rot. Danach wieder 70.",
+        "height": 320,
+        "width": 560,
         "color": 6
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1100,
-        -60
+        1080,
+        -100
       ],
       "id": "c7282cb2-eb2b-5250-a07e-d2a2d569e2c1",
       "name": "Sticky – Alles anhalten zeigen"
@@ -110,8 +110,8 @@
             },
             {
               "id": "91623711-ab7a-57ed-b2e7-0925110c6dc3",
-              "name": "max_anteil_rueckfrage",
-              "value": 0.7,
+              "name": "max_rueckfragen_prozent",
+              "value": 70,
               "type": "number"
             },
             {
@@ -135,7 +135,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Der Poststapel von heute: so sähe das Ergebnis der KI aus Modul 6 aus, wenn echte Post kommt.\n// Sechs Dateien, nur eine davon ist eine saubere, neue Rechnung.\nreturn [\n  { datei: 'rechnung-01.pdf',       dokumenttyp: 'Rechnung',  rechnungsnummer: 'RE-2026-0142', lieferant: 'Muster Bürobedarf GmbH', betrag: 1309.00, datum: '2026-11-20' },\n  { datei: 'rechnung-02.pdf',       dokumenttyp: 'Rechnung',  rechnungsnummer: 'RE-2026-0143', lieferant: 'Muster Bürobedarf GmbH', betrag: null,    datum: '2026-11-21' },\n  { datei: 'mahnung-01.pdf',        dokumenttyp: 'Mahnung',   rechnungsnummer: 'RE-2026-0098', lieferant: 'Beispiel IT AG',         betrag: 450.00,  datum: '2026-11-22' },\n  { datei: 'rechnung-01-kopie.pdf', dokumenttyp: 'Rechnung',  rechnungsnummer: 'RE-2026-0142', lieferant: 'Muster Bürobedarf GmbH', betrag: 1309.00, datum: '2026-11-20' },\n  { datei: 'foto-whiteboard.jpg',   dokumenttyp: 'Sonstiges', rechnungsnummer: null,           lieferant: null,                     betrag: null,    datum: null },\n  { datei: 'rechnung-04.png',       dokumenttyp: 'Rechnung',  rechnungsnummer: 'RE-2026-0144', lieferant: 'Beispiel IT AG',         betrag: 130900,  datum: '2026-11-23' },\n].map(json => ({ json }));\n"
+        "jsCode": "// Der Poststapel von heute: so sähe das Ergebnis der KI aus Modul 6 aus, wenn echte Post kommt.\n// Sieben Dateien, nur zwei davon sind saubere, neue Rechnungen.\nreturn [\n  { datei: 'rechnung-01.pdf',       dokumenttyp: 'Rechnung',  rechnungsnummer: 'RE-2026-0142', lieferant: 'Muster Bürobedarf GmbH', betrag: 1309.00, datum: '2026-11-20' },\n  { datei: 'rechnung-02.pdf',       dokumenttyp: 'Rechnung',  rechnungsnummer: 'RE-2026-0143', lieferant: 'Muster Bürobedarf GmbH', betrag: null,    datum: '2026-11-21' },\n  { datei: 'mahnung-01.pdf',        dokumenttyp: 'Mahnung',   rechnungsnummer: 'RE-2026-0098', lieferant: 'Beispiel IT AG',         betrag: 450.00,  datum: '2026-11-22' },\n  { datei: 'rechnung-01-kopie.pdf', dokumenttyp: 'Rechnung',  rechnungsnummer: 'RE-2026-0142', lieferant: 'Muster Bürobedarf GmbH', betrag: 1309.00, datum: '2026-11-20' },\n  { datei: 'foto-whiteboard.jpg',   dokumenttyp: 'Sonstiges', rechnungsnummer: null,           lieferant: null,                     betrag: null,    datum: null },\n  { datei: 'rechnung-04.png',       dokumenttyp: 'Rechnung',  rechnungsnummer: 'RE-2026-0144', lieferant: 'Beispiel IT AG',         betrag: 130900,  datum: '2026-11-23' },\n  // Nur für die Demo: Diese Rechnung ist in Ordnung, aber beim Buchen antwortet die Buchhaltung nicht (technischer Fehler).\n  { datei: 'rechnung-05.pdf',       dokumenttyp: 'Rechnung',  rechnungsnummer: 'RE-2026-0145', lieferant: 'Beispiel IT AG',         betrag: 2380.00, datum: '2026-11-24', demo_buchhaltung_antwortet_nicht: true },\n].map(json => ({ json }));\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -162,7 +162,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Wie die Sachbearbeiterin: jeden Brief anschauen und einen Korb wählen.\n// korb: erledigen | rueckfrage | weg_damit, dazu der grund.\nconst regeln = $('Regeln').first().json;\nconst pflicht = regeln.pflichtfelder.split(',').map(s => s.trim());\nconst schonGebucht = new Set();   // in echt: Tabelle der schon gebuchten Rechnungen\nconst out = [];\n\nfor (const item of $input.all()) {\n  const brief = item.json;\n  const gruende = [];\n\n  // Fehlt etwas?\n  for (const feld of pflicht) {\n    if (brief[feld] === undefined || brief[feld] === null || String(brief[feld]).trim() === '') {\n      gruende.push(`\"${feld}\" fehlt`);\n    }\n  }\n  // Ist es überhaupt eine Rechnung?\n  if (brief.dokumenttyp !== 'Rechnung') {\n    gruende.push(`ist keine Rechnung, sondern \"${brief.dokumenttyp}\"`);\n  }\n  // Ist der Betrag glaubwürdig?\n  if (typeof brief.betrag === 'number' && brief.betrag > regeln.betrag_max) {\n    gruende.push(`Betrag ${brief.betrag} € ist über ${regeln.betrag_max} €, bitte prüfen`);\n  }\n\n  let korb = gruende.length ? 'rueckfrage' : 'erledigen';\n  // Hatten wir die schon?\n  const schluessel = `${brief.lieferant}|${brief.rechnungsnummer}`;\n  if (korb === 'erledigen' && schonGebucht.has(schluessel)) {\n    korb = 'weg_damit';\n    gruende.push(`${brief.rechnungsnummer} ist schon gebucht`);\n  }\n  if (korb === 'erledigen') schonGebucht.add(schluessel);\n\n  out.push({ json: { ...brief, korb, grund: gruende.join('; ') } });\n}\n\n// Wie viel vom Stapel muss zurückgefragt werden? Ist es zu viel, stimmt etwas Grundsätzliches nicht.\nconst anteil = out.filter(i => i.json.korb === 'rueckfrage').length / out.length;\nreturn out.map(i => ({ json: { ...i.json, anteil_rueckfrage: Math.round(anteil * 100) / 100 } }));\n"
+        "jsCode": "// Wie die Sachbearbeiterin: jeden Brief anschauen und einen Korb wählen.\n// korb: erledigen | rueckfrage | weg_damit, dazu der grund.\nconst regeln = $('Regeln').first().json;\nconst pflicht = regeln.pflichtfelder.split(',').map(s => s.trim());\nconst schonGebucht = new Set();   // in echt: Tabelle der schon gebuchten Rechnungen\nconst out = [];\n\nfor (const item of $input.all()) {\n  const brief = item.json;\n  const gruende = [];\n\n  // Fehlt etwas?\n  for (const feld of pflicht) {\n    if (brief[feld] === undefined || brief[feld] === null || String(brief[feld]).trim() === '') {\n      gruende.push(`\"${feld}\" fehlt`);\n    }\n  }\n  // Ist es überhaupt eine Rechnung?\n  if (brief.dokumenttyp !== 'Rechnung') {\n    gruende.push(`ist keine Rechnung, sondern \"${brief.dokumenttyp}\"`);\n  }\n  // Ist der Betrag glaubwürdig?\n  if (typeof brief.betrag === 'number' && brief.betrag > regeln.betrag_max) {\n    gruende.push(`Betrag ${brief.betrag} € ist über ${regeln.betrag_max} €, bitte prüfen`);\n  }\n\n  let korb = gruende.length ? 'rueckfrage' : 'erledigen';\n  // Hatten wir die schon?\n  const schluessel = `${brief.lieferant}|${brief.rechnungsnummer}`;\n  if (korb === 'erledigen' && schonGebucht.has(schluessel)) {\n    korb = 'weg_damit';\n    gruende.push(`${brief.rechnungsnummer} ist schon gebucht`);\n  }\n  if (korb === 'erledigen') schonGebucht.add(schluessel);\n\n  out.push({ json: { ...brief, korb, grund: gruende.join('; ') } });\n}\n\n// Wie viel vom Stapel muss zurückgefragt werden? Ist es zu viel, stimmt etwas Grundsätzliches nicht.\nconst prozent = Math.round(out.filter(i => i.json.korb === 'rueckfrage').length / out.length * 100);\nreturn out.map(i => ({ json: { ...i.json, rueckfragen_prozent: prozent } }));\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -185,8 +185,8 @@
           "conditions": [
             {
               "id": "268cd51a-4816-51e1-8cb2-2daf4ae39d41",
-              "leftValue": "={{ $json.anteil_rueckfrage }}",
-              "rightValue": "={{ $('Regeln').first().json.max_anteil_rueckfrage }}",
+              "leftValue": "={{ $json.rueckfragen_prozent }}",
+              "rightValue": "={{ $('Regeln').first().json.max_rueckfragen_prozent }}",
               "operator": {
                 "type": "number",
                 "operation": "gt"
@@ -208,7 +208,7 @@
     },
     {
       "parameters": {
-        "errorMessage": "=Alles angehalten: {{ Math.round($json.anteil_rueckfrage * 100) }} % des Stapels sind Rückfragen (erlaubt: {{ Math.round($('Regeln').first().json.max_anteil_rueckfrage * 100) }} %). Da stimmt etwas Grundsätzliches nicht, erst nachsehen."
+        "errorMessage": "=Alles angehalten: {{ $json.rueckfragen_prozent }} % des Stapels sind Rückfragen, erlaubt sind {{ $('Regeln').first().json.max_rueckfragen_prozent }} %. Da stimmt etwas Grundsätzliches nicht, erst nachsehen."
       },
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -342,9 +342,27 @@
       "name": "Buchungssatz bauen"
     },
     {
-      "parameters": {},
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9153050e-c9ab-40d0-887f-41f65526dafd",
+              "name": "datei",
+              "value": "={{ $json.datei }}",
+              "type": "string"
+            },
+            {
+              "id": "301bcdd5-0737-4396-95a0-3fc60c0f3488",
+              "name": "ergebnis",
+              "value": "=Rückfrage an den Fachbereich: {{ $json.grund }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
       "position": [
         1580,
         580
@@ -355,9 +373,27 @@
       "notesInFlow": true
     },
     {
-      "parameters": {},
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4fe90613-da2d-40b4-97b0-d5032825b19b",
+              "name": "datei",
+              "value": "={{ $json.datei }}",
+              "type": "string"
+            },
+            {
+              "id": "62959784-8312-458f-9113-98a4d44363df",
+              "name": "ergebnis",
+              "value": "=Nicht gebucht, nur notiert: {{ $json.grund }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
       "position": [
         1580,
         800
@@ -385,7 +421,7 @@
     },
     {
       "parameters": {
-        "url": "={{ $('Regeln').first().json.buchhaltung_erreichbar ? 'https://dog.ceo/api/breeds/image/random' : 'https://dog.ceo/api/breeds/image/random7' }}",
+        "url": "={{ ($('Regeln').first().json.buchhaltung_erreichbar && !$json.demo_buchhaltung_antwortet_nicht) ? 'https://dog.ceo/api/breeds/image/random' : 'https://dog.ceo/api/breeds/image/random7' }}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
@@ -400,7 +436,7 @@
       "maxTries": 3,
       "waitBetweenTries": 1000,
       "onError": "continueErrorOutput",
-      "notes": "Steht für die echte Buchhaltung (Test-URL wie in Modul 5). Settings: Retry On Fail 3×, On Error = Continue (using error output). buchhaltung_erreichbar = false in Regeln: URL gibt es nicht, technischer Fehler.",
+      "notes": "Steht für die echte Buchhaltung (Test-URL wie in Modul 5). Settings: Retry On Fail 3×, On Error = Continue (using error output). rechnung-05.pdf scheitert immer (Demo), mit buchhaltung_erreichbar = false in Regeln scheitern alle.",
       "notesInFlow": true
     },
     {
@@ -408,22 +444,16 @@
         "assignments": {
           "assignments": [
             {
-              "id": "60918db9-fff4-4497-958b-208b62c28e5e",
+              "id": "3e8bd9f9-02cc-463c-8b89-df2745f0571c",
               "name": "datei",
               "value": "={{ $('Buchungssatz bauen').item.json.datei }}",
               "type": "string"
             },
             {
-              "id": "c3d92e3f-6797-44f4-9796-2937bea6736d",
-              "name": "buchungstext",
-              "value": "={{ $('Buchungssatz bauen').item.json.buchungstext }}",
+              "id": "e6978a27-b95a-4442-b0bc-fa6a26f8f1a8",
+              "name": "ergebnis",
+              "value": "=OK, gebucht: {{ $('Buchungssatz bauen').item.json.buchungstext }} über {{ $('Buchungssatz bauen').item.json.betrag }} €",
               "type": "string"
-            },
-            {
-              "id": "12037fc3-b1fd-4e00-b613-ab84b80cddd3",
-              "name": "betrag",
-              "value": "={{ $('Buchungssatz bauen').item.json.betrag }}",
-              "type": "number"
             }
           ]
         },
@@ -441,16 +471,34 @@
       "notesInFlow": true
     },
     {
-      "parameters": {},
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "38c8be14-06d1-47cb-a4ec-2e1f5b6b867e",
+              "name": "datei",
+              "value": "={{ $json.datei }}",
+              "type": "string"
+            },
+            {
+              "id": "25abf7a2-1ae8-4af4-98bd-b452929ca167",
+              "name": "ergebnis",
+              "value": "=Technischer Fehler, Rechnung ist in Ordnung: Buchhaltung hat nach 3 Versuchen nicht geantwortet. Später nochmal senden.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
       "position": [
         2100,
         460
       ],
       "id": "a414d461-7284-433b-aaa4-7e10955dad3b",
       "name": "Korb Technik – Später nochmal (Platzhalter)",
-      "notes": "Technischer Fehler nach 3 Versuchen. In echt: Error Workflow (Modul 5) oder später erneut senden. Nicht an den Fachbereich, der kann nichts tun.",
+      "notes": "In echt: später erneut senden oder Error Workflow (Modul 5). Nicht an den Fachbereich, der kann nichts tun.",
       "notesInFlow": true
     }
   ],

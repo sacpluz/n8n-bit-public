@@ -10,7 +10,7 @@ Was der Trainer per Bildschirmfreigabe in Teams zeigt, dazu der fachliche Hinter
 
 ![Die Poststelle: Ein Roboter sortiert Post in die Körbe Erledigen, Rückfrage, Weg damit und Technik, an der Wand ein STOP-Telefon](bilder/poststelle.webp)
 
-Bild zeigen: links der Poststapel (wie `Poststapel laden (Testdaten)`), in der Mitte n8n, das sortiert, auf dem Tisch die vier Körbe, rechts das STOP-Telefon mit Anzeige (`max_anteil_rueckfrage`).
+Bild zeigen: links der Poststapel (wie `Poststapel laden (Testdaten)`), in der Mitte n8n, das sortiert, auf dem Tisch die vier Körbe, rechts das STOP-Telefon mit Anzeige (`max_rueckfragen_prozent`).
 
 „Ihr habt gerade in Modul 6 einen Rechnungs-Parser gebaut. Was passiert, wenn morgen echte Post kommt?“
 
@@ -31,10 +31,10 @@ Der Satz, der hängen bleiben soll: **n8n ist eine Sachbearbeiterin ohne gesunde
 
 ## 1 · Ohne Körbe (2 min)
 
-`Poststapel laden (Testdaten)` öffnen: sechs Dateien, so wie sie nach dem Auslesen durch die KI aus Modul 6 aussehen würden. Dann `Ohne Körbe – In Buchhaltung schreiben (Platzhalter)` öffnen: alle sechs grün.
+`Poststapel laden (Testdaten)` öffnen: sieben Dateien, so wie sie nach dem Auslesen durch die KI aus Modul 6 aussehen würden. Dann `Ohne Körbe – In Buchhaltung schreiben (Platzhalter)` öffnen: alle sieben grün.
 
 **Frage an die Gruppe:** *Wie viele davon dürften wirklich in die Buchhaltung?*
-**Antwort:** Eine. Betrag fehlt, Mahnung, Kopie, Whiteboard-Foto, Betrag um Faktor 100 falsch. n8n meldet keinen davon, weil technisch nichts schiefging.
+**Antwort:** Zwei (`rechnung-01.pdf` und `rechnung-05.pdf`). Betrag fehlt, Mahnung, Kopie, Whiteboard-Foto, Betrag um Faktor 100 falsch. n8n meldet keinen davon, weil technisch nichts schiefging.
 
 **Grün heißt nur „technisch gelaufen“, nicht „fachlich richtig“.**
 
@@ -62,23 +62,26 @@ Den unteren Weg von links nach rechts durchgehen, bei jedem Node den Output zeig
 | Node | Was zeigen |
 |---|---|
 | `Regeln` | Pflichtfelder und Grenzen stehen an einer Stelle. Neue Regel = nur diesen Node ändern |
-| `Post anschauen` | Jedes Item hat jetzt `korb` und `grund`. Der Code ist kommentiert wie die Sachbearbeiterin denkt: „Fehlt etwas? Ist es eine Rechnung? Ist der Betrag glaubwürdig? Hatten wir die schon?“ |
+| `Post anschauen` | Jedes Item hat jetzt `korb`, `grund` und `rueckfragen_prozent` (57). Der Code ist kommentiert wie die Sachbearbeiterin denkt: „Fehlt etwas? Ist es eine Rechnung? Ist der Betrag glaubwürdig? Hatten wir die schon?“ |
 | `Switch – Welcher Korb?` | Drei Ausgänge, alle angeschlossen. Unbekanntes geht auch in den Korb Rückfrage, nichts verschwindet |
 | `Buchhaltung – Buchung senden` | Steht für die echte Buchhaltung. Hat zwei Ausgänge: ok und Fehler. Kommt gleich in Block 5 |
-| `Korb Erledigen – Gebucht` | Nur `rechnung-01.pdf` |
-| `Korb Rückfrage – …` | 4 Items, jedes mit Grund. Node-Notiz: in echt Tabelle plus Mail, oder *Send and Wait for Response* |
-| `Korb Weg damit – …` | Die Kopie wird nicht zweimal gebucht |
+| `Korb Erledigen – Gebucht` | Nur `rechnung-01.pdf`, Feld `ergebnis`: „OK, gebucht: …“ |
+| `Korb Technik – …` | `rechnung-05.pdf`: in Ordnung, aber die Buchhaltung hat nicht geantwortet. Kommt in Block 5 |
+| `Korb Rückfrage – …` | 4 Items, im Feld `ergebnis` steht die Rückfrage im Klartext („Rückfrage an den Fachbereich: "betrag" fehlt“). Node-Notiz: in echt Tabelle plus Mail, oder *Send and Wait for Response* |
+| `Korb Weg damit – …` | Die Kopie wird nicht zweimal gebucht: „Nicht gebucht, nur notiert: …“ |
 
 **Frage an die Gruppe:** *Warum nicht bei jedem Problem einfach Stop and Error?*
 **Antwort:** Dann hält eine einzige schlechte Rechnung die anderen 99 auf. Die Sachbearbeiterin legt den einen Brief beiseite und macht weiter.
 
 ## 4 · Alles anhalten (1 min)
 
-In `Regeln` den Wert `max_anteil_rueckfrage` von `0.7` auf `0.5` setzen, *Execute workflow*. `Stop and Error – Alles anhalten` wird rot: „Alles angehalten: 67 % des Stapels sind Rückfragen …“. Nichts wird gebucht.
+So rechnet der Workflow: `Post anschauen` zählt die Rückfragen, 4 von 7 Briefen = 57 % (Feld `rueckfragen_prozent`). `IF – Zu viele Rückfragen?` vergleicht mit `max_rueckfragen_prozent` aus `Regeln` (70). 57 ist nicht mehr als 70, also läuft alles normal.
+
+Jetzt in `Regeln` den Wert `max_rueckfragen_prozent` von `70` auf `50` setzen, *Execute workflow*. `Stop and Error – Alles anhalten` wird rot: „Alles angehalten: 57 % des Stapels sind Rückfragen, erlaubt sind 50 % …“. Nichts wird gebucht, auch die zwei sauberen Rechnungen nicht.
 
 Das ist der Anruf beim Chef: Ist plötzlich die Hälfte komisch, liegt es selten an den Briefen, sondern am Prozess (Prompt geändert, KI liest anders, Lieferant hat ein neues Layout). Mit dem Error Workflow aus Modul 5 erfährt es auch jemand.
 
-Danach den Wert wieder auf `0.7` setzen.
+Danach den Wert wieder auf `70` setzen.
 
 ## 5 · Fachlich oder technisch? (2 min)
 
@@ -90,7 +93,7 @@ In `Regeln` den Wert `buchhaltung_erreichbar` auf `false` setzen, *Execute workf
 |---|---|
 | `Korb Rückfrage – …` | unverändert 4 Items, grün. Fachliche Fehler hängen nicht an der Technik |
 | `Buchhaltung – Buchung senden` | versucht es dreimal, dann geht das Item über den roten Ausgang |
-| `Korb Technik – Später nochmal (Platzhalter)` | `rechnung-01.pdf`. Die Rechnung ist in Ordnung, nur die Buchhaltung war weg |
+| `Korb Technik – Später nochmal (Platzhalter)` | jetzt `rechnung-01.pdf` und `rechnung-05.pdf`. Beide Rechnungen sind in Ordnung, nur die Buchhaltung war weg |
 | `Korb Erledigen – Gebucht` | leer |
 
 Danach den Wert wieder auf `true` setzen.
@@ -125,12 +128,13 @@ Notiz `Sticky – Bauregeln`:
 - Der Anteil für „Alles anhalten“ zählt nur Rückfragen, kein Doppeltes. Doppeltes ist harmlos.
 - Die Platzhalter-Nodes (`… (Platzhalter)`) tun nichts. Ihre Notizen sagen, was in echt dort stünde.
 - `Buchhaltung – Buchung senden` ruft eine öffentliche Test-URL auf (wie Modul 5). Ohne Internet landet auch bei `true` alles im Korb Technik.
+- `rechnung-05.pdf` hat in den Testdaten das Feld `demo_buchhaltung_antwortet_nicht: true`. Damit schickt `Buchhaltung – Buchung senden` diese eine Buchung an die URL, die es nicht gibt. Das ist nur für die Demo, damit der Korb Technik auch im normalen Lauf etwas zeigt.
 - `Korb Erledigen – Gebucht` holt die Rechnungsdaten per `$('Buchungssatz bauen').item` zurück, weil der HTTP Request sie durch seine Antwort ersetzt.
 - Wer `buchhaltung_erreichbar` auf `false` stehen lässt, wundert sich beim nächsten Lauf über einen leeren Korb Erledigen.
 
 ## Wenn Zeit fehlt (5 min)
 
-Nur Block 1 (ohne Körbe, sechs grüne Items) und Block 3 (dieselben Daten in drei Körben) zeigen. Auf die sechs Fragen und die Regeln im Handout verweisen.
+Nur Block 1 (ohne Körbe, sieben grüne Items) und Block 3 (dieselben Daten in drei Körben) zeigen. Auf die sechs Fragen und die Regeln im Handout verweisen.
 
 ---
 
@@ -171,7 +175,7 @@ Regel 1 („Jeder Ausgang hat einen Korb“) ist die Kurzform davon: Eine Nachri
 
 Der Circuit Breaker („Sicherung“) stammt aus Michael Nygards *Release It!* und wurde durch Martin Fowler bekannt. Ursprünglich schützt er vor einem ausgefallenen Fremdsystem: Schlagen zu viele Aufrufe fehl, werden keine weiteren mehr geschickt, bis jemand nachsieht oder eine Wartezeit abgelaufen ist.
 
-`IF – Zu viele Rückfragen?` überträgt die Idee auf fachliche Fehler: Ist der Anteil der Rückfragen über der Schwelle, liegt der Fehler fast nie in den einzelnen Briefen, sondern im Prozess davor (Prompt geändert, KI-Modell gewechselt, neues Layout beim Lieferanten). Dann ist es besser, nichts zu buchen und laut zu melden, als 50 Rückfragen zu erzeugen, die alle denselben Grund haben. Die Schwelle (`max_anteil_rueckfrage`) ist eine fachliche Entscheidung und gehört deshalb in `Regeln`.
+`IF – Zu viele Rückfragen?` überträgt die Idee auf fachliche Fehler: Ist der Anteil der Rückfragen über der Schwelle, liegt der Fehler fast nie in den einzelnen Briefen, sondern im Prozess davor (Prompt geändert, KI-Modell gewechselt, neues Layout beim Lieferanten). Dann ist es besser, nichts zu buchen und laut zu melden, als 50 Rückfragen zu erzeugen, die alle denselben Grund haben. Die Schwelle (`max_rueckfragen_prozent`) ist eine fachliche Entscheidung und gehört deshalb in `Regeln`.
 
 ### Ein Mensch entscheidet (Human in the Loop)
 
