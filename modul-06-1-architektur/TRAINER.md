@@ -1,8 +1,8 @@
 # Modul 06.1 – Workflows richtig bauen – Erklärungen
 
-Was der Trainer per Bildschirmfreigabe in Teams zeigt. Das Handout zum Nachlesen ist die [README.md](README.md). Reine Demo, keine Aufgabe.
+Was der Trainer per Bildschirmfreigabe in Teams zeigt, dazu der fachliche Hintergrund. Das Handout zum Nachlesen ist die [README.md](README.md). Reine Demo, keine Aufgabe.
 
-**Dauer:** 10 min. **Vorbereitung:** Workflow `modul-06-1-architektur.json` importiert und einmal ausgeführt, damit die Outputs schon zu sehen sind. Keine Credentials nötig.
+**Dauer:** 12 min. **Vorbereitung:** Workflow `modul-06-1-architektur.json` importiert und einmal ausgeführt, damit die Outputs schon zu sehen sind. Keine Credentials nötig. Den Abschnitt [Fachlicher Hintergrund](#fachlicher-hintergrund) vorher lesen: Er erklärt, woher die sechs Fragen und die Körbe kommen, und beantwortet die typischen Rückfragen von Entwicklern.
 
 ---
 
@@ -17,10 +17,11 @@ Der Satz, der hängen bleiben soll: **n8n ist eine Sachbearbeiterin ohne gesunde
 | Schritt | Block | Nodes / Notizen im Workflow |
 |---|---|---|
 | 1 | **Ohne Körbe** | `Poststapel laden (Testdaten)` → `Ohne Körbe – In Buchhaltung schreiben (Platzhalter)`, Notiz `Sticky – Ohne Körbe` |
-| 2 | **Drei Fragen** | Notiz `Sticky – Drei Fragen` |
+| 2 | **Sechs Fragen** | Notiz `Sticky – Sechs Fragen` |
 | 3 | **Mit Körben** | `Regeln`, `Post anschauen`, `Switch – Welcher Korb?`, die drei `Korb …`-Nodes, Notiz `Sticky – Mit Körben` |
 | 4 | **Alles anhalten** | `IF – Zu viele Rückfragen?`, `Stop and Error – Alles anhalten`, Notiz `Sticky – Alles anhalten zeigen` |
-| 5 | **Drei Regeln** | Notiz `Sticky – Bauregeln` |
+| 5 | **Fachlich oder technisch?** | Settings von `Korb Erledigen – In Buchhaltung schreiben (Platzhalter)`, Notiz `Sticky – Bauregeln` |
+| 6 | **Drei Regeln** | Notiz `Sticky – Bauregeln` |
 
 ---
 
@@ -33,15 +34,22 @@ Der Satz, der hängen bleiben soll: **n8n ist eine Sachbearbeiterin ohne gesunde
 
 **Grün heißt nur „technisch gelaufen“, nicht „fachlich richtig“.**
 
-## 2 · Drei Fragen (2 min)
+## 2 · Sechs Fragen (3 min)
 
-Notiz `Sticky – Drei Fragen` zeigen. Wer nur an die schöne Rechnung denkt, baut nur einen Weg. Darum vor dem ersten Node:
+Notiz `Sticky – Sechs Fragen` zeigen. Wer nur an die schöne Rechnung denkt, baut nur einen Weg. Darum vor dem ersten Node, in dieser Reihenfolge:
 
-1. **Was kommt rein?** Auch Müll, Doppeltes, Leeres.
-2. **Was kann daran falsch sein?** Und woran merke ich das?
-3. **In welchen Korb kommt es?**
+| # | Frage | Fachbegriff | Antwort im Beispiel |
+|---|---|---|---|
+| 1 | Was ist **ein Vorgang**, und wann ist er **fertig**? | Transaktion, Definition of Done | Ein Brief = ein Item. Fertig = gebucht, zurückgefragt oder notiert. Nie: „irgendwie durchgelaufen“ |
+| 2 | Was kommt **alles** rein? | Eingangsklassen, Testset | Rechnungen, aber auch Mahnungen, Fotos, Kopien, Leeres |
+| 3 | Was kann **fachlich** falsch sein? Woran merke ich das? | Business Rule Exception | Pflichtfeld leer, falscher Dokumenttyp, Betrag über Grenze ➜ Korb Rückfrage |
+| 4 | Was passiert, wenn dasselbe **zweimal** kommt? | Idempotenz | Rechnungsnummer + Lieferant schon gebucht ➜ Korb Weg damit |
+| 5 | Was kann **technisch** schiefgehen? | System Exception | Buchhaltung nicht erreichbar ➜ Retry On Fail, Error Workflow (Modul 5) |
+| 6 | Woran merke ich, dass **das Ganze** kaputt ist? | Circuit Breaker | Zu viele Rückfragen ➜ alles anhalten |
 
-Die Tabelle in der Notiz ist der Bauplan: Jede Zeile wird ein Zweig im Workflow.
+Warum diese Reihenfolge: Frage 1 legt fest, was ein Item ist. Ohne sie weiß man nicht, wofür die Körbe gelten. Frage 2 liefert die Liste, aus der Frage 3 und 4 die Zweige machen. Frage 5 trennt bewusst, was **nicht** in einen Korb gehört. Frage 6 schaut erst am Ende auf den ganzen Stapel.
+
+Die Tabelle in der Notiz ist der Bauplan: **Jede Zeile wird ein Zweig im Workflow und ein Testfall.**
 
 ## 3 · Mit Körben (3 min)
 
@@ -67,13 +75,27 @@ Das ist der Anruf beim Chef: Ist plötzlich die Hälfte komisch, liegt es selten
 
 Danach den Wert wieder auf `0.7` setzen.
 
-## 5 · Drei Regeln (1 min)
+## 5 · Fachlich oder technisch? (1 min)
+
+`Korb Erledigen – In Buchhaltung schreiben (Platzhalter)` öffnen, Reiter **Settings**: *Retry On Fail* ist an (3 Versuche, 2 s Pause). In echt stünde hier ein HTTP Request an die Buchhaltung.
+
+**Frage an die Gruppe:** *Warum hat der Korb Erledigen Retry, der Korb Rückfrage aber nicht?*
+**Antwort:** Ein fehlender Betrag ist beim dritten Versuch immer noch nicht da. Nochmal versuchen hilft nur bei technischen Fehlern. Fachliche Fehler muss man erkennen und einem Menschen geben, technische Fehler wiederholen und dann melden.
+
+| | Fachlicher Fehler | Technischer Fehler |
+|---|---|---|
+| Beispiel | Betrag fehlt, Mahnung | API weg, Zugang abgelaufen |
+| Hilft nochmal versuchen? | nein | ja |
+| Wohin? | Korb Rückfrage | Retry On Fail, dann Error Workflow (Modul 5) |
+| Wird n8n rot? | nein, ihr müsst ihn erkennen | ja |
+
+## 6 · Drei Regeln (1 min)
 
 Notiz `Sticky – Bauregeln`:
 
 1. **Jeder Ausgang hat einen Korb.** Ein offener false-Zweig ist ein Brief, der still im Papierkorb landet.
 2. **Einzelnen Brief zurückfragen, komischen Stapel anhalten.**
-3. **Mit schlechter Post testen.** Wer nur die eine schöne Rechnung testet, testet nichts.
+3. **Mit schlechter Post testen.** Jede Zeile aus der Tabelle ist ein Testfall. Wer nur die eine schöne Rechnung testet, testet nichts.
 
 ---
 
@@ -82,8 +104,78 @@ Notiz `Sticky – Bauregeln`:
 - Die Testdaten stehen fest im Code-Node `Poststapel laden (Testdaten)`. In echt kämen sie aus Modul 6. So läuft die Demo ohne Storage, KI und Credentials.
 - `Post anschauen` merkt sich Doppeltes nur innerhalb eines Laufs. In echt braucht es eine dauerhafte Liste (Data Table, Sheet, Datenbank), sonst wird dieselbe Rechnung morgen wieder gebucht.
 - Der Anteil für „Alles anhalten“ zählt nur Rückfragen, kein Doppeltes. Doppeltes ist harmlos.
-- Die Platzhalter-Nodes (`… (Platzhalter)`) tun nichts. Ihre Notizen sagen, was in echt dort stünde.
+- Die Platzhalter-Nodes (`… (Platzhalter)`) tun nichts. Ihre Notizen sagen, was in echt dort stünde. Retry On Fail am `Korb Erledigen` greift bei einem No-Op nie, es ist zum Zeigen da.
 
 ## Wenn Zeit fehlt (5 min)
 
-Nur Block 1 (ohne Körbe, sechs grüne Items) und Block 3 (dieselben Daten in drei Körben) zeigen. Auf die drei Fragen und Regeln im Handout verweisen.
+Nur Block 1 (ohne Körbe, sechs grüne Items) und Block 3 (dieselben Daten in drei Körben) zeigen. Auf die sechs Fragen und die Regeln im Handout verweisen.
+
+---
+
+## Fachlicher Hintergrund
+
+Die Körbe und die sechs Fragen sind keine Erfindung für den Workshop. Sie fassen zusammen, was es in der Automatisierung (RPA), in der Systemintegration und im Betrieb seit Jahren als Muster gibt. Wer aus der Entwicklung kommt, kennt die Begriffe. Für alle anderen reicht das Bild mit den Körben.
+
+### Fachlicher und technischer Fehler (RPA, UiPath REFramework)
+
+Das Robotic Enterprise Framework von UiPath ist die verbreitetste Vorlage für Automatisierungen in Unternehmen. Es verarbeitet Arbeit als einzelne **Transaktionen** (bei uns: ein Brief = ein Item) und kennt genau zwei Arten von Fehlern:
+
+| REFramework | Bedeutung | Was passiert | Bei uns |
+|---|---|---|---|
+| **Business Rule Exception** | Die Daten verletzen eine fachliche Regel | Kein neuer Versuch. Der Vorgang wird mit Grund abgelegt, ein Mensch kümmert sich. Die nächste Transaktion läuft weiter | Korb Rückfrage, Feld `grund` |
+| **System Exception** (im Orchestrator: *Application Exception*) | Technik versagt: Anwendung hängt, Datei fehlt, Netz weg | Neuer Versuch nach Einstellung, danach Fehlerstatus und Meldung | Retry On Fail, Error Workflow (Modul 5) |
+| **Successful** | Alles erledigt | | Korb Erledigen |
+
+Der UiPath Orchestrator wiederholt Transaktionen mit Business Exception standardmäßig **nicht**, weil ein neuer Versuch an den Daten nichts ändert. Genau das ist der Kern von Frage 3 und 5: Wer beide Fehlerarten gleich behandelt, wiederholt entweder sinnlos fachliche Fehler oder legt technische Fehler einem Menschen hin, die sich nach 30 Sekunden von selbst erledigt hätten.
+
+In n8n gibt es diese Trennung nicht eingebaut. Technische Fehler werden rot und laufen in Retry On Fail und Error Workflow. Fachliche Fehler laufen grün durch, bis jemand sie mit IF, Switch oder Code erkennt. Darum Block 1: grün ist nicht richtig.
+
+### Die Körbe als Integrationsmuster (Enterprise Integration Patterns)
+
+Hohpe und Woolf haben 2003 in *Enterprise Integration Patterns* die Grundmuster für Systemintegration beschrieben. Viele n8n-Nodes setzen davon eines um, auch wenn sie anders heißen:
+
+| Muster | Was es löst | Bei uns |
+|---|---|---|
+| **Content-Based Router** | Eine Nachricht nach ihrem Inhalt auf genau einen Weg schicken | `Switch – Welcher Korb?` |
+| **Invalid Message Channel** | Nachrichten, die der Empfänger nicht sinnvoll verarbeiten kann, gesondert ablegen statt verwerfen, damit jemand sie prüft | Korb Rückfrage |
+| **Idempotent Receiver** | Dieselbe Nachricht darf mehrfach ankommen, wirkt aber nur einmal | Korb Weg damit (Schlüssel Lieferant + Rechnungsnummer) |
+| **Dead Letter Channel** | Nachrichten, die das System technisch nicht zustellen konnte | Was nach allen Retries noch scheitert: Error Workflow |
+
+Regel 1 („Jeder Ausgang hat einen Korb“) ist die Kurzform davon: Eine Nachricht verschwindet nie still, sie landet immer in einem benannten Kanal.
+
+### Alles anhalten (Circuit Breaker)
+
+Der Circuit Breaker („Sicherung“) stammt aus Michael Nygards *Release It!* und wurde durch Martin Fowler bekannt. Ursprünglich schützt er vor einem ausgefallenen Fremdsystem: Schlagen zu viele Aufrufe fehl, werden keine weiteren mehr geschickt, bis jemand nachsieht oder eine Wartezeit abgelaufen ist.
+
+`IF – Zu viele Rückfragen?` überträgt die Idee auf fachliche Fehler: Ist der Anteil der Rückfragen über der Schwelle, liegt der Fehler fast nie in den einzelnen Briefen, sondern im Prozess davor (Prompt geändert, KI-Modell gewechselt, neues Layout beim Lieferanten). Dann ist es besser, nichts zu buchen und laut zu melden, als 50 Rückfragen zu erzeugen, die alle denselben Grund haben. Die Schwelle (`max_anteil_rueckfrage`) ist eine fachliche Entscheidung und gehört deshalb in `Regeln`.
+
+### Ein Mensch entscheidet (Human in the Loop)
+
+Der Korb Rückfrage ist ein *Human in the Loop*: Die Automatisierung erledigt die klaren Fälle, unklare gehen mit Begründung an einen Menschen. Bei Daten aus einer KI (Modul 6, 8) ist das besonders wichtig, weil die KI auch dann eine Antwort liefert, wenn sie falsch gelesen hat (130.900 € statt 1.309 €). In n8n: Zeile in einer Tabelle plus Mail, oder der Node *Send and Wait for Response*, der den Workflow anhält, bis jemand per Klick entscheidet.
+
+Zum Rückfrage-Korb gehört immer eine **zuständige Person**. Ein Korb, in den niemand schaut, ist nur ein langsamer Papierkorb.
+
+### Mit schlechter Post testen (Testset)
+
+Aus Frage 2 entsteht eine Liste aller Eingangsarten. Diese Liste ist zugleich das **Testset**: ein fester Satz bekannter Fälle, darunter alle schwierigen, der nach jeder Änderung durchläuft. Bei KI-Workflows heißt das oft *Golden Set*. In n8n: Testdaten in einem Code-Node (wie `Poststapel laden (Testdaten)`) oder als Pin Data. Wer nur mit dem einen schönen Beispiel testet, sieht die Hälfte der Zweige nie laufen.
+
+### Checkliste für den Livebetrieb
+
+In der n8n-Community kursiert eine Prüfliste für Workflows, die live gehen. Sie passt gut zu dem, was im Workshop vorkommt:
+
+| Punkt | Frage | Im Workshop |
+|---|---|---|
+| Idempotenz | Was passiert bei doppelten Eingängen? | Modul 6.1, Korb Weg damit |
+| Wiederholung | Welche Fehler werden wie oft wiederholt? | Modul 5, Retry On Fail |
+| Protokoll | Kann man später nachvollziehen, was mit einem Vorgang passiert ist? | Feld `grund`, Executions |
+| Geheimnisse | Stehen Schlüssel nur in Credentials? | Modul 0 |
+| Fehlerablage | Wohin geht, was nicht klappt, und wer schaut hinein? | Korb Rückfrage, Error Workflow |
+| Überwachung | Erfährt jemand, wenn der Workflow ausfällt oder auffällig wird? | Modul 5, Alles anhalten |
+
+### Quellen
+
+- UiPath: [Business Exception vs. Application Exception](https://docs.uipath.com/orchestrator/standalone/2023.4/user-guide/business-exception-vs-application-exception)
+- Enterprise Integration Patterns: [Content-Based Router](https://www.enterpriseintegrationpatterns.com/patterns/messaging/ContentBasedRouter.html), [Invalid Message Channel](https://www.enterpriseintegrationpatterns.com/patterns/messaging/InvalidMessageChannel.html), [Idempotent Receiver](https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html), [Dead Letter Channel](https://www.enterpriseintegrationpatterns.com/patterns/messaging/DeadLetterChannel.html)
+- Martin Fowler: [Circuit Breaker](https://martinfowler.com/bliki/CircuitBreaker.html)
+- n8n Community: [The 6-dimension production-readiness checklist](https://community.n8n.io/t/the-6-dimension-production-readiness-checklist-ive-been-using-on-every-n8n-workflow-review/296612)
+- n8n Docs: [Error handling](https://docs.n8n.io/flow-logic/error-handling/)

@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "# WORKFLOWS RICHTIG BAUEN: DIE POSTSTELLE\n\n#### Eine Sachbearbeiterin bucht nicht blind jeden Brief. Sie schaut jeden an und legt ihn in einen von **drei Körben**: Erledigen, Rückfrage, Weg damit. Ist der ganze Stapel komisch, ruft sie den Chef an.\n\n#### **n8n ist eine Sachbearbeiterin ohne gesunden Menschenverstand. Die Körbe müsst ihr ihr hinstellen.** Oben: ohne Körbe. Unten: mit Körben. Einmal **Execute workflow** und vergleichen.",
+        "content": "# WORKFLOWS RICHTIG BAUEN: DIE POSTSTELLE\n\n#### Eine Sachbearbeiterin bucht nicht blind jeden Brief. Sie schaut jeden an und legt ihn in einen von **drei Körben**: Erledigen, Rückfrage, Weg damit. Ist der ganze Stapel komisch, ruft sie den Chef an.\n\n#### **n8n ist eine Sachbearbeiterin ohne gesunden Menschenverstand. Die Körbe müsst ihr ihr hinstellen.** Welche Körbe, sagen euch **sechs Fragen** vor dem ersten Node. Oben: ohne Körbe. Unten: mit Körben. Einmal **Execute workflow** und vergleichen.",
         "height": 300,
         "width": 3220,
         "color": 7
@@ -16,22 +16,6 @@
       ],
       "id": "cd59b51a-b8d1-5947-99c5-bdbd2fc3c725",
       "name": "Header – Poststelle"
-    },
-    {
-      "parameters": {
-        "content": "## 1 · Bevor ihr baut: drei Fragen\n\n**1. Was kommt rein?**\nNicht nur die schöne Rechnung. Auch Mahnungen, Fotos, Doppeltes, Leeres.\n\n**2. Was kann daran falsch sein?**\nUnd woran merke ich das?\n\n**3. In welchen Korb kommt es?**\n\n| Was | Woran merke ich das? | Korb |\n|---|---|---|\n| Betrag fehlt | Feld leer | Rückfrage |\n| Mahnung | Dokumenttyp | Rückfrage |\n| Foto, kein Beleg | Dokumenttyp, Felder leer | Rückfrage |\n| Betrag 130.900 statt 1.309 | über Grenze | Rückfrage |\n| Schon gebucht | Nummer + Lieferant bekannt | Weg damit |\n| Saubere Rechnung | alles da | Erledigen |\n| Der halbe Stapel ist komisch | zu viele Rückfragen | **Alles anhalten** |\n\nDie Tabelle ist der Bauplan. Jede Zeile wird ein Zweig im Workflow.",
-        "height": 1180,
-        "width": 560,
-        "color": 4
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        -460,
-        -420
-      ],
-      "id": "97fa0e19-bc34-5c42-b88a-93d79d69e00d",
-      "name": "Sticky – Drei Fragen"
     },
     {
       "parameters": {
@@ -83,7 +67,7 @@
     },
     {
       "parameters": {
-        "content": "## 4 · Drei Regeln zum Mitnehmen\n\n**1. Jeder Ausgang hat einen Korb.**\nEin offener false-Zweig ist ein Brief, der still im Papierkorb landet.\n\n**2. Einzelnen Brief zurückfragen, komischen Stapel anhalten.**\nEine schlechte Rechnung darf nicht die anderen 99 aufhalten. Ist aber die Hälfte kaputt, lieber alles stoppen.\n\n**3. Mit schlechter Post testen.**\nNicht nur mit der einen schönen Rechnung. Testdaten mit Fehlern in einen Code-Node oder als Pin Data.\n\n---\n\n**Für technische Fehler** (API weg, Zugang abgelaufen): Retry on Fail und Error Workflow aus Modul 5.",
+        "content": "## 4 · Fachlich oder technisch?\n\n| | Fachlicher Fehler | Technischer Fehler |\n|---|---|---|\n| Beispiel | Betrag fehlt, Mahnung | API weg, Zugang abgelaufen |\n| Hilft nochmal versuchen? | **nein** | **ja** |\n| Wohin? | Korb Rückfrage, an einen Menschen | Retry On Fail, dann Error Workflow (Modul 5) |\n| Rot in n8n? | nein, ihr müsst ihn **erkennen** | ja |\n\n➜ `Korb Erledigen – …` öffnen, **Settings**: Retry On Fail ist an.\n\n## 5 · Drei Regeln zum Mitnehmen\n\n**1. Jeder Ausgang hat einen Korb.**\nEin offener false-Zweig ist ein Brief, der still im Papierkorb landet.\n\n**2. Einzelnen Brief zurückfragen, komischen Stapel anhalten.**\nEine schlechte Rechnung darf nicht die anderen 99 aufhalten. Ist aber die Hälfte kaputt, lieber alles stoppen.\n\n**3. Mit schlechter Post testen.**\nJede Zeile aus der Tabelle ist ein Testfall. Testdaten mit Fehlern in einen Code-Node oder als Pin Data.",
         "height": 1180,
         "width": 620,
         "color": 7
@@ -361,8 +345,11 @@
       ],
       "id": "9872c890-81e4-5119-8075-ae2be5fb6a9b",
       "name": "Korb Erledigen – In Buchhaltung schreiben (Platzhalter)",
-      "notes": "Nur saubere, neue Rechnungen.",
-      "notesInFlow": true
+      "notes": "Nur saubere, neue Rechnungen. In echt ein HTTP Request an die Buchhaltung: Settings → Retry On Fail (hier schon an) für technische Fehler, danach Error Workflow (Modul 5).",
+      "notesInFlow": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {},
@@ -389,6 +376,22 @@
       "name": "Korb Weg damit – Nur notieren (Platzhalter)",
       "notes": "In echt: nur ins Protokoll, nicht nochmal buchen.",
       "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "content": "## 1 · Bevor ihr baut: sechs Fragen\n\n| # | Frage | Im Workflow |\n|---|---|---|\n| 1 | Was ist **ein Vorgang**, wann ist er **fertig**? | 1 Item = 1 Brief, fertig = gebucht |\n| 2 | Was kommt **alles** rein? | `Poststapel laden` |\n| 3 | Was kann **fachlich** falsch sein? Woran merke ich das? | `Regeln`, `Post anschauen` ➜ Rückfrage |\n| 4 | Was, wenn dasselbe **zweimal** kommt? | ➜ Weg damit |\n| 5 | Was kann **technisch** schiefgehen? | Retry On Fail, Error Workflow (Modul 5) |\n| 6 | Woran merke ich, dass **das Ganze** kaputt ist? | `IF – Zu viele Rückfragen?` ➜ anhalten |\n\nDie Antworten auf 2–4 und 6 werden eine Tabelle:\n\n| Was | Woran merke ich das? | Korb |\n|---|---|---|\n| Saubere Rechnung | alles da | Erledigen |\n| Betrag fehlt | Feld leer | Rückfrage |\n| Mahnung | Dokumenttyp | Rückfrage |\n| Foto, kein Beleg | Dokumenttyp, Felder leer | Rückfrage |\n| Betrag 130.900 statt 1.309 | über Grenze | Rückfrage |\n| Schon gebucht | Nummer + Lieferant bekannt | Weg damit |\n| Der halbe Stapel ist komisch | zu viele Rückfragen | **Alles anhalten** |\n\nJede Zeile wird ein Zweig im Workflow. Und jede Zeile wird ein Testfall.",
+        "height": 1180,
+        "width": 560,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -420
+      ],
+      "id": "97fa0e19-bc34-5c42-b88a-93d79d69e00d",
+      "name": "Sticky – Sechs Fragen"
     }
   ],
   "connections": {

@@ -24,13 +24,18 @@ n8n macht das nicht von allein. Fehlt ein Feld oder kommt eine Mahnung statt ein
 
 > **n8n ist eine Sachbearbeiterin ohne gesunden Menschenverstand. Die Körbe müsst ihr ihr hinstellen.**
 
-## Bevor ihr baut: drei Fragen
+## Bevor ihr baut: sechs Fragen
 
-1. **Was kommt rein?** Nicht nur die schöne Rechnung. Auch Mahnungen, Fotos, Doppeltes, Leeres.
-2. **Was kann daran falsch sein?** Und woran merke ich das?
-3. **In welchen Korb kommt es?** Erledigen, Rückfrage, Weg damit, oder alles anhalten.
+| # | Frage | Im Beispiel |
+|---|---|---|
+| 1 | Was ist **ein Vorgang**, und wann ist er **fertig**? | Ein Brief = ein Item. Fertig = gebucht, zurückgefragt oder notiert |
+| 2 | Was kommt **alles** rein? | Nicht nur die schöne Rechnung. Auch Mahnungen, Fotos, Doppeltes, Leeres |
+| 3 | Was kann **fachlich** falsch sein? Woran merke ich das? | Pflichtfeld leer, keine Rechnung, Betrag zu hoch ➜ Korb Rückfrage |
+| 4 | Was passiert, wenn dasselbe **zweimal** kommt? | Schon gebucht ➜ Korb Weg damit |
+| 5 | Was kann **technisch** schiefgehen? | Buchhaltung nicht erreichbar ➜ Retry On Fail, Error Workflow (Modul 5) |
+| 6 | Woran merke ich, dass **das Ganze** kaputt ist? | Zu viele Rückfragen ➜ alles anhalten |
 
-Aus den Antworten wird eine Tabelle. Jede Zeile wird ein Zweig im Workflow. Beispiel Rechnungseingang:
+Aus den Antworten auf 2–4 und 6 wird eine Tabelle. Jede Zeile wird ein Zweig im Workflow und ein Testfall. Beispiel Rechnungseingang:
 
 | Was | Woran merke ich das? | Korb |
 |---|---|---|
@@ -86,19 +91,40 @@ Trigger → Regeln → Poststapel laden → Post anschauen
 | `Korb Rückfrage – An Fachbereich (Platzhalter)` | In echt: Zeile in einer Tabelle „Rückfragen“ und Mail an den Fachbereich, oder *Send and Wait for Response* |
 | `Korb Weg damit – Nur notieren (Platzhalter)` | Doppeltes wird nicht nochmal gebucht |
 
+## Fachlich oder technisch?
+
+| | Fachlicher Fehler | Technischer Fehler |
+|---|---|---|
+| Beispiel | Betrag fehlt, Mahnung | API weg, Zugang abgelaufen |
+| Hilft nochmal versuchen? | nein | ja |
+| Wohin? | Korb Rückfrage, an einen Menschen | Retry On Fail, dann Error Workflow (Modul 5) |
+| Wird n8n rot? | nein, ihr müsst ihn erkennen | ja |
+
 ## Drei Regeln zum Mitnehmen
 
 | Regel | Warum |
 |---|---|
 | **Jeder Ausgang hat einen Korb** | Ein offener false-Zweig ist ein Brief, der still im Papierkorb landet |
 | **Einzelnen Brief zurückfragen, komischen Stapel anhalten** | Eine schlechte Rechnung darf nicht die anderen 99 aufhalten. Ist die Hälfte kaputt, lieber alles stoppen |
-| **Mit schlechter Post testen** | Nicht nur mit der einen schönen Rechnung. Testdaten mit Fehlern in einen Code-Node oder als Pin Data |
+| **Mit schlechter Post testen** | Jede Zeile aus der Tabelle ist ein Testfall. Testdaten mit Fehlern in einen Code-Node oder als Pin Data |
 
-Für **technische** Fehler (API nicht erreichbar, Zugang abgelaufen) gilt Modul 5: Retry on Fail und Error Workflow.
+## Wie das in der Fachwelt heißt
+
+Die Körbe sind bekannte Muster aus Automatisierung und Systemintegration. Mehr dazu, mit Quellen, in der [TRAINER.md](TRAINER.md#fachlicher-hintergrund).
+
+| Bei uns | Fachbegriff |
+|---|---|
+| Fachlicher / technischer Fehler | Business Rule Exception / System Exception (UiPath REFramework) |
+| `Switch – Welcher Korb?` | Content-Based Router |
+| Korb Rückfrage | Invalid Message Channel, Human in the Loop |
+| Korb Weg damit | Idempotent Receiver |
+| Alles anhalten | Circuit Breaker |
+| Mit schlechter Post testen | Testset, Golden Set |
 
 ## Selbst ausprobieren
 
 1. `modul-06-1-architektur.json` importieren und *Execute workflow*.
 2. `Ohne Körbe – In Buchhaltung schreiben (Platzhalter)` mit den drei `Korb …`-Nodes vergleichen.
 3. In `Regeln` den Wert `max_anteil_rueckfrage` von `0.7` auf `0.5` setzen und erneut ausführen: 67 % des Stapels sind Rückfragen, `Stop and Error – Alles anhalten` wird rot.
-4. In `Poststapel laden (Testdaten)` einen eigenen schlechten Brief ergänzen und schauen, in welchem Korb er landet.
+4. `Korb Erledigen – In Buchhaltung schreiben (Platzhalter)` öffnen, Reiter **Settings**: Retry On Fail ist an. Nur hier, denn nur technische Fehler gehen vom Wiederholen weg.
+5. In `Poststapel laden (Testdaten)` einen eigenen schlechten Brief ergänzen und schauen, in welchem Korb er landet.
