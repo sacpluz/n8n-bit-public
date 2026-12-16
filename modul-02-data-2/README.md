@@ -60,7 +60,7 @@ Kontrolle: Output zeigt `name` mit eurem Namen. Ist das Feld leer, meldet `Ergeb
 
 | Einstellung | Wert |
 |---|---|
-| Value 1 | `{{ $json.active }}` |
+| Value 1 | `{{ $json.active }}`, Feld auf **Expression** stellen (nicht *Fixed*) |
 | Typ | **Boolean** |
 | Bedingung | *is true* |
 
