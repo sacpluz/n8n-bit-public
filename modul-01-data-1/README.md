@@ -71,7 +71,7 @@ Leads mit Score ≥ 60 gehen in den *true*-Zweig, alle anderen in den *false*-Zw
 
 | Einstellung | Wert |
 |---|---|
-| Value 1 | `{{ $json.score }}` |
+| Value 1 | `{{ $json.score }}`, Feld auf **Expression** stellen (nicht *Fixed*) |
 | Typ | **Number** |
 | Bedingung | *is greater than or equal to* |
 | Value 2 | `60` |
