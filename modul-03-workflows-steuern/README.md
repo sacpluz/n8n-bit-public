@@ -102,6 +102,8 @@ Drei Felder anlegen. Die Werte liegen verschachtelt in `cheapestOffer` (siehe Mo
 
 ⚠️ Feldnamen exakt so schreiben. `EUR` in Großbuchstaben, der Rest klein.
 
+**Include Other Input Fields** ausgeschaltet lassen (*Include no other fields*). Der Node soll nur diese drei Felder ausgeben, nicht noch einmal alle Angebote.
+
 ### Abgabe
 
 **Execute workflow**. `Ergebnis prüfen` meldet pro Aufgabe ✅ oder was nicht stimmt, im Node und im Scoreboard (Tab `Status`).
