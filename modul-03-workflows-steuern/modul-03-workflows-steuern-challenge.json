@@ -132,7 +132,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// AUFGABE 3: Den Code nicht ersetzen, nur NAME DES LOOP-NODES durch den echten Node-Namen ersetzen.\n// Wechselkurs-Antwort (aktueller Node-Input) mit dem Lieferanten aus dem Loop zusammenführen.\n// Der Name muss exakt stimmen, auch Groß-/Kleinschreibung.\nconst rate = $input.first().json;\nconst offer = $('NAME DES LOOP-NODES').item.json;\n\nreturn [{\n  json: {\n    supplier: offer.supplier,\n    amount: rate.amount,\n    base: rate.base,\n    rates: rate.rates\n  }\n}];"
+        "jsCode": "// AUFGABE 3: Code steht fertig drin. Lesen, verstehen, ausführen.\n// Wechselkurs-Antwort (aktueller Node-Input) mit dem Lieferanten aus dem Loop zusammenführen.\n// Der Name muss exakt stimmen, auch Groß-/Kleinschreibung.\nconst rate = $input.first().json;\nconst offer = $('Loop Over Items').item.json;\n\nreturn [{\n  json: {\n    supplier: offer.supplier,\n    amount: rate.amount,\n    base: rate.base,\n    rates: rate.rates\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -146,7 +146,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// AUFGABE 4: Den Code nicht ersetzen, nur unten die eine Zeile zum Sortieren ergänzen.\nconst items = $input.all();\n\nconst offers = items.map(item => ({\n  supplier: item.json.supplier || 'Unknown',\n  originalPrice: item.json.amount || 0,\n  currency: item.json.base || '',\n  priceEUR: item.json.rates?.EUR || 0\n}));\n\n// ↓ AUFGABE 4: Hier offers nach priceEUR aufsteigend sortieren (eine Zeile)\n\n\n\nconst prices = offers.map(a => a.priceEUR);\nconst total = prices.reduce((s, p) => s + p, 0);\nconst average = prices.length > 0 ? Math.round((total / prices.length) * 100) / 100 : 0;\n\nreturn [{\n  json: {\n    totalOffers: offers.length,\n    cheapestOffer: offers.length > 0 ? { supplier: offers[0].supplier, priceEUR: offers[0].priceEUR } : null,\n    mostExpensiveOffer: offers.length > 0 ? { supplier: offers[offers.length - 1].supplier, priceEUR: offers[offers.length - 1].priceEUR } : null,\n    averagePriceEUR: average,\n    offers: offers\n  }\n}];"
+        "jsCode": "// AUFGABE 4: Code steht fertig drin. Lesen, verstehen, ausführen.\nconst items = $input.all();\n\nconst offers = items.map(item => ({\n  supplier: item.json.supplier || 'Unknown',\n  originalPrice: item.json.amount || 0,\n  currency: item.json.base || '',\n  priceEUR: item.json.rates?.EUR || 0\n}));\n\n// Nach priceEUR aufsteigend sortieren: offers[0] ist dann das günstigste Angebot\noffers.sort((a, b) => a.priceEUR - b.priceEUR);\n\nconst prices = offers.map(a => a.priceEUR);\nconst total = prices.reduce((s, p) => s + p, 0);\nconst average = prices.length > 0 ? Math.round((total / prices.length) * 100) / 100 : 0;\n\nreturn [{\n  json: {\n    totalOffers: offers.length,\n    cheapestOffer: offers.length > 0 ? { supplier: offers[0].supplier, priceEUR: offers[0].priceEUR } : null,\n    mostExpensiveOffer: offers.length > 0 ? { supplier: offers[offers.length - 1].supplier, priceEUR: offers[offers.length - 1].priceEUR } : null,\n    averagePriceEUR: average,\n    offers: offers\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
