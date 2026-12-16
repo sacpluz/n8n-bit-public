@@ -245,7 +245,7 @@
       "typeVersion": 2,
       "id": "daefd555-7f4b-4baa-bc25-dd33100fd9de",
       "name": "AUFGABE 1 – Webhook",
-      "notes": "🎯 AUFGABE 1: HTTP Method GET, Path briefing-vorname-nachname. Dann ▶ Execute workflow am Node und innerhalb von 2 Minuten die Test URL im Browser öffnen.",
+      "notes": "🎯 AUFGABE 1: HTTP Method GET, Path briefing-vorname-nachname. Test URL kopieren, Node schließen und auswählen, ▶ Execute workflow, dann innerhalb von 2 Minuten die kopierte URL in einem neuen Tab öffnen.",
       "notesInFlow": false
     },
     {
@@ -528,7 +528,7 @@
     },
     {
       "parameters": {
-        "content": "### AUFGABE 1 – Webhook\n🌐 In dieser Reihenfolge:\n\n1. **HTTP Method:** `GET`\n2. **Path:** `briefing-vorname-nachname` (euer Name, klein, ohne Umlaute)\n3. Node schließen, mit der Maus über den Node → ▶ **Execute workflow**. n8n wartet jetzt **2 Minuten** auf einen Aufruf.\n4. Node öffnen, unter **Webhook URLs** die **Test URL** kopieren (enthält `/webhook-test/`) und im Browser öffnen.\n\nIm Browser steht dann `Workflow was started`. Zu spät oder ein zweites Mal? Wieder bei 3 anfangen.",
+        "content": "### AUFGABE 1 – Webhook\n🌐 In dieser Reihenfolge:\n\n1. **HTTP Method:** `GET`\n2. **Path:** `briefing-vorname-nachname` (euer Name, klein, ohne Umlaute)\n3. Unter **Webhook URLs** die **Test URL** kopieren (enthält `/webhook-test/`).\n4. Node schließen und auf der Arbeitsfläche anklicken (auswählen).\n5. ▶ **Execute workflow** klicken. n8n wartet jetzt **2 Minuten** auf einen Aufruf.\n6. Die kopierte Adresse in einem neuen Browser-Tab öffnen.\n\nIm Browser steht dann `Workflow was started`. Zu spät oder ein zweites Mal? Wieder bei 5 anfangen.",
         "height": 340,
         "width": 400,
         "color": 5

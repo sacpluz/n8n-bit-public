@@ -50,13 +50,14 @@ Warum ein eigener Pfad? Auf einer n8n-Instanz darf jeder Pfad nur einmal vergebe
 
 **Auslösen, genau in dieser Reihenfolge:**
 
-1. Node schließen. Mit der Maus über den Node fahren und ▶ **Execute workflow** klicken. Der Node zeigt jetzt, dass er wartet.
-2. Node wieder öffnen. Ganz oben unter **Webhook URLs** ist **Test URL** gewählt. Die Adresse kopieren, sie enthält `/webhook-test/`.
-3. Die Adresse in einem neuen Browser-Tab öffnen.
+1. Node öffnen. Ganz oben unter **Webhook URLs** ist **Test URL** gewählt. Die Adresse kopieren, sie enthält `/webhook-test/`.
+2. Node schließen und auf der Arbeitsfläche anklicken, damit er ausgewählt ist.
+3. ▶ **Execute workflow** klicken. Der Node zeigt jetzt, dass er wartet.
+4. Die kopierte Adresse aus der Zwischenablage in einem neuen Browser-Tab öffnen.
 
 Im Browser steht `{"message":"Workflow was started"}`, im Editor laufen `Edit Fields Webhook` und das Scoreboard grün durch.
 
-Wichtig: n8n wartet nach dem Klick nur **2 Minuten** und nimmt **genau einen** Aufruf an. Danach antwortet die Adresse mit einer Fehlermeldung. Dann einfach wieder bei Schritt 1 anfangen.
+Wichtig: n8n wartet nach dem Klick nur **2 Minuten** und nimmt **genau einen** Aufruf an. Danach antwortet die Adresse mit einer Fehlermeldung. Dann einfach wieder bei Schritt 3 anfangen, die Adresse bleibt dieselbe.
 
 ---
 
