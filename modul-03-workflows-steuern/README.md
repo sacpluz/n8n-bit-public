@@ -11,7 +11,7 @@
 
 **Erklärungen zum Modul** (was der Trainer per Bildschirmfreigabe in Teams zeigt, zum Nachlesen): [TRAINER.md](TRAINER.md)
 
-> 💡 Handout im **zweiten Browser-Tab** offen lassen. Der Code für Aufgabe 3 und 4 steht hier zum Mitlesen.
+> 💡 Handout im **zweiten Browser-Tab** offen lassen.
 
 **Neu in v02:** Start per **Execute workflow** statt per Webhook. Der Webhook ist jetzt eine Bonusaufgabe und wird in Modul 4 richtig erklärt.
 
@@ -80,67 +80,13 @@ Die API ist kostenlos und braucht keinen Key. Antwort für das erste Angebot:
 
 ### 03 · CODE – Lieferant und Kurs zusammenführen
 
-Die API-Antwort kennt den Lieferanten nicht. Der Code holt ihn aus dem Loop dazu. **Er steht fertig im Node**, ihr müsst nichts eintragen. Lest ihn und führt den Node aus.
-
-```javascript
-// Wechselkurs-Antwort (aktueller Node-Input) mit dem Lieferanten aus dem Loop zusammenführen.
-const rate = $input.first().json;
-const offer = $('Loop Over Items').item.json;
-
-return [{
-  json: {
-    supplier: offer.supplier,
-    amount: rate.amount,
-    base: rate.base,
-    rates: rate.rates
-  }
-}];
-```
-
-| Im Code | bedeutet |
-|---|---|
-| `$input.first().json` | die Antwort der Wechselkurs-API (Input dieses Nodes) |
-| `$('Loop Over Items').item.json` | das Angebot, das der Loop gerade bearbeitet. Der Name muss exakt dem Node-Namen entsprechen, auch Groß-/Kleinschreibung |
+✅ **Kein ToDo.** Die Coding-Lösung haben wir für euch schon im Node ergänzt. Einfach ausführen.
 
 Kontrolle: Output hat `supplier` und `rates.EUR`.
 
 ### 04 · CODE – Entscheidungsvorlage
 
-Der Code wertet alle fünf Angebote aus. **Er steht fertig im Node**, ihr müsst nichts eintragen. Lest ihn und führt den Node aus.
-
-```javascript
-const items = $input.all();
-
-const offers = items.map(item => ({
-  supplier: item.json.supplier || 'Unknown',
-  originalPrice: item.json.amount || 0,
-  currency: item.json.base || '',
-  priceEUR: item.json.rates?.EUR || 0
-}));
-
-// Nach priceEUR aufsteigend sortieren: offers[0] ist dann das günstigste Angebot
-offers.sort((a, b) => a.priceEUR - b.priceEUR);
-
-const prices = offers.map(a => a.priceEUR);
-const total = prices.reduce((s, p) => s + p, 0);
-const average = prices.length > 0 ? Math.round((total / prices.length) * 100) / 100 : 0;
-
-return [{
-  json: {
-    totalOffers: offers.length,
-    cheapestOffer: offers.length > 0 ? { supplier: offers[0].supplier, priceEUR: offers[0].priceEUR } : null,
-    mostExpensiveOffer: offers.length > 0 ? { supplier: offers[offers.length - 1].supplier, priceEUR: offers[offers.length - 1].priceEUR } : null,
-    averagePriceEUR: average,
-    offers: offers
-  }
-}];
-```
-
-| Im Code | bedeutet |
-|---|---|
-| `$input.all()` | alle fünf Items aus dem `done`-Ausgang des Loops |
-| `offers.sort((a, b) => a.priceEUR - b.priceEUR)` | sortiert nach Preis aufsteigend. Ohne diese Zeile wäre `cheapestOffer` einfach das erste Angebot |
-| `offers[0]` / `offers[offers.length - 1]` | günstigstes / teuerstes Angebot |
+✅ **Kein ToDo.** Die Coding-Lösung haben wir für euch schon im Node ergänzt. Einfach ausführen.
 
 Kontrolle: Output zeigt **1 item** mit `totalOffers: 5` und `cheapestOffer` mit dem kleinsten `priceEUR`.
 
